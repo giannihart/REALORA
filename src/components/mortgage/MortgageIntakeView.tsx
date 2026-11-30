@@ -11,9 +11,7 @@ import { FaqSection } from "@/components/shared/FaqSection";
 import { cn, formatMoney } from "@/lib/format";
 import type { LenderPacketBuyerStatus } from "@/lib/lender-packet/types";
 
-type Phase = "entry" | "flow" | "crunching" | "gauge" | "done";
-
-const BANK_ICON = "/mortgage-bank-v8.png";
+type Phase = "entry" | "flow" | "crunching" | "gauge" | "preapproved" | "done";
 
 const ENTRY_CARDS = [
   {
@@ -31,28 +29,20 @@ const ENTRY_CARDS = [
 ] as const;
 
 const ASSURANCE =
-  "Takes about 5 minutes · No credit impact · Your info goes only to the lender and is never sold.";
+  "Takes about 5 minutes. No credit impact, and your info goes only to the lender and is never sold.";
 
 const GAUGE_LINE =
-  "Our gauge, from the income, debts, and cash you just gave us — not a lender's number. It becomes your lender's number the day your pre-approval is confirmed.";
+  "Our gauge, from the income, debts, and cash you just gave us, not a lender's number. It becomes your lender's number the day your pre-approval is confirmed.";
 
 const DONE_NEXT =
-  "Your lender will reach out directly — that conversation is yours, off Realora. When your pre-approval letter arrives, upload it on your Financing page, and your estimate becomes your lender's number everywhere on Realora.";
+  "Your lender will reach out directly. That conversation is yours, off Realora. When your pre-approval letter arrives, upload it on your Financing page, and your estimate becomes your lender's number everywhere on Realora.";
 
 /** Shared page chrome so entry / flow / done titles share the same top alignment. */
 function MortgageHeader({ title, subtitle }: { title: string; subtitle: ReactNode }) {
   return (
-    <div className="relative">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={BANK_ICON}
-        alt=""
-        className="pointer-events-none absolute -top-2 right-0 h-24 w-24 object-contain sm:-top-3 sm:h-32 sm:w-32"
-      />
-      <div className="pr-[6.75rem] sm:pr-[9.25rem]">
-        <h1 className="font-sans text-3xl font-medium tracking-tight">{title}</h1>
-        {subtitle}
-      </div>
+    <div>
+      <h1 className="font-sans text-3xl font-semibold tracking-tight">{title}</h1>
+      {subtitle}
     </div>
   );
 }
@@ -134,7 +124,7 @@ export function MortgageIntakeView() {
               title="Get a mortgage"
               subtitle={
                 <p className="mt-2 text-sm text-muted">
-                  Answer the questions a lender will ask anyway — one packet, one lender.
+                  Answer the questions a lender will ask anyway. One packet, one lender.
                 </p>
               }
             />
@@ -217,9 +207,43 @@ export function MortgageIntakeView() {
                   }}
                   onAlreadyPreapproved={() => {
                     setFlowOpen(false);
-                    router.push("/portal/buyer/documents");
+                    setPhase("preapproved");
+                    if (searchParams.get("lenderPacket") === "1") {
+                      router.replace("/mortgage");
+                    }
                   }}
                 />
+              </div>
+            </div>
+            <div className="mt-10 border-t border-line pt-6">
+              <p className="text-[13px] leading-6 text-muted">{FOOT_PRINT}</p>
+            </div>
+          </>
+        ) : null}
+
+        {phase === "preapproved" ? (
+          <>
+            <MortgageHeader
+              title="You're already pre-approved"
+              subtitle={
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  You don&apos;t need a lender packet. Upload your pre-approval letter and
+                  your portal number becomes your lender&apos;s number.
+                </p>
+              }
+            />
+            <div className="mt-8 space-y-4 rounded-3xl border border-line bg-white p-6">
+              <p className="text-sm leading-6 text-muted">
+                Once it&apos;s confirmed on Realora, sellers see your verified number
+                everywhere on the platform.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-1">
+                <Button href="/portal/buyer/documents?need=pre-approval" variant="lime">
+                  Upload pre-approval letter
+                </Button>
+                <Button href="/buy" variant="outline">
+                  Browse homes
+                </Button>
               </div>
             </div>
             <div className="mt-10 border-t border-line pt-6">
@@ -231,28 +255,21 @@ export function MortgageIntakeView() {
         {phase === "done" && done ? (
           <>
             <MortgageHeader
-              title={done.status === "sent" ? "Packet sent" : "Packet prepared"}
+              title="Packet sent to lender"
               subtitle={
-                <p className="mt-2 text-sm text-muted">
-                  {done.status === "sent"
-                    ? "Your introduction packet was sent."
-                    : "Your introduction packet is prepared — email delivery is not live yet, so nothing was claimed as sent."}
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  Your introduction packet was sent to a lender.
                 </p>
               }
             />
-            <div className="mt-8 space-y-3 rounded-3xl border border-line bg-white p-6">
-              <p className="text-sm leading-6 text-forest">
-                {done.status === "sent" ? "Sent" : "Prepared"} for{" "}
-                <span className="font-medium">{done.lenderName}</span> at your direction, with
-                your consent on record.
-              </p>
+            <div className="mt-8 space-y-4 rounded-3xl border border-line bg-white p-6">
               <p className="text-sm leading-6 text-muted">{DONE_NEXT}</p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Button href="/buy?withinBuyingPower=1" variant="lime">
-                  See homes within your number
+              <div className="flex flex-wrap gap-3 pt-1">
+                <Button href="/buy" variant="lime">
+                  Browse homes
                 </Button>
                 <Button href="/portal/buyer/financing" variant="outline">
-                  Go to my Financing page
+                  Go to Financing
                 </Button>
               </div>
             </div>

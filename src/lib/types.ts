@@ -114,12 +114,12 @@ export interface Offer {
   inspectionContingency: boolean;
   financingContingency: boolean;
   verifiedFunds: boolean;
-  /** Buyer's agent attached on the offer — drives co-broke fee math. */
+  /** Buyer's agent attached on the offer. Drives co-broke fee math. */
   agentAttached: boolean;
   /** R4 verification tier; loan type stays separate on `financing`. */
   verificationTier: OfferVerificationTier;
   concessions: number;
-  /** AE-entered note only — replaces the generated Realora read when set. */
+  /** AE-entered note only. Replaces the generated Realora read when set. */
   note: string;
   /** @deprecated Prefer verificationTier + ranking. */
   certaintyLabel: CertaintyLabel;
@@ -224,7 +224,7 @@ export interface ServiceVendor {
   reviews: number;
   blurb: string;
   tier: VendorTier;
-  /** Within curated categories — Realora's default pick. */
+  /** Within curated categories. Realora's default pick. */
   recommended?: boolean;
   stripeReady?: boolean;
   setupRequired?: boolean;
@@ -232,7 +232,7 @@ export interface ServiceVendor {
 
 export type ConciergeCategory = "Movers" | "Cleaners" | "Locksmith";
 
-/** Bring-your-own provider — coordination only; optional quoted fee for inspectors. */
+/** Bring-your-own provider. Coordination only; optional quoted fee for inspectors. */
 export type OwnProviderDetails = {
   name: string;
   contact: string;
@@ -293,7 +293,7 @@ export interface Deal {
   contractDocumentId?: string | null;
   /** Concierge NextStepCards permanently dismissed for this deal. */
   dismissedConcierge?: ConciergeCategory[];
-  /** Bring-your-own inspector (coordination only — no platform payment). */
+  /** Bring-your-own inspector (coordination only, no platform payment). */
   ownInspector?: OwnProviderDetails | null;
   /** Panel or own selection per service category (vendor id, or "own"). */
   serviceSelections?: Partial<Record<VendorCategory, string>>;
@@ -315,9 +315,9 @@ export interface UserSession {
   verifiedId: boolean;
   verifiedOwnership: boolean;
   id?: string;
-  /** From verifications.funds_status — cash-path AE confirmation, never self-attest. */
+  /** From verifications.funds_status. Cash-path AE confirmation, never self-attest. */
   fundsStatus?: string;
-  /** From verifications.preapproval_status — financed-path AE confirmation. */
+  /** From verifications.preapproval_status. Financed-path AE confirmation. */
   preapprovalStatus?: string;
   /** AE-recorded approved amount (dollars) when pre-approval is confirmed. */
   approvedAmount?: number | null;

@@ -10,7 +10,7 @@ export type IntakeAgreementHoldReason = "identity" | "signing_unavailable";
 /**
  * Platform-facing signal when a seller reaches the agreement step but cannot
  * sign yet (brokerage identity missing, or e-sign provider unavailable).
- * Creates visible AE work via the notifications log — no portal door.
+ * Creates visible AE work via the notifications log, no portal door.
  */
 export async function reportIntakeAgreementHoldAction(input: {
   reason: IntakeAgreementHoldReason;

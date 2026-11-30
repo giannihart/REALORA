@@ -4,11 +4,36 @@ import { useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
-import { formatNumber, formatPrice, cn } from "@/lib/format";
+import { ILLUSTRATIVE_30_YEAR_RATE } from "@/data/rates-snapshot";
+import { defaultInsuranceAnnual, estimatePayment } from "@/lib/finance";
+import {
+  abbreviateStreetAddress,
+  formatNumber,
+  formatPrice,
+  cn,
+} from "@/lib/format";
 import type { Listing } from "@/lib/types";
 
+function cardEstPayment(listing: Listing) {
+  const hoaMonthly =
+    listing.type === "Condo" || listing.type === "Loft"
+      ? Math.round(listing.sqft * 0.85)
+      : 0;
+  return estimatePayment({
+    price: listing.price,
+    downPaymentPct: 20,
+    annualRatePct: ILLUSTRATIVE_30_YEAR_RATE,
+    termYears: 30,
+    annualTaxes: listing.taxes,
+    insuranceAnnual: defaultInsuranceAnnual(listing.price),
+    hoaMonthly,
+    includePmi: true,
+  }).total;
+}
+
+/** Public marketplace / listing badge. Switches when an offer is accepted until close. */
 export function listingStatus(listing: Listing) {
-  if (listing.status === "in_contract") return "Pending";
+  if (listing.status === "in_contract") return "In Contract";
   if (listing.status === "closed") return "Sold";
   return "For Sale";
 }
@@ -19,7 +44,6 @@ export function PropertyCard({
   saved,
   onSave,
   onHighlight,
-  monthlyEstimate,
   withinBuyingPower,
   linked = true,
 }: {
@@ -28,7 +52,6 @@ export function PropertyCard({
   saved?: boolean;
   onSave?: (id: string) => void;
   onHighlight?: (id: string | null) => void;
-  monthlyEstimate?: number;
   withinBuyingPower?: boolean;
   /** When false, the card is display-only (no listing detail links). */
   linked?: boolean;
@@ -74,6 +97,9 @@ export function PropertyCard({
           />
         )}
         <div className="pointer-events-none absolute left-2 top-2 z-10 flex flex-wrap gap-1">
+          {withinBuyingPower ? (
+            <Badge tone="lime">Within your buying power</Badge>
+          ) : null}
           {labels.map((l) => (
             <Badge
               key={l}
@@ -91,6 +117,23 @@ export function PropertyCard({
             </Badge>
           ))}
         </div>
+        {onSave ? (
+          <button
+            type="button"
+            className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-cream/50 text-forest shadow-sm transition hover:bg-cream"
+            aria-label="Save home"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              onSave(listing.id);
+            }}
+          >
+            <Heart
+              size={18}
+              className={saved ? "fill-forest text-forest" : "text-forest"}
+            />
+          </button>
+        ) : null}
         {canCycle ? (
           <>
             <button
@@ -112,74 +155,62 @@ export function PropertyCard({
           </>
         ) : null}
       </div>
-      <div className="relative p-3">
-        {onSave ? (
-          <button
-            className="absolute right-2 top-2 rounded-full p-1.5 hover:bg-warm"
-            aria-label="Save home"
-            onClick={() => onSave(listing.id)}
-          >
-            <Heart
-              size={18}
-              className={saved ? "fill-forest text-forest" : "text-forest"}
-            />
-          </button>
-        ) : null}
-        <div className={cn("block", onSave && "pr-8")}>
-          {linked ? (
-            <Link href={`/listing/${listing.id}`} className="block">
-              <PropertyCardCopy
-                listing={listing}
-                monthlyEstimate={monthlyEstimate}
-                withinBuyingPower={withinBuyingPower}
-              />
-            </Link>
-          ) : (
-            <PropertyCardCopy
-              listing={listing}
-              monthlyEstimate={monthlyEstimate}
-              withinBuyingPower={withinBuyingPower}
-            />
-          )}
-        </div>
+      <div className="p-3">
+        {linked ? (
+          <Link href={`/listing/${listing.id}`} className="block">
+            <PropertyCardCopy listing={listing} />
+          </Link>
+        ) : (
+          <PropertyCardCopy listing={listing} />
+        )}
       </div>
     </article>
   );
 }
 
-function PropertyCardCopy({
-  listing,
-  monthlyEstimate,
-  withinBuyingPower,
-}: {
-  listing: Listing;
-  monthlyEstimate?: number;
-  withinBuyingPower?: boolean;
-}) {
+function CardStat({ value, label }: { value: string; label: string }) {
   return (
-    <>
-      <p className="text-lg font-semibold tracking-tight">
-        {formatPrice(listing.price)}
+    <div className="px-1.5 text-center first:pl-0 last:pr-0">
+      <p className="text-sm font-semibold tracking-tight text-forest tabular-nums">
+        {value}
       </p>
-      {monthlyEstimate != null ? (
-        <p className="mt-0.5 text-[13px] text-forest/75">
-          Est. {formatPrice(Math.round(monthlyEstimate))}/mo
-        </p>
-      ) : null}
-      {withinBuyingPower ? (
-        <div className="mt-1.5">
-          <Badge tone="lime">Within your buying power</Badge>
+      <p className="mt-0.5 text-[11px] leading-none text-muted">{label}</p>
+    </div>
+  );
+}
+
+function PropertyCardCopy({ listing }: { listing: Listing }) {
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-lg font-semibold tracking-tight text-forest">
+            {formatPrice(listing.price)}
+          </p>
+          <p className="mt-0.5 text-[12px] text-muted tabular-nums">
+            Est. {formatPrice(Math.round(cardEstPayment(listing)))}/mo
+          </p>
         </div>
-      ) : null}
-      <p className="mt-0.5 text-[13px] text-forest/80">
-        <strong>{listing.beds}</strong> bds · <strong>{listing.baths}</strong> ba ·{" "}
-        <strong>{formatNumber(listing.sqft)}</strong> sqft
-        <span className="text-muted"> — {listingStatus(listing)}</span>
-      </p>
-      <p className="mt-1 truncate text-[13px] text-muted">
-        {listing.address}, {listing.city}, {listing.state}
+        <dl className="flex shrink-0 divide-x divide-line">
+          <CardStat
+            value={listing.beds ? String(listing.beds) : "--"}
+            label="beds"
+          />
+          <CardStat
+            value={listing.baths ? String(listing.baths) : "--"}
+            label="baths"
+          />
+          <CardStat
+            value={listing.sqft ? formatNumber(listing.sqft) : "--"}
+            label="sqft"
+          />
+        </dl>
+      </div>
+      <p className="mt-1 text-[13px] font-medium text-forest">
+        {abbreviateStreetAddress(listing.address)}, {listing.city},{" "}
+        {listing.state}
         {listing.zip ? ` ${listing.zip}` : ""}
       </p>
-    </>
+    </div>
   );
 }

@@ -233,7 +233,7 @@ function buyerNext(deal: Deal): NextStep {
   if (buyerRejected(deal)) {
     return {
       title: "The seller accepted another offer",
-      body: "Your terms were not selected. You can keep searching — new listings go live on the marketplace every week.",
+      body: "Your terms were not selected. You can keep searching. New listings go live on the marketplace every week.",
       cta: "Browse homes",
       ctaHref: "/buy",
       ctaAction: "browse-homes",
@@ -297,7 +297,7 @@ function buyerNext(deal: Deal): NextStep {
 
   if (deal.state === "POST_CLOSE") {
     return {
-      title: "Deed recorded — keys are yours",
+      title: "Deed recorded. Keys are yours",
       body: "Recording is in. Welcome home. Utilities, locksmith, and movers stay available in Services.",
       cta: "Book a locksmith",
       ctaHref: "/portal/buyer/services",
@@ -305,7 +305,7 @@ function buyerNext(deal: Deal): NextStep {
   }
 
   return {
-    title: "Sit tight — we are coordinating",
+    title: "Sit tight. We are coordinating",
     body: "Your next step updates automatically when this is done.",
     cta: "View progress",
     ctaHref: "/portal/buyer/progress",
@@ -335,7 +335,7 @@ function sellerNext(deal: Deal, offerCount: number, partyRoles: string[] = []): 
   if (isAeViewer(partyRoles) && deal.state === "CONTRACT") {
     return {
       title: "Confirm deposit received",
-      body: "Earnest money is held by the seller's attorney's escrow — the platform never holds it. Confirm receipt to open diligence.",
+      body: "Earnest money is held by the seller's attorney's escrow. The platform never holds it. Confirm receipt to open diligence.",
       cta: "Confirm deposit",
       ctaAction: "confirm-deposit",
     };
@@ -386,7 +386,7 @@ function sellerNext(deal: Deal, offerCount: number, partyRoles: string[] = []): 
   }
   if (deal.state === "POST_CLOSE") {
     return {
-      title: "Closed — recording complete",
+      title: "Closed. Recording complete",
       body: "The deed is recorded. Final statements are in Documents.",
       cta: "View documents",
       ctaHref: "/portal/seller/documents",
@@ -446,14 +446,14 @@ function sellerHandling(deal: Deal, partyRoles: string[] = []): HandlingTask[] {
         id: "sh-media-scheduled",
         title: "Media handled by Realora",
         description:
-          "Photography, 3D tour, video, and floor plan — scheduled when you listed.",
+          "Photography, 3D tour, video, and floor plan. Scheduled when you listed.",
         status: "In Progress",
       },
       {
         id: "sh-expediter",
         title: "Realora is handling the permit research.",
         description:
-          "Permits, filings, and record research — handled by our team behind the scenes.",
+          "Permits, filings, and record research. Handled by our team behind the scenes.",
         status: "In Progress",
       },
     ];
@@ -464,14 +464,14 @@ function sellerHandling(deal: Deal, partyRoles: string[] = []): HandlingTask[] {
         id: "sh-media-scheduled",
         title: "Media handled by Realora",
         description:
-          "Photography, 3D tour, video, and floor plan — scheduled when you listed.",
+          "Photography, 3D tour, video, and floor plan. Scheduled when you listed.",
         status: "In Progress",
       },
       {
         id: "sh-expediter",
         title: "Realora is handling the permit research.",
         description:
-          "Permits, filings, and record research — handled by our team behind the scenes.",
+          "Permits, filings, and record research. Handled by our team behind the scenes.",
         status: "In Progress",
       },
       {
@@ -487,7 +487,7 @@ function sellerHandling(deal: Deal, partyRoles: string[] = []): HandlingTask[] {
       {
         id: "sh-ae-contract",
         title: "Confirm the executed contract",
-        description: "Realora is handling it — the listing broker confirms the executed contract.",
+        description: "Realora is handling it. The listing broker confirms the executed contract.",
         status: "In Progress",
       },
       {
@@ -503,7 +503,7 @@ function sellerHandling(deal: Deal, partyRoles: string[] = []): HandlingTask[] {
       {
         id: "sh-ae-deposit",
         title: "Confirm deposit received",
-        description: "Realora is handling it — the listing broker confirms attorney escrow.",
+        description: "Realora is handling it. The listing broker confirms attorney escrow.",
         status: "In Progress",
       },
       {
@@ -525,13 +525,13 @@ function sellerHandling(deal: Deal, partyRoles: string[] = []): HandlingTask[] {
       {
         id: "sh-media",
         title: "Media delivered",
-        description: "Photography, 3D tour, video, and floor plan are in the listing — arranged by Realora.",
+        description: "Photography, 3D tour, video, and floor plan are in the listing. Arranged by Realora.",
         status: "Complete",
       },
       {
         id: "sh-expediter",
         title: "Realora is handling the permit research.",
-        description: "Permits, filings, and record research — handled by our team behind the scenes.",
+        description: "Permits, filings, and record research. Handled by our team behind the scenes.",
         status: "In Progress",
       },
       {
@@ -566,7 +566,7 @@ function sellerHandling(deal: Deal, partyRoles: string[] = []): HandlingTask[] {
 
 /**
  * Next deadline for the home header. Closing shows for both parties once a
- * real close date exists on the accepted offer — until then, no placeholder.
+ * real close date exists on the accepted offer. Until then, no placeholder.
  */
 function closingDeadline(deal: Deal): Deadline | null {
   // Wire to accepted-offer closeDate when that field is plumbed on Deal.

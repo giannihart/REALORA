@@ -27,7 +27,7 @@ export function DesignatedAgencyCard({
       <p className="mt-3 text-sm leading-6 text-forest/80">
         Realora represents both sides of this transaction. Under New York&apos;s designated agency
         rules, the broker assigns a different licensed agent to each side, and your agent works
-        only for you. What you share stays on your side — the platform enforces that separation,
+        only for you. What you share stays on your side. The platform enforces that separation,
         and every step is on the record. The full consent document is in your vault; acknowledging
         here confirms you&apos;ve seen it and consent to this arrangement.
       </p>
@@ -73,7 +73,7 @@ export function ConsentsOverviewLine({ agency }: { agency: DesignatedAgencyView 
     return (
       <p className="text-xs text-muted">
         <span className="font-medium text-forest/70">Consents</span>
-        {" — "}
+        {". "}
         complete
       </p>
     );
@@ -88,7 +88,7 @@ export function ConsentsOverviewLine({ agency }: { agency: DesignatedAgencyView 
   return (
     <p className="text-xs leading-5 text-muted">
       <span className="font-medium text-forest/70">Consents</span>
-      {" — "}
+      {". "}
       <span className={agency.sellerAck ? "text-forest/70" : undefined}>{seller}</span>
       {" · "}
       <span className={agency.buyerAck ? "text-forest/70" : undefined}>{buyer}</span>

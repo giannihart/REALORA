@@ -84,7 +84,7 @@ async function ensureAuthUser(email, password, name) {
 
 let failed = 0;
 function check(name, ok, detail = "") {
-  const line = `${ok ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`;
+  const line = `${ok ? "PASS" : "FAIL"}  ${name}${detail ? ". " + detail : ""}`;
   console.log(line);
   if (!ok) failed += 1;
 }
@@ -227,7 +227,7 @@ async function main() {
   );
   if (record?.lastSale) {
     console.log(
-      `Checked ACRIS fact: ${ADDRESS} BBL ${record.bbl} last DEED ${record.lastSale.date} amount $${(record.lastSale.amountCents / 100).toLocaleString("en-US")} grantee ${record.ownersOfRecord[0] ?? "—"}.`,
+      `Checked ACRIS fact: ${ADDRESS} BBL ${record.bbl} last DEED ${record.lastSale.date} amount $${(record.lastSale.amountCents / 100).toLocaleString("en-US")} grantee ${record.ownersOfRecord[0] ?? "-"}.`,
     );
   }
 

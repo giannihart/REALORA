@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -17,11 +17,15 @@ import {
   Wallet,
 } from "lucide-react";
 import { resolveFinancingPath } from "@/lib/buyer-readiness";
-import { documentRequestsFor } from "@/lib/documents/requests";
+import {
+  documentRequestsFor,
+  openBuyerFinancingRequests,
+} from "@/lib/documents/requests";
 import { cn } from "@/lib/format";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
 import { useAppData } from "@/lib/data/use-app-data";
+import { setLastPortal } from "@/lib/portal-last";
 import type { Role } from "@/lib/types";
 
 const buyerNav = [
@@ -71,6 +75,11 @@ export function PortalShell({
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const mode = chrome ?? role;
+
+  useEffect(() => {
+    if (mode === "buyer" || mode === "seller") setLastPortal(mode);
+  }, [mode]);
+
   const links = mode === "broker" ? brokerNav : mode === "buyer" ? buyerNav : sellerNav;
   const homeHref = mode === "broker" ? "/portal/broker" : `/portal/${role}`;
   const profileHref =
@@ -102,18 +111,17 @@ export function PortalShell({
     if (mode === "broker") return 0;
     const portalRole = role === "buyer" ? "buyer" : "seller";
     const base = documentRequestsFor(portalRole, deal, documents);
-    if (portalRole !== "buyer" || dealId) return base.next ? 1 : 0;
+    if (portalRole !== "buyer") return base.next ? 1 : 0;
     const path = resolveFinancingPath({
       prefsPath: financingPathPref,
       documents,
     });
-    const open = [base.next, ...base.upcoming].filter(Boolean);
-    const financing = open.filter((r) => {
-      if (!r || (r.id !== "proof-of-funds" && r.id !== "pre-approval")) return false;
-      if (!path) return true;
-      return path === "cash" ? r.id === "proof-of-funds" : r.id === "pre-approval";
-    });
-    return financing[0] ? 1 : 0;
+    const financing = openBuyerFinancingRequests(documents, deal, path);
+    if (!dealId) return financing[0] ? 1 : 0;
+    const other = [base.next, ...base.upcoming].some(
+      (r) => r && r.id !== "proof-of-funds" && r.id !== "pre-approval",
+    );
+    return financing[0] || other || base.next ? 1 : 0;
   }, [mode, role, deal, documents, dealId, financingPathPref]);
 
   return (

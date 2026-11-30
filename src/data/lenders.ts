@@ -23,7 +23,7 @@ export const PANEL_LENDERS: PanelLender[] = [
   {
     id: "sample-board",
     name: "Boardhouse Mortgage",
-    specialty: "Co-op fluent — building questionnaires and board packages.",
+    specialty: "Co-op fluent. Building questionnaires and board packages.",
     tag: "Works with Realora timelines",
     email: "intros+boardhouse@realora.dev",
   },

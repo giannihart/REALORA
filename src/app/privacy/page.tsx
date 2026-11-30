@@ -13,8 +13,8 @@ export default function PrivacyPage() {
         <h2 className="text-lg font-semibold tracking-tight">What we collect</h2>
         <p className="text-[15px] leading-7 text-forest/80">
           When you use REALORA we may collect the information you type into search, listing,
-          mortgage, and sell tools — such as a location, a price, or an email you use to sign
-          in — plus basic technical data the browser sends to keep the site working.
+          mortgage, and sell tools. Such as a location, a price, or an email you use to sign
+          in. Plus basic technical data the browser sends to keep the site working.
         </p>
       </section>
 

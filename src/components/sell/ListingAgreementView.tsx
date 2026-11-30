@@ -8,9 +8,9 @@ export type SignatureBoxState = {
   /** When set, box shows the executed stamp from the document record. */
   signedAtLabel?: string | null;
   signedBy?: string | null;
-  /** Evidence image URL from the vault record — never local canvas state. */
+  /** Evidence image URL from the vault record, never local canvas state. */
   signatureImageUrl?: string | null;
-  /** Seller tap target — only when signing is live and this role is Seller. */
+  /** Seller tap target. Only when signing is live and this role is Seller. */
   tapToSign?: boolean;
   /** Brokerage awaiting countersign after seller signed. */
   countersignPending?: boolean;
@@ -88,13 +88,13 @@ export function ListingAgreementView({
                       </p>
                     )}
                     <p className="mt-1 text-[11px] text-muted">
-                      Signed — {box.signedAtLabel}
+                      Signed. {box.signedAtLabel}
                     </p>
                   </div>
                 ) : box?.countersignPending ? (
                   <div className="mt-2 rounded-md border border-line bg-white/70 px-3 py-2.5">
                     <p className="text-[13px] text-muted">
-                      Brokerage countersignature — in review
+                      Brokerage countersignature, in review
                     </p>
                   </div>
                 ) : box?.tapToSign ? (

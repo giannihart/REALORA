@@ -35,10 +35,13 @@ export function ConfirmDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="anim-overlay fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[rgba(11,31,26,0.45)] p-4">
           <Dialog.Content className="anim-rise shadow-raised relative w-[min(440px,100%)] rounded-[24px] border border-line bg-white p-6">
-            <Dialog.Title className="font-sans text-2xl font-medium tracking-tight text-forest">
+            <Dialog.Title className="font-sans text-xl font-semibold tracking-tight text-forest">
               {title}
             </Dialog.Title>
-            <Dialog.Description className="mt-3 text-[15px] text-muted" style={{ lineHeight: 1.55 }}>
+            <Dialog.Description
+              className="mt-3 text-sm text-muted"
+              style={{ lineHeight: 1.55 }}
+            >
               {body}
             </Dialog.Description>
             {needsPhrase ? (
@@ -62,14 +65,12 @@ export function ConfirmDialog({
                 Cancel
               </Button>
               <Button
-                variant={needsPhrase ? "lime" : "pine"}
+                variant="lime"
                 disabled={!phraseReady}
                 className={
-                  needsPhrase
-                    ? phraseReady
-                      ? "!bg-lime !text-forest shadow-none transition-[filter,opacity,background-color,color] duration-200 hover:brightness-105"
-                      : "!bg-[#c8d96a]/35 !text-forest/30 shadow-none grayscale transition-[filter,opacity,background-color,color] duration-200"
-                    : undefined
+                  needsPhrase && !phraseReady
+                    ? "!bg-[#c8d96a]/35 !text-forest/30 shadow-none grayscale transition-[filter,opacity,background-color,color] duration-200"
+                    : "!bg-lime !text-forest shadow-none transition-[filter,opacity,background-color,color] duration-200 hover:brightness-105"
                 }
                 onClick={() => {
                   if (!phraseReady) return;

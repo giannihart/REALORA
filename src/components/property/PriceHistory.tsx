@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { formatNumber, formatPrice } from "@/lib/format";
+import { formatPrice, pricePerSqft } from "@/lib/format";
 import type { Listing } from "@/lib/types";
 
 const VISIBLE_ROWS = 5;
@@ -161,7 +161,6 @@ export function PriceHistory({ listing }: { listing: Listing }) {
   const events = useMemo(() => eventHistory(listing), [listing]);
   const [expanded, setExpanded] = useState(false);
   const scrollLock = useRef<number | null>(null);
-  const sqft = Math.max(listing.sqft, 1);
   const canToggle = events.length > VISIBLE_ROWS;
   const visible = expanded || !canToggle ? events : events.slice(0, VISIBLE_ROWS);
 
@@ -191,7 +190,9 @@ export function PriceHistory({ listing }: { listing: Listing }) {
             </tr>
           </thead>
           <tbody>
-            {visible.map((row) => (
+            {visible.map((row) => {
+              const rowPpsf = pricePerSqft(row.price, listing.sqft);
+              return (
               <tr key={`${row.label}-${row.date.toISOString()}`} className="border-b border-line align-top">
                 <td className="py-3 pr-4 whitespace-nowrap tabular-nums text-forest">
                   {formatMdY(row.date)}
@@ -204,15 +205,18 @@ export function PriceHistory({ listing }: { listing: Listing }) {
                     </span>
                     <Change value={row.change} />
                   </p>
-                  <p className="mt-0.5 text-xs text-muted">
-                    ${formatNumber(Math.round(row.price / sqft))}/sqft
-                  </p>
+                  {rowPpsf != null ? (
+                    <p className="mt-0.5 text-xs text-muted tabular-nums">
+                      {formatPrice(rowPpsf)}/sqft
+                    </p>
+                  ) : null}
                   <p className="mt-1.5 text-[11px] leading-4 text-muted">
                     Source: {row.source}
                   </p>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

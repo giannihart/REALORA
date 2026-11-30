@@ -260,7 +260,7 @@ export const useSupabaseAppStore = create<DataProvider>()(
         get().applySnapshot(snap);
       },
       bookVendor: async (vendorId, date, time) => {
-        // Bring-your-own: coordination only — no Stripe.
+        // Bring-your-own: coordination only, no Stripe.
         if (vendorId.startsWith("own:") || vendorId === "own-inspector") {
           const category = vendorId.startsWith("own:")
             ? (vendorId.slice(4) as import("@/lib/types").VendorCategory)
@@ -285,7 +285,7 @@ export const useSupabaseAppStore = create<DataProvider>()(
               },
             ],
           }));
-          toast("Scheduled — we'll coordinate.");
+          toast("Scheduled. We'll coordinate.");
           return;
         }
         const { startVendorBookingAction } = await import("@/lib/actions/vendor");
@@ -294,7 +294,7 @@ export const useSupabaseAppStore = create<DataProvider>()(
           toast(started.message);
           throw new Error(started.message);
         }
-        // Do not applySnapshot when blocked — that would wipe local serviceSelections.
+        // Do not applySnapshot when blocked, that would wipe local serviceSelections.
         if (started.data.blocked) {
           toast(started.data.blocked);
           throw new Error(started.data.blocked);
@@ -329,7 +329,7 @@ export const useSupabaseAppStore = create<DataProvider>()(
           },
         })),
       bookOwnInspector: async (name, contact, date, time) => {
-        // Coordination-only path — no Stripe payment.
+        // Coordination-only path, no Stripe payment.
         set((s) => ({
           deal: {
             ...s.deal,
@@ -473,7 +473,7 @@ export const useSupabaseAppStore = create<DataProvider>()(
         const snap = await unwrap(completeTaskByTitleAction("Review inspection report"));
         get().applySnapshot(snap);
       },
-      // Buyer cannot self-attest verification — uploads go through the vault; AE confirms.
+      // Buyer cannot self-attest verification. Uploads go through the vault; AE confirms.
       uploadPreApproval: () => undefined,
       setDealState: (state) => set((s) => ({ deal: { ...s.deal, state } })),
       markContractExecuted: async () => {

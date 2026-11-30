@@ -7,7 +7,7 @@ export default async function BrokerDealsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">Deals</h1>
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">Deals</h1>
       </div>
       <ul className="space-y-2">
         {result.data.map((deal) => (

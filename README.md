@@ -73,7 +73,7 @@ Regenerate TypeScript types after schema changes:
 npm run types
 ```
 
-## R4 — invites, notifications, verification, vendor money
+## R4. Invites, notifications, verification, vendor money
 
 R4 is live in supabase mode.
 
@@ -83,7 +83,7 @@ One `notify(userId, templateKey, payload)` call. Email is Resend (`RESEND_API_KE
 
 Deadline reminders: `POST /api/jobs/deadline-reminders` with header `Authorization: Bearer $CRON_SECRET` (or `x-cron-secret`). Idempotent per task + window (48h, 24h, morning of). Daily Vercel cron is in `vercel.json` (`0 13 * * *`). Running the endpoint manually is enough to test.
 
-### Supabase Auth custom SMTP (Resend) — config for Gianni, no code
+### Supabase Auth custom SMTP (Resend). Config for Gianni, no code
 
 The built-in Supabase Auth email cap blocks real sign-ups. Point Auth at Resend SMTP once:
 
@@ -104,7 +104,7 @@ Sandbox for R4 testing (`PERSONA_API_KEY`, `PERSONA_TEMPLATE_ID`). Webhook `POST
 
 Test-mode Express onboarding. Vendor bookings are **destination charges** on the platform account (`payment_intent_data.transfer_data.destination` + `application_fee_amount: 0`) so webhooks and `money_events` stay on the platform and v1 takes no cut. Closing fees are invoiced as PDFs, never charged on card.
 
-## R5 — brokerage operating layer
+## R5. Brokerage operating layer
 
 Broker console at `/portal/broker` (app_role `broker` or `admin`; everyone else gets a 404). Nav: Overview, Approvals, Deals, Scorecard. AE scorecard: `/portal/seller/scorecard`.
 
@@ -145,8 +145,8 @@ npm run rehearse:r5
 2. Enable **Point-in-Time Recovery** on the production project (paid add-on).
 3. Confirm daily backups are on and the retention window matches the brokerage record-keeping policy.
 4. Take a manual backup before first live listing.
-5. Store restore runbook access with the broker of record — not in the app.
+5. Store restore runbook access with the broker of record, not in the app.
 
 ### Brokerage identity
 
-Legal name and license live in `settings` (`brokerage_legal_name`, `brokerage_license_number`). Placeholders until the partner agreement is signed. Production mode warns in the broker console while they remain placeholders. Listing pages, generated documents, and the footer read this block — do not hardcode brokerage claims.
+Legal name and license live in `settings` (`brokerage_legal_name`, `brokerage_license_number`). Placeholders until the partner agreement is signed. Production mode warns in the broker console while they remain placeholders. Listing pages, generated documents, and the footer read this block. Do not hardcode brokerage claims.

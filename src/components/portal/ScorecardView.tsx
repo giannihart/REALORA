@@ -22,7 +22,7 @@ export async function ScorecardView() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">Scorecard</h1>
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">Scorecard</h1>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-4">

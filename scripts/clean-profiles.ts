@@ -44,7 +44,7 @@ async function wipe(table: keyof Database["public"]["Tables"], label = table) {
     .delete({ count: "exact" })
     .gte("created_at", "1970-01-01");
   if (error) {
-    // Some tables lack created_at — fall back to a broad delete.
+    // Some tables lack created_at. Fall back to a broad delete.
     const retry = await admin.from(table).delete().neq("id" as never, "00000000-0000-0000-0000-000000000000" as never);
     if (retry.error) {
       console.warn(`  skip ${label}: ${error.message} / ${retry.error.message}`);

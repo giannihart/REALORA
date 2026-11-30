@@ -80,7 +80,17 @@ const REQUESTS: DocumentRequest[] = [
     visibility: "buyer_side",
     audience: "Buyer side only",
     uploader: "buyer",
-    states: ["TOURS_OFFERS", "ACCEPTED", "CONTRACT", "IN_CONTRACT", "DILIGENCE"],
+    // Available as soon as a buyer is shopping / preparing an offer — not only after tours.
+    states: [
+      "INTAKE",
+      "PREP",
+      "LIVE",
+      "TOURS_OFFERS",
+      "ACCEPTED",
+      "CONTRACT",
+      "IN_CONTRACT",
+      "DILIGENCE",
+    ],
     matchName: /pre-?approval|lender letter|financing letter/i,
   },
   {
@@ -91,7 +101,16 @@ const REQUESTS: DocumentRequest[] = [
     visibility: "buyer_side",
     audience: "Buyer side only",
     uploader: "buyer",
-    states: ["TOURS_OFFERS", "ACCEPTED", "CONTRACT", "IN_CONTRACT", "DILIGENCE"],
+    states: [
+      "INTAKE",
+      "PREP",
+      "LIVE",
+      "TOURS_OFFERS",
+      "ACCEPTED",
+      "CONTRACT",
+      "IN_CONTRACT",
+      "DILIGENCE",
+    ],
     matchName: /proof of funds|funds verification|proof-of-funds/i,
   },
   {
@@ -140,7 +159,11 @@ const REQUESTS: DocumentRequest[] = [
   },
 ];
 
-function satisfied(req: DocumentRequest, docs: DocumentItem[], deal: Deal): boolean {
+export function isDocumentRequestSatisfied(
+  req: DocumentRequest,
+  docs: DocumentItem[],
+  deal: Deal,
+): boolean {
   if (req.id === "inspection-report" && deal.inspectionReportReviewed) return true;
   return docs.some(
     (d) =>
@@ -148,6 +171,26 @@ function satisfied(req: DocumentRequest, docs: DocumentItem[], deal: Deal): bool
       (d.group === req.kind ||
         (req.id === "proof-of-funds" && String(d.group).includes("proof"))),
   );
+}
+
+const FINANCING_REQUEST_IDS = new Set(["pre-approval", "proof-of-funds"]);
+
+/** Open PoF / pre-approval uploads for a buyer, independent of deal-state gating. */
+export function openBuyerFinancingRequests(
+  docs: DocumentItem[],
+  deal: Deal,
+  path: "cash" | "financed" | null,
+): DocumentRequest[] {
+  return REQUESTS.filter((r) => {
+    if (!FINANCING_REQUEST_IDS.has(r.id)) return false;
+    if (isDocumentRequestSatisfied(r, docs, deal)) return false;
+    if (!path) return true;
+    return path === "cash" ? r.id === "proof-of-funds" : r.id === "pre-approval";
+  });
+}
+
+export function documentRequestById(id: string): DocumentRequest | undefined {
+  return REQUESTS.find((r) => r.id === id);
 }
 
 export function documentRequestsFor(
@@ -159,7 +202,7 @@ export function documentRequestsFor(
   const complete: DocumentRequest[] = [];
   const open: DocumentRequest[] = [];
   for (const req of relevant) {
-    if (satisfied(req, docs, deal)) complete.push(req);
+    if (isDocumentRequestSatisfied(req, docs, deal)) complete.push(req);
     else open.push(req);
   }
   return {

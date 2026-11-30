@@ -4,7 +4,7 @@ import type { Database } from "@/lib/database.types";
 import { notify } from "@/lib/services/notifications";
 import { siteUrl } from "@/lib/site";
 
-/** One email after Fully executed — vault copy for the seller's records. */
+/** One email after Fully executed. Vault copy for the seller's records. */
 export async function emailExecutedAgreementCopy(
   admin: SupabaseClient<Database>,
   dealId: string,

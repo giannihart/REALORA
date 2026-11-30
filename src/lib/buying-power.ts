@@ -1,5 +1,5 @@
 /**
- * Buying Power — standard 28/36 lender guidelines, labeled as such.
+ * Buying Power. Standard 28/36 lender guidelines, labeled as such.
  * Not a loan offer, credit decision, or approval. This calculator never
  * touches credit. A lender's later pre-approval may involve a hard inquiry.
  *
@@ -23,8 +23,8 @@
  *   housing budget = min(9,333.33, 10,500) = 9,333.33
  *   Iterate price so P&I + T&I = 9,333.33 (T = 1.1%/12 of price,
  *   I = defaultInsuranceAnnual(price)/12). Converges at
- *   max home price $1,896,478, max loan $1,096,478, target monthly ≈ $9,333,
- *   implied down ≈ 42%.
+ *   max home price $1,896,478, max loan $1,096,478, target monthly ~ $9,333,
+ *   implied down ~ 42%.
  *
  * Credit band is stored for the buyer and their lender; it does not change
  * this estimate (no credit check).

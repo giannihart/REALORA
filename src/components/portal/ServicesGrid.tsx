@@ -72,7 +72,7 @@ export function ServicesGrid({ role }: { role: Role }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">
           Services
         </h1>
       </div>
@@ -135,7 +135,7 @@ export function ServicesGrid({ role }: { role: Role }) {
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-sm font-semibold text-forest">You&apos;re all set</h4>
-              <p className="text-xs text-muted">Surfaces when your deal needs it</p>
+              <p className="text-xs text-muted"></p>
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {IDLE_CATEGORIES.map((category) => (
@@ -167,7 +167,7 @@ export function ServicesGrid({ role }: { role: Role }) {
         <p className="max-w-xl text-[11px] leading-5 text-muted">
           <span className="font-medium text-forest/70">How vendors are paid. </span>
           Vendors set their own fees and are paid directly through the platform. Realora takes
-          no cut of vendor bookings and no referral fees — the panel is simply who we&apos;d
+          no cut of vendor bookings and no referral fees. The panel is simply who we&apos;d
           hire ourselves.
         </p>
       </div>

@@ -83,7 +83,7 @@ export function prospectiveRaiseLine(
   verified = false,
 ): string | null {
   if (!path) return null;
-  // Already on the top rung for this path — no further raise to promise.
+  // Already on the top rung for this path, no further raise to promise.
   if (verified) return null;
   return sellerRaiseLine({
     financing: path === "cash" ? "Cash" : "Conventional",
@@ -122,7 +122,7 @@ export function buildReadinessSteps(input: {
     title: "Verify your identity",
     state: input.user.verifiedId ? "complete" : "todo",
     subline:
-      "Sellers see verified buyers first — this is part of your offer, not paperwork.",
+      "Sellers see verified buyers first. This is part of your offer, not paperwork.",
     actionLabel: "Verify identity",
   };
 

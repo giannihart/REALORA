@@ -1,7 +1,7 @@
 const WRONG_CREDS =
   "That email and password don't match. Check them and try again.";
-const RATE_LIMITED = "Too many attempts — wait a minute and try again.";
-const DUPLICATE = "An account with that email already exists — sign in instead";
+const RATE_LIMITED = "Too many attempts. Wait a minute and try again.";
+const DUPLICATE = "An account with that email already exists. Sign in instead";
 const SMTP_UNCONFIGURED =
   "Email sending isn't configured on this project yet. Password reset can't go out until SMTP is set up.";
 

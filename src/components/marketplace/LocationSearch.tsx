@@ -37,6 +37,7 @@ export function LocationSearch({
   const [active, setActive] = useState(0);
   const [draft, setDraft] = useState(value);
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
+  const [suggestEnabled, setSuggestEnabled] = useState(false);
   const query = commitOnly ? draft : value;
 
   useEffect(() => {
@@ -49,21 +50,36 @@ export function LocationSearch({
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (!suggestEnabled) {
+      setSuggestions([]);
+      return;
+    }
     const q = query.trim();
     if (q.length < 2) {
       setSuggestions([]);
       return;
     }
+    const controller = new AbortController();
     debounceRef.current = setTimeout(() => {
-      void fetch(`/api/places/autocomplete?text=${encodeURIComponent(q)}`)
+      void fetch(`/api/places/autocomplete?text=${encodeURIComponent(q)}`, {
+        signal: controller.signal,
+      })
         .then((res) => (res.ok ? res.json() : []))
-        .then((hits: PlaceSuggestion[]) => setSuggestions(Array.isArray(hits) ? hits : []))
-        .catch(() => setSuggestions([]));
+        .then((hits: PlaceSuggestion[]) => {
+          if (controller.signal.aborted) return;
+          setSuggestions(Array.isArray(hits) ? hits : []);
+        })
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+          if (error instanceof DOMException && error.name === "AbortError") return;
+          setSuggestions([]);
+        });
     }, 180);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
+      controller.abort();
     };
-  }, [query]);
+  }, [query, suggestEnabled]);
 
   useEffect(() => {
     setActive(0);
@@ -151,9 +167,13 @@ export function LocationSearch({
           if (commitOnly) setDraft(next);
           else onChange(next);
           onOpen?.();
+          setSuggestEnabled(true);
           setOpen(true);
         }}
-        onFocus={(e) => e.target.select()}
+        onFocus={(e) => {
+          e.target.select();
+          setSuggestEnabled(true);
+        }}
         onBlur={(e) => {
           if (!commitOnly) return;
           if (rootRef.current?.contains(e.relatedTarget as Node | null)) return;

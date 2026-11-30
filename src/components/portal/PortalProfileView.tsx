@@ -20,7 +20,7 @@ export function PortalProfileView({ role }: { role: Role | "broker" }) {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">
           Profile
         </h1>
       </div>
@@ -29,11 +29,11 @@ export function PortalProfileView({ role }: { role: Role | "broker" }) {
         <dl className="space-y-4 text-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <dt className="text-muted">Name</dt>
-            <dd className="font-medium text-forest">{user.name || "—"}</dd>
+            <dd className="font-medium text-forest">{user.name || "-"}</dd>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <dt className="text-muted">Email</dt>
-            <dd className="font-medium text-forest">{user.email || "—"}</dd>
+            <dd className="font-medium text-forest">{user.email || "-"}</dd>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <dt className="text-muted">Portal</dt>
@@ -61,7 +61,7 @@ export function PortalProfileView({ role }: { role: Role | "broker" }) {
       </section>
 
       {showSwitch ? (
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap justify-end gap-3">
           <Button
             href={switchHref}
             variant="outline"

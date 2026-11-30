@@ -15,7 +15,7 @@ export function AuthShell({
     <div className="min-h-[calc(100svh-3.5rem)]">
       <div className={`mx-auto max-w-xl px-4 pb-12 ${back ? "pt-3" : "pt-12"}`}>
         {back ? <div className="mb-3">{back}</div> : null}
-        <h1 className="font-sans text-3xl font-medium tracking-tight text-forest">
+        <h1 className="font-sans text-3xl font-semibold tracking-tight text-forest">
           {title}
         </h1>
         <div className="mt-8 space-y-3 rounded-3xl border border-line bg-white p-6">

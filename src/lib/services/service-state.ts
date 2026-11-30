@@ -124,7 +124,7 @@ export function serviceSnapshot(
 
   // Legacy: inspection booked flag without a booking row / time.
   // Spec: Scheduled only once a time exists. Without a selection or timed
-  // booking, don't invent a chosen card — stay neutral so Choose still works.
+  // booking, don't invent a chosen card. Stay neutral so Choose still works.
   if (category === "Inspector" && deal.inspectionBooked && (selection || own)) {
     return {
       phase: "chosen",
@@ -144,9 +144,9 @@ export function serviceSnapshot(
 export const SERVICE_WHEN: Partial<Record<VendorCategory, string>> &
   Record<"Inspector" | "Movers" | "Cleaners" | "Locksmith", string> = {
   Inspector: "During your deal, when diligence calls for it",
-  Movers: "Around closing — and just after",
-  Cleaners: "Around closing — and just after",
-  Locksmith: "Around closing — and just after",
+  Movers: "Around closing, and just after",
+  Cleaners: "Around closing, and just after",
+  Locksmith: "Around closing, and just after",
 };
 
 /** Categories that render provider cards on the Services page. */
@@ -159,14 +159,14 @@ export const CONSUMER_SERVICES_BY_TIER: Record<
   concierge: ["Movers", "Cleaners", "Locksmith"],
 };
 
-/** @deprecated Use CONSUMER_SERVICES_BY_TIER — assigned media/expediting are not consumer services. */
+/** @deprecated Use CONSUMER_SERVICES_BY_TIER. Assigned media/expediting are not consumer services. */
 export const SERVICES_BY_TIER = CONSUMER_SERVICES_BY_TIER;
 
 export type ConsumerServiceCategory = "Inspector" | "Movers" | "Cleaners" | "Locksmith";
 
 export type ServiceTier = "curated" | "concierge";
 
-/** Still needs the user — choose, or (inspector) pick a time. */
+/** Still needs the user. Choose, or (inspector) pick a time. */
 export function serviceNeedsDecision(snapshot: ServiceSnapshot): boolean {
   if (snapshot.phase === "none") return true;
   if (snapshot.phase === "chosen") return true;
@@ -175,7 +175,7 @@ export function serviceNeedsDecision(snapshot: ServiceSnapshot): boolean {
 
 /**
  * Services that can surface right now, in priority order.
- * One decision at a time — first needing action wins.
+ * One decision at a time. First needing action wins.
  */
 export function servicesDueForState(state: DealState): ConsumerServiceCategory[] {
   if (state === "DILIGENCE") return ["Inspector"];

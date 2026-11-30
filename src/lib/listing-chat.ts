@@ -1,6 +1,6 @@
 import { lintFairHousing } from "@/lib/compliance/fair-housing";
 import { defaultInsuranceAnnual, estimatePayment } from "@/lib/finance";
-import { formatNumber, formatPrice } from "@/lib/format";
+import { formatNumber, formatPrice, pricePerSqft } from "@/lib/format";
 import type { Listing } from "@/lib/types";
 
 export type ChatTurn = {
@@ -9,7 +9,7 @@ export type ChatTurn = {
 };
 
 const FAIR_HOUSING_REPLY =
-  "I can only talk about this listing's published facts — price, rooms, size, taxes, year built, heating, and the copy on this page. I don't answer questions about schools, crime, or who should live here.";
+  "I can only talk about this listing's published facts. Price, rooms, size, taxes, year built, heating, and the copy on this page. I don't answer questions about schools, crime, or who should live here.";
 
 const OFF_TOPIC_REPLY =
   "I only know this listing. Ask about the price, rooms, taxes, year built, heating, outdoor space, or what's in the description.";
@@ -29,7 +29,7 @@ function daysOnMarket(listing: Listing): number | null {
 }
 
 function statusLabel(listing: Listing) {
-  if (listing.status === "in_contract") return "pending";
+  if (listing.status === "in_contract") return "in contract";
   if (listing.status === "closed") return "sold";
   return "for sale";
 }
@@ -45,14 +45,13 @@ function bathsLabel(baths: number) {
   return `${baths} bath${baths === 1 ? "" : "s"}`;
 }
 
-function pricePerSqft(listing: Listing) {
-  if (listing.sqft <= 0) return null;
-  return Math.round(listing.price / listing.sqft);
+function listingPricePerSqft(listing: Listing) {
+  return pricePerSqft(listing.price, listing.sqft);
 }
 
 export function listingFactPack(listing: Listing) {
   const hoa = hoaMonthly(listing);
-  const ppsf = pricePerSqft(listing);
+  const ppsf = listingPricePerSqft(listing);
   const payment = estimatePayment({
     price: listing.price,
     downPaymentPct: 20,
@@ -197,7 +196,7 @@ export function answerListingQuestion(
   }
 
   if (/^(hi|hello|hey|yo)\b/.test(q)) {
-    return `Ask me anything in this listing file for ${listing.address} — price, rooms, taxes, year built, heating, or the description.`;
+    return `Ask me anything in this listing file for ${listing.address}. Price, rooms, taxes, year built, heating, or the description.`;
   }
   if (/^(thanks|thank you|thx)\b/.test(q)) {
     return "You're welcome. Ask another question about this home if you want.";
@@ -347,7 +346,7 @@ export function answerListingQuestion(
 }
 
 export const LISTING_CHAT_SYSTEM = `You answer questions about one REALORA listing for a buyer on the listing page.
-Use ONLY the listing facts provided. If a fact is missing, say it is not in the file — never invent boards, schools, crime, or who should live here.
+Use ONLY the listing facts provided. If a fact is missing, say it is not in the file, never invent boards, schools, crime, or who should live here.
 Fair housing: refuse schools-for-kids, crime, demographics, religion, and steering. Do not say a home is good for families, couples, or any protected class.
 Confirm availability, pricing, and legal status before relying on a number. Say when a figure is only in the listing file.
 Keep answers to 2–4 short sentences. No markdown headings. No Zillow branding.`;

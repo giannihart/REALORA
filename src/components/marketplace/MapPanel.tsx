@@ -81,15 +81,31 @@ export function MapPanel({
         <button
           type="button"
           onClick={() => router.push(`/listing/${activeListing.id}`)}
-          className="absolute bottom-4 left-4 z-20 w-[220px] rounded-xl border border-line bg-cream/95 p-3 text-left shadow-md backdrop-blur-sm transition hover:border-forest"
+          className="absolute bottom-4 left-4 z-20 w-max max-w-[min(100%,280px)] rounded-xl border border-line bg-white px-4 py-3 text-left shadow-md backdrop-blur-sm transition hover:border-forest"
         >
           <p className="text-sm font-semibold text-forest">
             {activeListing.neighborhood || activeListing.borough}
           </p>
-          <p className="mt-1 text-[13px] text-forest/80">
-            <strong>{activeListing.beds}</strong> bds · <strong>{activeListing.baths}</strong> ba ·{" "}
-            <strong>{formatNumber(activeListing.sqft)}</strong> sqft
-          </p>
+          <dl className="mt-1.5 flex items-center divide-x divide-line text-[13px]">
+            <div className="flex items-baseline gap-1 px-2 first:pl-0 last:pr-0">
+              <span className="font-semibold tracking-tight text-forest tabular-nums">
+                {activeListing.beds || "--"}
+              </span>
+              <span className="text-muted">beds</span>
+            </div>
+            <div className="flex items-baseline gap-1 px-2 first:pl-0 last:pr-0">
+              <span className="font-semibold tracking-tight text-forest tabular-nums">
+                {activeListing.baths || "--"}
+              </span>
+              <span className="text-muted">baths</span>
+            </div>
+            <div className="flex items-baseline gap-1 px-2 first:pl-0 last:pr-0">
+              <span className="font-semibold tracking-tight text-forest tabular-nums">
+                {activeListing.sqft ? formatNumber(activeListing.sqft) : "--"}
+              </span>
+              <span className="text-muted">sqft</span>
+            </div>
+          </dl>
         </button>
       ) : null}
     </div>

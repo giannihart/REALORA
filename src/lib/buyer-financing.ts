@@ -27,7 +27,7 @@ export function activeBuyerOffer(offers: Offer[]): Offer | undefined {
   );
 }
 
-/** Document rows never produce Verified — only Uploaded / Under review. */
+/** Document rows never produce Verified. Only Uploaded / Under review. */
 export function financingDocRowStatus(doc: DocumentItem): FinancingDocRowStatus {
   if (doc.status === "For review" || doc.status === "Signed") return "Under review";
   return "Uploaded";
@@ -90,9 +90,9 @@ export function depositStatus(deal: Deal): "Pending" | "Confirmed" {
 
 export function sellerRaiseLine(offer: Offer): string {
   if (offer.financing === "Cash") {
-    return "Verifying your funds moves you to Cash — funds verified.";
+    return "Verifying your funds moves you to Cash. Funds verified.";
   }
-  return "A verified pre-approval letter moves you to Pre-approved — documents verified.";
+  return "A verified pre-approval letter moves you to Pre-approved. Documents verified.";
 }
 
 export function sellerBadgeLine(offer: Offer): string {
@@ -120,7 +120,7 @@ function firstOpen(stages: TimelineStage[]): TimelineStage | null {
   );
 }
 
-/** Cash path milestones — no underwriting; no appraisal without a contract field. */
+/** Cash path milestones, no underwriting; no appraisal without a contract field. */
 export function cashFinancingStages(
   deal: Deal,
   offer: Offer | undefined,

@@ -61,7 +61,7 @@ const failures = [];
 function check(name, ok, detail = "") {
   if (ok) console.log(`PASS  ${name}`);
   else {
-    console.log(`FAIL  ${name}${detail ? ` — ${detail}` : ""}`);
+    console.log(`FAIL  ${name}${detail ? `. ${detail}` : ""}`);
     failures.push(name);
   }
 }

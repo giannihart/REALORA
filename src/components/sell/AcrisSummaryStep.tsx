@@ -165,7 +165,7 @@ export function AcrisSummaryStep({
           ) : null}
         </div>
         <p className="text-muted">
-          This is the city&apos;s record of your home — when you list, it&apos;s also how we
+          This is the city&apos;s record of your home, when you list, it&apos;s also how we
           verify ownership.
         </p>
         {showManual ? (
@@ -176,7 +176,7 @@ export function AcrisSummaryStep({
             className="text-left text-sm text-muted underline underline-offset-2"
             onClick={onEnterManual}
           >
-            Something&apos;s off? — enter details manually
+            Something&apos;s off?. Enter details manually
           </button>
         )}
       </div>
@@ -230,7 +230,7 @@ export function AcrisSummaryStep({
             className="text-left text-sm text-muted underline underline-offset-2"
             onClick={onEnterManual}
           >
-            Something&apos;s off? — enter details manually
+            Something&apos;s off?. Enter details manually
           </button>
         )}
       </div>
@@ -260,12 +260,12 @@ export function AcrisSummaryStep({
 
   return (
     <div className="space-y-3 text-sm">
-      <p className="font-semibold">We couldn&apos;t match that address — no problem.</p>
+      <p className="font-semibold">We couldn&apos;t match that address, no problem.</p>
       {checked ? <p className="text-muted">{checked}</p> : null}
       <p className="text-muted">
         {coop
-          ? "This looks like a co-op building — co-ops are held as shares rather than deeds, so ACRIS has no deed for individual units. Manual entry is the normal path here."
-          : "Some homes don’t appear in ACRIS — co-ops are held as shares rather than deeds, and new or recently recorded sales can lag."}
+          ? "This looks like a co-op building. Co-ops are held as shares rather than deeds, so ACRIS has no deed for individual units. Manual entry is the normal path here."
+          : "Some homes don’t appear in ACRIS. Co-ops are held as shares rather than deeds, and new or recently recorded sales can lag."}
       </p>
       <button
         type="button"

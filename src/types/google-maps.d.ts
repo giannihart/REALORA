@@ -107,6 +107,78 @@ declare global {
         callback: (results: GeocoderResult[] | null, status: string) => void,
       ): void;
     }
+
+    enum StreetViewPreference {
+      BEST = "best",
+      NEAREST = "nearest",
+    }
+
+    enum StreetViewStatus {
+      OK = "OK",
+      ZERO_RESULTS = "ZERO_RESULTS",
+      UNKNOWN_ERROR = "UNKNOWN_ERROR",
+    }
+
+    type StreetViewPov = { heading?: number; pitch?: number };
+
+    type StreetViewLocationRequest = {
+      location?: LatLng | LatLngLiteral;
+      pano?: string;
+      radius?: number;
+      preference?: StreetViewPreference;
+      /** Prefer outdoor / street panoramas when set to "outdoor". */
+      source?: string | "outdoor" | "default";
+    };
+
+    type StreetViewLocationData = {
+      description?: string;
+      latLng?: LatLng;
+      pano?: string;
+      shortDescription?: string;
+    };
+
+    type StreetViewPanoramaData = {
+      location?: StreetViewLocationData;
+      links?: Array<{ description?: string; heading?: number; pano?: string }>;
+      tiles?: object;
+    };
+
+    type StreetViewPanoramaOptions = {
+      pano?: string;
+      position?: LatLng | LatLngLiteral;
+      pov?: StreetViewPov;
+      zoom?: number;
+      addressControl?: boolean;
+      fullscreenControl?: boolean;
+      motionTracking?: boolean;
+      motionTrackingControl?: boolean;
+      enableCloseButton?: boolean;
+      linksControl?: boolean;
+      panControl?: boolean;
+      zoomControl?: boolean;
+      visible?: boolean;
+      clickToGo?: boolean;
+      scrollwheel?: boolean;
+      disableDefaultUI?: boolean;
+      showRoadLabels?: boolean;
+    };
+
+    class StreetViewService {
+      getPanorama(
+        request: StreetViewLocationRequest,
+        callback: (
+          data: StreetViewPanoramaData | null,
+          status: StreetViewStatus | string,
+        ) => void,
+      ): void;
+    }
+
+    class StreetViewPanorama {
+      constructor(container: HTMLElement, opts?: StreetViewPanoramaOptions);
+      setPano(pano: string): void;
+      setPov(pov: StreetViewPov): void;
+      setVisible(visible: boolean): void;
+    }
   }
 
   interface Window {

@@ -9,11 +9,11 @@ export function StageshowGallery() {
   return (
     <div className="min-h-[calc(100svh-3.5rem)] bg-cream px-4 py-12 lg:px-8">
       <div className="mx-auto max-w-5xl">
-        <h1 className="font-sans text-3xl font-medium tracking-tight text-forest">
+        <h1 className="font-sans text-3xl font-semibold tracking-tight text-forest">
           Stageshow
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-          Faux Realora product UI for website and portal surfaces — framed
+          Faux Realora product UI for website and portal surfaces. Framed
           stills for heroes, How it works, and feature cards.
         </p>
 

@@ -197,7 +197,7 @@ async function executeApproved(actor: Actor, approval: Tables<"approvals">) {
     );
     if (!result.ok) throw new DealActionError(result.code, result.message);
   }
-  // listing_agreement_countersign — approve only after native countersign advances
+  // listing_agreement_countersign. Approve only after native countersign advances
   // the document to Fully executed; deciding here without signing is a no-op.
 }
 

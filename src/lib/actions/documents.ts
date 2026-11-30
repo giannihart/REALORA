@@ -118,7 +118,7 @@ async function storePdf(input: {
   const id = crypto.randomUUID();
   const filename = `${safeFilename(input.name)}.pdf`;
   const path = `${input.dealId}/${id}/${filename}`;
-  // TODO(R3): virus-scan hook — no scanner in R3
+  // TODO(R3): virus-scan hook, no scanner in R3
   const { error: upErr } = await input.actor.admin.storage.from("deal-documents").upload(path, input.pdf, {
     contentType: "application/pdf",
     upsert: false,
@@ -209,7 +209,7 @@ export async function uploadDealDocumentAction(formData: FormData): Promise<Acti
     if (!ALLOWED_TYPES.has(type) && !file.name.toLowerCase().match(/\.(pdf|png|jpe?g|heic|heif)$/)) {
       return fail("validation", "PDF, PNG, JPEG, or HEIC only.");
     }
-    // TODO(R3): virus-scan hook — no scanner in R3
+    // TODO(R3): virus-scan hook, no scanner in R3
     const id = crypto.randomUUID();
     const filename = safeFilename(file.name);
     const path = `${deal.id}/${id}/${filename}`;
@@ -570,7 +570,7 @@ export async function generateDealPacketAction(dealId: string): Promise<ActionRe
 
 type SignSessionResult = {
   mode: "native";
-  /** Always null for native — open SignatureCapture in-page. */
+  /** Always null for native. Open SignatureCapture in-page. */
   signUrl: string | null;
   documentId: string;
   clientId: string | null;
@@ -968,7 +968,7 @@ async function completeListingAgreementTask(admin: Actor["admin"], dealId: strin
   }
 }
 
-/** @deprecated Use executeNativeSignatureAction — mock signing is retired. */
+/** @deprecated Use executeNativeSignatureAction. Mock signing is retired. */
 export async function completeMockSignatureAction(
   _documentId: string,
 ): Promise<ActionResult<AppSnapshot>> {
@@ -1156,7 +1156,7 @@ export async function startListingAgreementAction(
     // generated in the background so Tap to sign is not blocked on them.
     const agreement = await replaceUnsignedListingAgreement(actor, deal.id);
     void generateDealPacketAction(deal.id).catch(() => {
-      /* disclosures / LOI — best-effort; agreement already ready */
+      /* disclosures / LOI. Best-effort; agreement already ready */
     });
     return startSignatureAction(agreement.id);
   } catch (error) {
@@ -1191,7 +1191,7 @@ export async function ensureDualAgencyConsentAction(dealId: string): Promise<Act
         brokerageName: identity.legalName,
       }),
     );
-    for (const name of ["Designated agency consent — Seller", "Designated agency consent — Buyer"] as const) {
+    for (const name of ["Designated agency consent (Seller)", "Designated agency consent (Buyer)"] as const) {
       const { data: existing } = await actor.admin
         .from("documents")
         .select("id")

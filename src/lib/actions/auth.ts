@@ -51,13 +51,13 @@ export async function signUpAction(
       ) {
         return fail(
           "validation",
-          "An account with that email already exists — sign in instead",
+          "An account with that email already exists. Sign in instead",
         );
       }
       if (/rate|too many|429/i.test(msg) || error?.status === 429) {
         return fail(
           "validation",
-          "Too many attempts — wait a minute and try again.",
+          "Too many attempts. Wait a minute and try again.",
         );
       }
       return fail("validation", "Couldn't create that account. Check your details and try again.");
@@ -77,7 +77,7 @@ export async function signUpAction(
     if (/rate|too many|429/i.test(message)) {
       return fail(
         "validation",
-        "Too many attempts — wait a minute and try again.",
+        "Too many attempts. Wait a minute and try again.",
       );
     }
     return fail("validation", "Couldn't create that account. Check your details and try again.");

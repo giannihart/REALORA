@@ -19,7 +19,7 @@ export default async function BrokerOverviewPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">Broker overview</h1>
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">Broker overview</h1>
       </div>
 
       {data.production && data.identity.placeholder ? (

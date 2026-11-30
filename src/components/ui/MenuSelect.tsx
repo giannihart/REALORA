@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { DisclosureChevron } from "@/components/ui/DisclosureChevron";
 import { cn } from "@/lib/format";
 
 export type MenuSelectOption = {
   value: string;
   label: string;
-  /** Optional section header — consecutive options with the same group share one header. */
+  /** Optional section header. Consecutive options with the same group share one header. */
   group?: string;
 };
 
@@ -57,7 +57,7 @@ export function MenuSelect({
           )}
         >
           <span className={cn("min-w-0 truncate", !current && "text-muted font-normal")}>{trigger}</span>
-          <ChevronDown size={14} className={cn("shrink-0 transition", open && "rotate-180")} />
+          <DisclosureChevron open={open} size={14} />
         </button>
         {open ? (
           <>

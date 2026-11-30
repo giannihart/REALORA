@@ -21,7 +21,7 @@ function chipsFor(listing: Listing) {
 export function PropertyChat({ listing }: { listing: Listing }) {
   const welcome = useMemo(
     () =>
-      `Ask me anything in this listing file for ${listing.address} — price, rooms, taxes, year built, heating, or the description.`,
+      `Ask me anything in this listing file for ${listing.address}. Price, rooms, taxes, year built, heating, or the description.`,
     [listing.address],
   );
   const [messages, setMessages] = useState<Bubble[]>([
@@ -91,7 +91,7 @@ export function PropertyChat({ listing }: { listing: Listing }) {
         Ask about this home
       </h3>
       <p className="mt-1 text-xs leading-5 text-muted">
-        Answers come from this listing file — not advice.
+        Answers come from this listing file, not advice.
       </p>
 
       <div

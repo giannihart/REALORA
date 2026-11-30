@@ -187,7 +187,7 @@ export function SellOnboardingView() {
     if (step !== AGREEMENT_STEP && step !== MEDIA_STEP) setStep(MEDIA_STEP);
   }, [hydrated, signedIn, userId, listings, documents, listingId, step, router]);
 
-  /** Load drawn signature into the agreement box (data URL — survives refresh). */
+  /** Load drawn signature into the agreement box (data URL. Survives refresh). */
   useEffect(() => {
     if (!signed) return;
     if (sellerSignatureUrl?.startsWith("data:image/")) return;
@@ -621,7 +621,7 @@ export function SellOnboardingView() {
       goToAuth("signup", AGREEMENT_STEP);
       return;
     }
-    // Open the draw canvas immediately — listing/PDF prep runs in parallel.
+    // Open the draw canvas immediately. Listing/PDF prep runs in parallel.
     setCaptureOpen(true);
     void prepareAgreementForSigning();
   }
@@ -846,29 +846,19 @@ export function SellOnboardingView() {
   return (
     <div className="min-h-[calc(100svh-3.5rem)]">
       <div className="mx-auto max-w-xl px-4 py-12">
-        <div className="flex items-start gap-3 sm:gap-5">
-          <div className="min-w-0 flex-1">
-            <h1 className="font-sans text-3xl font-medium tracking-tight">
-              Sell with Realora
-            </h1>
-            {isSupabaseDataMode() ? (
-              <>
-                <p className="mt-2 text-sm text-muted">
-                  Start your listing, we&apos;ll check your home&apos;s public record as you go.
-                </p>
-              </>
-            ) : (
-              <p className="mt-2 text-sm text-muted">
-                We check NYC public records for your address. Nothing you enter is saved.
-              </p>
-            )}
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/sell-sign-icon.png"
-            alt=""
-            className="relative -top-2 h-24 w-24 shrink-0 object-contain sm:-top-3 sm:h-32 sm:w-32"
-          />
+        <div>
+          <h1 className="font-sans text-3xl font-semibold tracking-tight">
+            Sell with Realora
+          </h1>
+          {isSupabaseDataMode() ? (
+            <p className="mt-2 text-sm text-muted">
+              Start your listing, we&apos;ll check your home&apos;s public record as you go.
+            </p>
+          ) : (
+            <p className="mt-2 text-sm text-muted">
+              We check NYC public records for your address. Nothing you enter is saved.
+            </p>
+          )}
         </div>
         <div className="mt-3">
           <Progress value={((step + 1) / steps.length) * 100} />
@@ -950,7 +940,7 @@ export function SellOnboardingView() {
                 <p className="font-medium text-forest">Your agreement is being prepared.</p>
                 <p className="mt-2 text-sm leading-6 text-muted">
                   We&apos;re completing our brokerage details on this document. Everything
-                  you&apos;ve entered is saved — signing takes you straight to your listing.
+                  you&apos;ve entered is saved. Signing takes you straight to your listing.
                 </p>
               </div>
             ) : (
@@ -975,8 +965,8 @@ export function SellOnboardingView() {
                       </span>
                     </div>
                     <p className="mt-1.5 text-xs leading-5 text-muted">
-                      Optional offer to agent-represented buyers. Realora still collects 1% —
-                      this does not change your fee.
+                      Optional offer to agent-represented buyers. Realora still collects 1%.
+                      This does not change your fee.
                     </p>
                   </div>
                   <div
@@ -1149,9 +1139,9 @@ export function SellOnboardingView() {
                 </div>
               </div>
             </div>
-            <p className="mt-6 flex flex-wrap items-baseline gap-x-2 text-lg font-medium tracking-tight">
+            <p className="mt-6 flex flex-wrap items-baseline gap-x-2 text-xl font-medium tracking-tight">
               <span>You keep</span>
-              <span className="rounded-xl bg-lime px-4 py-1.5 text-4xl leading-none">
+              <span className="rounded-xl bg-lime px-4 py-1.5 font-sans text-5xl leading-none tracking-normal tabular-nums [font-feature-settings:'tnum'_1,'lnum'_1]">
                 {formatPrice(Math.round(sheetPrice * 0.045))}
               </span>
               <span>more with Realora</span>

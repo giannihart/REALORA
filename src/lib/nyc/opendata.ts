@@ -1,7 +1,7 @@
 /**
  * NYC Open Data (Socrata) dataset IDs, resolved 2026-10-29 from
  * https://api.us.socrata.com/api/catalog/v1?domains=data.cityofnewyork.us&q=ACRIS
- * and q=DOB Violations. Pin them here — do not scatter IDs across the codebase.
+ * and q=DOB Violations. Pin them here. Do not scatter IDs across the codebase.
  *
  * Real Property (not Personal Property) ACRIS extracts:
  *   Master  bnx9-e6tj  document details (doc type, amount, dates)

@@ -54,11 +54,11 @@ export function scoreOffer(draft: OfferDraft): ScoreResult {
   if (cashFast) {
     label = "Strongest certainty";
     note =
-      "Highest certainty — cash, short close, fewest contingencies.";
+      "Highest certainty. Cash, short close, fewest contingencies.";
   } else if (jumboSlowHigh) {
     label = "Highest price";
     note =
-      "Highest price is not the strongest offer — more risk and delays.";
+      "Highest price is not the strongest offer. More risk and delays.";
   } else if (score >= 85) {
     label = "Strongest certainty";
     note = "Strongest certainty";

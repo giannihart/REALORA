@@ -21,6 +21,11 @@ async function resolveKey(): Promise<string> {
   return key;
 }
 
+/** Browser-safe key for Street View Static / Maps JS (referrer-restricted keys work here). */
+export function getGoogleMapsKey() {
+  return resolveKey();
+}
+
 function injectScript(key: string) {
   if (window.google?.maps) return Promise.resolve();
   return new Promise<void>((resolve, reject) => {

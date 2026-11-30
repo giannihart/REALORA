@@ -8,13 +8,13 @@ export default async function BrokerApprovalsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">Approvals</h1>
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">Approvals</h1>
       </div>
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-forest">Pre-approval letters</h2>
         <p className="text-sm text-muted">
           Record the approved amount, lender, and date from the letter. This flips the buyer&apos;s
-          number platform-wide — it does not write cash funds_status.
+          number platform-wide. It does not write cash funds_status.
         </p>
         <PreapprovalConfirmQueue />
       </section>

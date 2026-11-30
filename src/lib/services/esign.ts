@@ -26,7 +26,7 @@ export type EsignSigner = {
 };
 
 /**
- * Session shape returned to callers. Native: signUrl is null — open SignatureCapture.
+ * Session shape returned to callers. Native: signUrl is null. Open SignatureCapture.
  * Dropbox (unselected for platform docs): signUrl is the embedded iframe URL.
  */
 export type EsignEmbeddedSession = {
@@ -47,7 +47,7 @@ export type EsignEmailRequest = {
   signaturesByRole: Record<string, string>;
 };
 
-/** Platform documents always use native — no vendor keys required. */
+/** Platform documents always use native, no vendor keys required. */
 export function esignConfigured(): boolean {
   return nativeConfigured();
 }
@@ -103,7 +103,7 @@ export async function resumeEmbeddedSigningSession(signatureId: string): Promise
 }
 
 /**
- * Dropbox email-link recovery — retired for native platform documents.
+ * Dropbox email-link recovery. Retired for native platform documents.
  * Kept behind the interface; callers for listing agreements must not use it.
  */
 export async function createEmailSigningRequest(input: {

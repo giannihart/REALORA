@@ -411,7 +411,7 @@ export async function getListingAttentionAction(
         : [];
       const syndAt = syndication
         .map((s) => (typeof s.at === "string" ? s.at.slice(0, 10) : null))
-        .filter((d): d is string => Boolean(d && d !== "—"))
+        .filter((d): d is string => Boolean(d && d !== "-"))
         .sort()[0];
       publishedAt = syndAt ? `${syndAt}T00:00:00.000Z` : listing.created_at;
     }
@@ -471,7 +471,7 @@ export async function getListingAttentionAction(
   }
 }
 
-/** Public-safe counts only — no party, offer, or guidance fields. */
+/** Public-safe counts only, no party, offer, or guidance fields. */
 export type PublicListingAttention = {
   viewsTotal: number;
   views30d: number;

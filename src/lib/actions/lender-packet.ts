@@ -423,13 +423,13 @@ export async function sendLenderPacketAction(input: {
     const delivery = await deliverLenderPacketEmail({
       userId: actor.userId,
       to: fields.lenderEmail,
-      subject: `Buyer introduction from Realora — ${payload.buyerName}`,
+      subject: `Buyer introduction from Realora. ${payload.buyerName}`,
       body: [
         `A buyer on Realora asked us to share their introduction packet with ${fields.lenderName}.`,
         "",
         `Buyer: ${payload.buyerName}`,
         `Email: ${payload.buyerEmail}`,
-        `Phone: ${payload.buyerPhone ?? "—"}`,
+        `Phone: ${payload.buyerPhone ?? "-"}`,
         `Target: ${fields.area} · ${fields.propertyType} · $${fields.targetPrice.toLocaleString()}`,
         "",
         "The attached one-page PDF is the full packet.",
@@ -464,7 +464,7 @@ export async function sendLenderPacketAction(input: {
           at: new Date().toISOString(),
         });
       } catch (eventErr) {
-        // deal_id may still be NOT NULL until 0012 is applied — packet row is already durable.
+        // deal_id may still be NOT NULL until 0012 is applied. Packet row is already durable.
         console.error("lender_packet.sent event skipped", eventErr);
       }
     }

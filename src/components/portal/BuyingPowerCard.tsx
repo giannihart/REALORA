@@ -156,58 +156,56 @@ export function BuyingPowerCard() {
   }
 
   return (
-    <section
-      id="buying-power"
-      className="scroll-mt-24 rounded-2xl border border-line bg-white p-5 sm:p-6"
-    >
+    <section id="buying-power" className="scroll-mt-24 space-y-3">
+      <h2 className="text-sm font-semibold text-forest">Buying Power</h2>
+      <div className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+      {!editing ? (
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-muted">
-            Buying Power
-          </p>
-          <h2 className="mt-2 text-xl font-semibold tracking-tight text-forest">
-            {editing
-              ? "Find your buying power"
-              : capacity
-                ? formatMoney(capacity.amount)
-                : "Know your number"}
-          </h2>
+          <h3
+            className={cn(
+              "font-semibold text-forest",
+              capacity
+                ? "font-sans text-2xl tracking-normal [font-variant-numeric:lining-nums] [font-feature-settings:'lnum'_1,'pnum'_1] sm:text-3xl"
+                : "text-xl tracking-tight",
+            )}
+          >
+            {capacity ? formatMoney(capacity.amount) : "Know your number"}
+          </h3>
           <p className="mt-1 text-sm leading-6 text-forest/75">
-            {editing
-              ? "A personalized estimate from your finances — no credit check. Saved here for every home you browse."
-              : capacity
-                ? capacity.source === "preapproval"
-                  ? capacity.label
-                  : savedResult
-                    ? `Estimated buying power — our gauge, not a lender's number. Est. ${formatMoney(Math.round(savedResult.targetMonthlyPayment))}/mo PITI${updated ? ` · Updated ${updated}` : ""}`
-                    : capacity.label
-                : "Know what you can afford before you offer."}
+            {capacity
+              ? capacity.source === "preapproval"
+                ? capacity.label
+                : savedResult
+                  ? `Estimated buying power. Our gauge, not a lender's number. Est. ${formatMoney(Math.round(savedResult.targetMonthlyPayment))}/mo PITI`
+                  : capacity.label
+              : "Know what you can afford before you offer."}
           </p>
         </div>
-        {!editing ? (
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
           <Button
-            variant="lime"
-            className="shrink-0 rounded-xl"
+            variant="outline"
+            className="rounded-full"
             onClick={() => setEditing(true)}
           >
             {profile ? "Update" : "Find my buying power"}
           </Button>
-        ) : null}
+          {updated && capacity?.source !== "preapproval" ? (
+            <p className="text-xs text-muted">Updated {updated}</p>
+          ) : null}
+        </div>
       </div>
+      ) : null}
 
       {editing ? (
-        <div className="mt-5 space-y-5 border-t border-line pt-5">
-          <div>
-            <p className="nums text-3xl font-semibold tracking-tight text-forest sm:text-4xl">
+        <div className="space-y-5">
+          <div className="pt-1">
+            <p className="font-sans text-3xl font-semibold tracking-normal text-forest [font-variant-numeric:lining-nums] [font-feature-settings:'lnum'_1,'pnum'_1] sm:text-4xl">
               {formatMoney(result.maxHomePrice)}
             </p>
-            <p className="mt-1 nums text-sm text-forest">
+            <p className="mt-1.5 font-sans text-sm tracking-normal text-forest [font-variant-numeric:lining-nums] [font-feature-settings:'lnum'_1,'pnum'_1]">
               {formatMoney(Math.round(result.targetMonthlyPayment))}
               <span className="font-normal text-muted">/mo PITI estimate</span>
-            </p>
-            <p className="mt-2 max-w-2xl text-xs leading-5 text-muted">
-              Uses the standard 28/36 lender guidelines and an illustrative rate you
-              can edit. Not a loan offer or credit decision.
             </p>
           </div>
 
@@ -237,7 +235,7 @@ export function BuyingPowerCard() {
           <div>
             <p className="text-sm font-medium text-forest">Credit band</p>
             <p className="mt-1 text-xs text-muted">
-              Saved for you and your lender. Not used in this estimate — no credit
+              Saved for you and your lender. Not used in this estimate, no credit
               check.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -310,6 +308,7 @@ export function BuyingPowerCard() {
           </div>
         </div>
       ) : null}
+      </div>
     </section>
   );
 }

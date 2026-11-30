@@ -20,10 +20,10 @@ export const metadata: Metadata = {
     "Discover homes and coordinate the entire transaction in one place.",
   icons: {
     icon: [
-      { url: "/favicon.ico?v=realora2", sizes: "any" },
-      { url: "/icon.png?v=realora2", type: "image/png" },
+      { url: "/favicon.ico?v=realora4", sizes: "any" },
+      { url: "/icon.png?v=realora4", type: "image/png" },
     ],
-    apple: [{ url: "/apple-icon.png?v=realora2", type: "image/png" }],
+    apple: [{ url: "/apple-icon.png?v=realora4", type: "image/png" }],
   },
 };
 

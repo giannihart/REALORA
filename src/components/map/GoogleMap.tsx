@@ -149,6 +149,9 @@ export function GoogleMap({
   const onHighlightRef = useRef(onHighlight);
   const onOpenRef = useRef(onOpen);
   const hasBoundaryRef = useRef(Boolean(boundary));
+  // Once the camera has been framed (pins or boundary), keep it — clearing a
+  // location / filter must not yank the viewport with another fitBounds.
+  const didFrameRef = useRef(false);
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   listingsRef.current = listings;
   onHighlightRef.current = onHighlight;
@@ -196,6 +199,7 @@ export function GoogleMap({
       overlays.current.forEach((overlay) => overlay.setMap(null));
       overlays.current.clear();
       mapObj.current = null;
+      didFrameRef.current = false;
     };
   }, [mapRef, single]);
 
@@ -210,6 +214,9 @@ export function GoogleMap({
     const maps = window.google?.maps;
     if (!map || !PinOverlay || !maps) return;
     let cancelled = false;
+    // Capture at effect start — boundary may clear while geocode is in flight.
+    const skipFitForBoundary = hasBoundaryRef.current;
+    const alreadyFramed = didFrameRef.current;
 
     const rows = listingsRef.current;
     const nextIds = new Set(rows.map((row) => row.id));
@@ -247,7 +254,8 @@ export function GoogleMap({
         overlay.setActive(listing.id === highlightedId);
         overlays.current.set(listing.id, overlay);
       }
-      if (!count || hasBoundaryRef.current) return;
+      if (!count || skipFitForBoundary || alreadyFramed) return;
+      didFrameRef.current = true;
       if (single || count === 1) {
         const first = placed.find((row) => row.coord)?.coord;
         if (first) {
@@ -294,6 +302,7 @@ export function GoogleMap({
     const bounds = new maps.LatLngBounds();
     extendBoundsFromGeometry((point) => bounds.extend(point), boundary.geometry);
     if (!bounds.isEmpty()) {
+      didFrameRef.current = true;
       map.fitBounds(bounds, { top: 72, right: 48, bottom: 72, left: 40 });
     }
   }, [boundary, status]);

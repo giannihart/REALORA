@@ -157,7 +157,7 @@ export function ServiceGroup({
 
         {blocked && interactive && !terminal ? (
           <p className="mt-3 text-xs text-muted">
-            Vendor setup required — this vendor cannot take paid bookings yet.
+            Vendor setup required. This vendor cannot take paid bookings yet.
           </p>
         ) : null}
 
@@ -313,7 +313,7 @@ export function ServiceGroup({
                   <p className="text-sm font-medium text-forest">Bring my own</p>
                   <p className="mt-0.5 text-xs leading-5 text-muted">
                     {isInspector
-                      ? "Enter your inspector's contact and the fee they quoted you. Realora coordinates only — we never mark up their price."
+                      ? "Enter your inspector's contact and the fee they quoted you. Realora coordinates only. We never mark up their price."
                       : "Add their name, how to reach them, and any notes. We'll handle scheduling and coordination."}
                   </p>
                 </div>
@@ -354,7 +354,7 @@ export function ServiceGroup({
                         </div>
                         <p className="text-[11px] leading-4 text-muted">
                           Confirm this is the price they quoted. Realora will not
-                          upcharge or add a markup — you pay them directly at this
+                          upcharge or add a markup. You pay them directly at this
                           amount.
                         </p>
                       </>

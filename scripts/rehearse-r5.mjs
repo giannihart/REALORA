@@ -38,7 +38,7 @@ const steps = [];
 
 function record(name, status, detail = "") {
   steps.push({ name, status, detail });
-  console.log(`${status.padEnd(4)} ${name}${detail ? ` — ${detail}` : ""}`);
+  console.log(`${status.padEnd(4)} ${name}${detail ? `. ${detail}` : ""}`);
 }
 
 async function ensureUser(email, name, appRole = "user") {
@@ -117,7 +117,7 @@ try {
     process.env.DROPBOX_SIGN_API_KEY ? "OPEN" : "OPEN",
     process.env.DROPBOX_SIGN_API_KEY
       ? "Dropbox configured (test mode acceptable). Complete signature in the app."
-      : "Dropbox Sign not configured — mock path blocked in production mode.",
+      : "Dropbox Sign not configured. Mock path blocked in production mode.",
   );
 
   await admin.from("listings").update({ status: "live" }).eq("id", listingId);
@@ -137,7 +137,7 @@ try {
     process.env.PERSONA_API_KEY ? "OPEN" : "OPEN",
     process.env.PERSONA_API_KEY
       ? "Persona configured (sandbox acceptable). Complete a live inquiry in the app."
-      : "Persona not configured — test verification is disabled in production mode.",
+      : "Persona not configured. Test verification is disabled in production mode.",
   );
 
   await admin.from("deal_parties").upsert(
@@ -148,7 +148,7 @@ try {
     id: uuid("disclosure-buyer"),
     deal_id: dealId,
     uploader_id: buyerId,
-    name: "Agency Disclosure — Rehearsal Buyer",
+    name: "Agency Disclosure. Rehearsal Buyer",
     kind: "Disclosures",
     status: "completed",
     visibility: "shared",
@@ -164,7 +164,7 @@ try {
     id: uuid("consent-seller"),
     deal_id: dealId,
     uploader_id: sellerId,
-    name: "Designated agency consent — Seller",
+    name: "Designated agency consent (Seller)",
     kind: "Disclosures",
     status: "completed",
     visibility: "shared",
@@ -174,7 +174,7 @@ try {
     id: uuid("consent-buyer"),
     deal_id: dealId,
     uploader_id: buyerId,
-    name: "Designated agency consent — Buyer",
+    name: "Designated agency consent (Buyer)",
     kind: "Disclosures",
     status: "completed",
     visibility: "shared",
@@ -210,7 +210,7 @@ try {
     "contract extraction (Anthropic)",
     process.env.ANTHROPIC_API_KEY ? "OPEN" : "OPEN",
     process.env.ANTHROPIC_API_KEY
-      ? "Key present — run extract on the sample contract fixture in the vault."
+      ? "Key present. Run extract on the sample contract fixture in the vault."
       : "ANTHROPIC_API_KEY missing; extraction stays unavailable.",
   );
   record(

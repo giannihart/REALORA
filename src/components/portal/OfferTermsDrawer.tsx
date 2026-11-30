@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ChevronDown } from "lucide-react";
+import { DisclosureChevron } from "@/components/ui/DisclosureChevron";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { DesignatedAgencyCard } from "@/components/portal/DesignatedAgencyCard";
@@ -110,7 +110,7 @@ export default function OfferTermsDrawer({
                     {formatMoney(offer.price)}
                   </p>
                   <p className="mt-1 text-sm leading-5">
-                    <span className="text-muted">You net ≈ </span>
+                    <span className="text-muted">You net ~ </span>
                     <span className="font-semibold text-forest">{formatMoney(math.net)}</span>
                   </p>
                   <p className="mt-2 text-xs font-medium text-forest/70">
@@ -120,7 +120,7 @@ export default function OfferTermsDrawer({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-full px-2 text-muted hover:bg-warm"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-warm"
                   aria-label="Close"
                 >
                   ✕
@@ -132,10 +132,7 @@ export default function OfferTermsDrawer({
               <details className="group overflow-hidden rounded-2xl border border-line bg-white">
                 <summary className="flex cursor-pointer list-none items-center gap-1.5 bg-warm/40 px-3.5 py-3 text-sm font-semibold text-forest [&::-webkit-details-marker]:hidden">
                   <span className="min-w-0 flex-1">View Realora&apos;s Breakdown</span>
-                  <ChevronDown
-                    className="h-4 w-4 shrink-0 text-muted transition group-open:rotate-180"
-                    aria-hidden
-                  />
+                  <DisclosureChevron nativeDetails />
                 </summary>
                 <div className="border-t border-line bg-white px-3.5 py-3">
                   <p className="leading-6 text-forest/80">
@@ -224,7 +221,7 @@ export default function OfferTermsDrawer({
                       .then(() =>
                         toast(
                           isLocalDataMode()
-                            ? "Extension requested — your AE will chase the buyer."
+                            ? "Extension requested. Your AE will chase the buyer."
                             : "Extension task sent to your AE.",
                         ),
                       )
@@ -270,7 +267,7 @@ export default function OfferTermsDrawer({
           </div>
         </Dialog.Portal>
 
-        {/* Nested confirm dialog — must live inside Dialog.Root so scroll-lock allows clicks */}
+        {/* Nested confirm dialog. Must live inside Dialog.Root so scroll-lock allows clicks */}
         <Dialog.Root
           open={!!confirm}
           onOpenChange={(next) => {
@@ -289,7 +286,7 @@ export default function OfferTermsDrawer({
                         ? "Confirm counteroffer"
                         : "Confirm decline"}
                   </Dialog.Title>
-                  <Dialog.Close className="rounded-full px-2 text-muted hover:bg-warm" aria-label="Close">
+                  <Dialog.Close className="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-warm" aria-label="Close">
                     ✕
                   </Dialog.Close>
                 </div>

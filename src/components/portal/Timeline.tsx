@@ -64,7 +64,7 @@ export function Timeline({
   onOpenTasks?: (taskIds?: string[]) => void;
   onOpenDocuments?: (docIds?: string[]) => void;
   focusId?: string;
-  /** Non-interactive rows — no expand, description shown as one-line subheader. */
+  /** Non-interactive rows, no expand, description shown as one-line subheader. */
   readOnly?: boolean;
 }) {
   const [openId, setOpenId] = useState(
@@ -206,7 +206,7 @@ export function Timeline({
                     <div>
                       <dt className="text-muted">Responsible</dt>
                       <dd className="font-medium text-forest">
-                        {stage.responsibleParty ?? "—"}
+                        {stage.responsibleParty ?? "-"}
                       </dd>
                     </div>
                     <div>

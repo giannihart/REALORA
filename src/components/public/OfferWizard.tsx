@@ -195,7 +195,7 @@ export function OfferWizard({
       downPercent: financing === "Cash" ? 100 : downN,
       inspectionContingency: inspection,
       financingContingency: financing === "Cash" ? false : finContingency,
-      // Financed verification is AE-confirmed on Documents — never from this wizard alone.
+      // Financed verification is AE-confirmed on Documents, never from this wizard alone.
       verifiedFunds: financing === "Cash",
     }),
     [listing.id, priceN, emdN, closeDate, financing, downN, inspection, finContingency],
@@ -248,19 +248,23 @@ export function OfferWizard({
       <Dialog.Root open={open} onOpenChange={onOpenChange}>
         <Dialog.Portal>
           <Dialog.Overlay className="anim-overlay fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[rgba(11,31,26,0.45)] p-4">
-            <Dialog.Content className="anim-rise shadow-raised relative w-[min(440px,100%)] rounded-[24px] border border-line bg-white p-8">
-              <Dialog.Title className="text-xl font-medium tracking-tight">
+            <Dialog.Content className="anim-rise shadow-raised relative w-[min(440px,100%)] rounded-[24px] border border-line bg-white p-6">
+              <Dialog.Title className="font-sans text-xl font-semibold tracking-tight text-forest">
                 Verify before offering
               </Dialog.Title>
-              <p className="mt-3 text-muted">
+              <Dialog.Description
+                className="mt-3 text-sm text-muted"
+                style={{ lineHeight: 1.55 }}
+              >
                 ID check is required before offering. Ownership check is required before
                 listing.
-              </p>
-              <div className="mt-6 flex justify-end gap-2">
+              </Dialog.Description>
+              <div className="mt-8 flex justify-end gap-3">
                 <Button variant="outline" onClick={() => onOpenChange(false)}>
                   Not now
                 </Button>
                 <Button
+                  variant="lime"
                   onClick={() => {
                     onOpenChange(false);
                     router.push(`/auth?next=/listing/${listing.id}&intent=offer`);
@@ -281,16 +285,23 @@ export function OfferWizard({
       <Dialog.Root open={open} onOpenChange={onOpenChange}>
         <Dialog.Portal>
           <Dialog.Overlay className="anim-overlay fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[rgba(11,31,26,0.45)] p-4">
-            <Dialog.Content className="anim-rise shadow-raised relative w-[min(440px,100%)] rounded-[24px] border border-line bg-white p-8">
-              <Dialog.Title className="text-xl font-medium tracking-tight">
+            <Dialog.Content className="anim-rise shadow-raised relative w-[min(440px,100%)] rounded-[24px] border border-line bg-white p-6">
+              <Dialog.Title className="font-sans text-xl font-semibold tracking-tight text-forest">
                 Sign in to buy now
               </Dialog.Title>
-              <p className="mt-3 text-muted">
+              <Dialog.Description
+                className="mt-3 text-sm text-muted"
+                style={{ lineHeight: 1.55 }}
+              >
                 Create a buyer session, complete the ID check, then send a structured term
                 sheet.
-              </p>
-              <div className="mt-6 flex justify-end">
+              </Dialog.Description>
+              <div className="mt-8 flex justify-end gap-3">
+                <Button variant="outline" onClick={() => onOpenChange(false)}>
+                  Not now
+                </Button>
                 <Button
+                  variant="lime"
                   onClick={() => {
                     onOpenChange(false);
                     router.push(`/auth?next=/listing/${listing.id}&intent=offer`);
@@ -321,7 +332,7 @@ export function OfferWizard({
               <p className="text-xs font-semibold text-muted">
                 Step {step} of 4
               </p>
-              <Dialog.Title className="mt-1 font-sans text-3xl font-medium tracking-tight text-forest">
+              <Dialog.Title className="mt-1 font-sans text-3xl font-semibold tracking-tight text-forest">
                 {stepTitle}
               </Dialog.Title>
 
@@ -533,7 +544,7 @@ export function OfferWizard({
                   <label className="block text-sm font-medium text-forest">
                     Proposed close date
                     <span className="mt-0.5 block text-xs font-normal text-muted">
-                      Target closing day — adjustable later with counsel.
+                      Target closing day. Adjustable later with counsel.
                     </span>
                     <input
                       type="date"
@@ -604,7 +615,7 @@ export function OfferWizard({
                     </>
                   ) : (
                     <p className="rounded-xl border border-line bg-cream px-3.5 py-3 text-xs leading-5 text-muted">
-                      Cash purchase — no mortgage contingency. Proof of funds is confirmed by
+                      Cash purchase, no mortgage contingency. Proof of funds is confirmed by
                       Realora on the Documents page, not by self-attesting here.
                     </p>
                   )}
@@ -680,7 +691,7 @@ export function OfferWizard({
                     </p>
                     <p className="mt-1 text-xs text-forest/70">
                       Estimate from price, deposit, financing, contingencies, and close
-                      timing — not a guarantee.
+                      timing, not a guarantee.
                     </p>
                   </div>
                 </div>

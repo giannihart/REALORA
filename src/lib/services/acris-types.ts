@@ -18,7 +18,7 @@ export type PropertyRecord = {
   openViolations: number | null;
 };
 
-/** Public-record fields only — never include platform table data. */
+/** Public-record fields only, never include platform table data. */
 export type PublicAcrisRecord = {
   owners: string[];
   address: string;

@@ -134,7 +134,7 @@ function toTemplateDoc(filled: string, input: ListingAgreementInput): TemplateDo
   const signatureLines: string[] = [];
 
   for (const line of lines) {
-    if (/^Seller — Signature/i.test(line) || /^Brokerage — Signature/i.test(line)) {
+    if (/^Seller signature/i.test(line) || /^Brokerage signature/i.test(line)) {
       signatureLines.push(line);
       continue;
     }
@@ -207,9 +207,9 @@ export function listingAgreementTemplate(input: ListingAgreementInput): Template
   }
 
   const fromBbl = blockLotFromBbl(input.bbl);
-  const block = (input.block ?? fromBbl.block).trim() || "—";
-  const lot = (input.lot ?? fromBbl.lot).trim() || "—";
-  const bbl = (input.bbl ?? "").trim() || "—";
+  const block = (input.block ?? fromBbl.block).trim() || "-";
+  const lot = (input.lot ?? fromBbl.lot).trim() || "-";
+  const bbl = (input.bbl ?? "").trim() || "-";
   const protectionDays = String(
     Number.isFinite(input.protectionDays) && (input.protectionDays as number) > 0
       ? Math.floor(input.protectionDays as number)

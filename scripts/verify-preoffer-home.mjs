@@ -85,7 +85,7 @@ async function main() {
   });
   console.log("OK identity verified");
 
-  // 3a) Cash path — upload PoF via prep deal (mirrors action)
+  // 3a) Cash path. Upload PoF via prep deal (mirrors action)
   const slug = `buyer-prep-${userId}`;
   const { data: property } = await admin
     .from("properties")
@@ -143,9 +143,9 @@ async function main() {
     method: "test_verification",
     verified_at: new Date().toISOString(),
   });
-  console.log("OK funds AE confirmed");
+  console.log("OK funds Broker confirmed");
 
-  // 3b) Financed confirm path on a second throwaway — method preapproval_ae_confirmed
+  // 3b) Financed confirm path on a second throwaway. Method preapproval_ae_confirmed
   const finEmail = `preoffer.fin.${Date.now()}@realora.dev`;
   const finPass = `Ro!${randomBytes(12).toString("base64url")}`;
   const fin = await admin.auth.admin.createUser({
@@ -178,13 +178,13 @@ async function main() {
   console.log("OK financed AE confirm writes user-level funds_status");
   await admin.auth.admin.deleteUser(finId);
 
-  // 4) Save a home — pick any live listing
+  // 4) Save a home. Pick any live listing
   const { data: live } = await admin.from("listings").select("id").eq("status", "live").limit(1);
   if (live?.[0]) {
     await admin.from("saved_homes").insert({ user_id: userId, listing_id: live[0].id });
     console.log("OK saved home");
   } else {
-    console.log("SKIP save — no live listings in DB");
+    console.log("SKIP save, no live listings in DB");
   }
 
   console.log("CREDENTIALS", { email, password, userId });

@@ -178,7 +178,7 @@ export async function runSellerOwnershipCheck(userId: string): Promise<{
     await insertTaskRows(actor.admin, deal.id, userId, [
       {
         title: "Review seller ownership",
-        description: `ACRIS owners of record: ${owners.join(", ") || "(none)"}. Profile name: ${name || "(none)"}. Trusts, LLCs, and estates are expected in Brooklyn — review and approve or reject.`,
+        description: `ACRIS owners of record: ${owners.join(", ") || "(none)"}. Profile name: ${name || "(none)"}. Trusts, LLCs, and estates are expected in Brooklyn. Review and approve or reject.`,
         owner_role: "broker_of_record",
         auto: false,
       },
@@ -212,7 +212,7 @@ async function assertAeOrStaff(userIdForAuthz: string) {
     (p) => p.user_id === actor.userId && (p.role === "agent_seller" || p.role === "broker_of_record"),
   );
   if (!ae) {
-    throw new DealActionError("forbidden", "Only a broker or AE may confirm financing documents.");
+    throw new DealActionError("forbidden", "Only a broker may confirm financing documents.");
   }
   void userIdForAuthz;
   return actor;
@@ -278,7 +278,7 @@ export async function confirmFundsAction(userId: string): Promise<ActionResult<A
 
 /**
  * AE/staff confirm a pre-approval letter. Path-separated from cash funds:
- * writes preapproval_* fields only — never funds_status.
+ * writes preapproval_* fields only, never funds_status.
  */
 export async function confirmPreApprovalDocsAction(
   userId: string,
@@ -311,7 +311,7 @@ export async function confirmPreApprovalDocsAction(
       lender_name: input.lenderName.trim(),
       preapproval_confirmed_at: confirmedAt,
       method: "preapproval_ae_confirmed",
-      // Do not write funds_status — cash path stays distinct.
+      // Do not write funds_status. Cash path stays distinct.
     });
     await syncBuyerOfferVerification(actor.admin, userId);
     const { data: parties } = await actor.admin

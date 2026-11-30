@@ -98,7 +98,7 @@ async function ensureAuthUser(email, password, name) {
 
 let failed = 0;
 function check(name, ok, detail = "") {
-  const line = `${ok ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`;
+  const line = `${ok ? "PASS" : "FAIL"}  ${name}${detail ? ". " + detail : ""}`;
   console.log(line);
   if (!ok) failed += 1;
 }
@@ -403,7 +403,7 @@ async function main() {
     kind: "emd",
     amount_cents: 40000000,
     status: "held",
-    note: "Funds are held by the seller's attorney's escrow — the platform never holds them.",
+    note: "Funds are held by the seller's attorney's escrow. The platform never holds them.",
   });
   await admin.from("deals").update({ state: "diligence" }).eq("id", DEAL_ID);
   await admin.from("tasks").insert([

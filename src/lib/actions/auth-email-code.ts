@@ -71,13 +71,14 @@ async function deliverCodeEmail(to: string, code: string): Promise<string | null
   if (!key) return null;
   const resend = new Resend(key);
   const from = process.env.RESEND_FROM || "REALORA <notifications@realora.dev>";
-  const { subject, text, html } = verificationCodeEmail(code);
+  const { subject, text, html, headers } = verificationCodeEmail(code);
   const result = await resend.emails.send({
     from,
     to,
     subject,
     text,
     html,
+    headers,
     attachments: [verificationLogoAttachment()],
   });
   if (result.error) throw new Error(result.error.message);

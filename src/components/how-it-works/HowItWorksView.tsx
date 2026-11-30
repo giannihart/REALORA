@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown } from "lucide-react";
+import { DisclosureChevron } from "@/components/ui/DisclosureChevron";
 import { Button } from "@/components/ui/Button";
 import { FaqSection } from "@/components/shared/FaqSection";
 import { cn } from "@/lib/format";
@@ -19,21 +19,9 @@ import {
   PILLARS,
   SELL_CHAPTERS,
 } from "./copy";
-import {
-  BuyingPowerStory,
-  EscrowStory,
-  IntakeStepsStory,
-  ListingLiveStory,
-  MortgageStory,
-  NetKeepStory,
-  OfferComparisonStory,
-  TimelineStory,
-  VerifyStory,
-} from "./StoryVisuals";
+import { HowItWorksStepVisual } from "./StoryVisuals";
 
 type PathId = "sell" | "buy";
-
-const MAGNIFIER = "/how-it-works-magnifier-v3.png";
 
 export function HowItWorksView() {
   const [path, setPath] = useState<PathId>("sell");
@@ -43,23 +31,12 @@ export function HowItWorksView() {
     <div id="main" className="min-h-[calc(100svh-3.5rem)] overflow-x-hidden bg-cream pb-16">
       <div className="mx-auto max-w-xl px-4 pb-8 pt-12">
         <Reveal>
-          <div className="relative">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={MAGNIFIER}
-              alt=""
-              className="pointer-events-none absolute top-0 right-0 h-24 w-24 object-contain sm:-top-1 sm:h-32 sm:w-32"
-            />
-            <div className="pr-[6.75rem] sm:pr-[9.25rem]">
-              <h1 className="font-sans text-3xl font-medium tracking-tight text-forest">
-                See how Realora works
-              </h1>
-              <div className="mt-1 flex items-baseline gap-x-1.5 font-sans text-3xl font-medium tracking-tight text-forest">
-                <span>for</span>
-                <PathDropdown path={path} onChange={setPath} />
-              </div>
-            </div>
-            <p className="mt-2 pr-[6.75rem] text-sm leading-6 text-muted sm:pr-[9.25rem]">
+          <div>
+            <h1 className="flex flex-wrap items-baseline gap-x-1.5 font-sans text-3xl font-semibold tracking-tight text-forest">
+              <span>See how Realora works for</span>
+              <PathDropdown path={path} onChange={setPath} />
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-muted">
               Realora represents the seller and
               coordinates both sides from listing to close.
             </p>
@@ -227,16 +204,12 @@ function PathDropdown({
         aria-haspopup="listbox"
         aria-label="Choose sellers or buyers"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-baseline gap-0.5 font-sans text-3xl font-medium tracking-tight text-forest"
+        className="inline-flex items-baseline gap-0.5 font-sans text-3xl font-semibold tracking-tight text-forest"
       >
         <span className="inline-block">{display}</span>
-        <ChevronDown
-          className={cn(
-            "relative top-[0.05em] h-[0.65em] w-[0.65em] shrink-0 text-forest transition",
-            open && "rotate-180",
-          )}
-          strokeWidth={2}
-          aria-hidden
+        <DisclosureChevron
+          open={open}
+          className="relative top-[0.05em] h-[0.65em] w-[0.65em] text-forest"
         />
       </button>
       {menu}
@@ -284,7 +257,7 @@ function Step({
       ref={ref}
       className={cn("relative pb-10 sm:pb-14", !first && "pt-10 sm:pt-14")}
     >
-      {/* Angled product chrome — outside the max-w-xl text column */}
+      {/* Angled product chrome. Outside the max-w-xl text column */}
       <div
         aria-hidden
         className={cn(
@@ -312,7 +285,7 @@ function Step({
           <p className="text-xs font-medium text-muted">
             Step {chapter.label.replace(/^0/, "")}
           </p>
-          <h3 className="mt-2 text-lg font-medium tracking-tight text-forest">
+          <h3 className="mt-2 text-lg font-semibold tracking-tight text-forest">
             {chapter.title}
           </h3>
           <p className="mt-2 text-sm leading-6 text-muted">{chapter.body}</p>
@@ -326,59 +299,7 @@ function Step({
 }
 
 function StepVisual({ path, stepId }: { path: PathId; stepId: string }) {
-  if (path === "sell") {
-    switch (stepId) {
-      case "start":
-        return <IntakeStepsStory />;
-      case "keep":
-        return <NetKeepStory />;
-      case "live":
-        return <ListingLiveStory />;
-      case "offers":
-        return <OfferComparisonStory />;
-      case "contract":
-        return <EscrowStory />;
-      case "close":
-        return (
-          <TimelineStory
-            items={[
-              { title: "Listed", status: "Done" },
-              { title: "Offer accepted", status: "Done" },
-              { title: "Contract", status: "Now" },
-              { title: "Closing", status: "Next" },
-            ]}
-          />
-        );
-      default:
-        return null;
-    }
-  }
-
-  switch (stepId) {
-    case "start":
-      return <ListingLiveStory />;
-    case "power":
-      return <BuyingPowerStory />;
-    case "mortgage":
-      return <MortgageStory />;
-    case "verify":
-      return <VerifyStory />;
-    case "offer":
-      return <OfferComparisonStory />;
-    case "close":
-      return (
-        <TimelineStory
-          items={[
-            { title: "Home saved", status: "Done" },
-            { title: "Financing ready", status: "Done" },
-            { title: "Offer submitted", status: "Now" },
-            { title: "Closing", status: "Next" },
-          ]}
-        />
-      );
-    default:
-      return null;
-  }
+  return <HowItWorksStepVisual path={path} stepId={stepId} />;
 }
 
 function Reveal({

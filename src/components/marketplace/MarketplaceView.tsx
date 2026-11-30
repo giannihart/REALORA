@@ -1,16 +1,22 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { rankByDescription } from "@/lib/ai-home-search";
+import { useRequireAccount } from "@/lib/auth/require-account";
 import { useAppData } from "@/lib/data/use-app-data";
 import { isSupabaseDataMode } from "@/lib/data/mode";
 import { queryLiveListingsAction } from "@/lib/actions/listing";
-import { isCitywideLocation, pointInGeometry, type PlaceBoundary } from "@/lib/geo/polygon";
+import { matchesLocationFields } from "@/lib/geo/location-query";
+import {
+  isApproxBoundaryGeometry,
+  isCitywideLocation,
+  pointInGeometry,
+  type PlaceBoundary,
+} from "@/lib/geo/polygon";
 import { listingCoordinate } from "@/lib/nyc/map-bounds";
-import { listingMonthlyPayment } from "@/lib/buying-power";
+import { DisclosureChevron } from "@/components/ui/DisclosureChevron";
 import {
   resolveBuyingCapacity,
   withinBuyingCapacity,
@@ -59,7 +65,7 @@ type SortId = (typeof SORTS)[number]["id"];
 
 function listedTime(listing: Listing) {
   const raw = listing.createdAt ?? listing.syndication[0]?.at;
-  if (!raw || raw === "—") return 0;
+  if (!raw || raw === "-") return 0;
   const t = new Date(raw).getTime();
   return Number.isFinite(t) ? t : 0;
 }
@@ -99,19 +105,19 @@ function SortFilter({
         className="inline-flex items-center gap-1 text-sm font-medium text-forest hover:underline"
       >
         {current.label}
-        <ChevronDown size={14} className={cn("shrink-0 transition", open && "rotate-180")} />
+        <DisclosureChevron open={open} size={14} />
       </button>
       {open ? (
         <>
           <button
             type="button"
-            className="fixed inset-0 z-10 cursor-default"
+            className="fixed inset-0 z-40 cursor-default"
             aria-label="Close sort"
             onClick={() => setOpen(false)}
           />
           <div
             role="listbox"
-            className="absolute right-0 top-11 z-20 w-56 overflow-y-auto rounded-2xl border border-line bg-white p-4 shadow-xl"
+            className="absolute right-0 top-11 z-50 w-56 overflow-y-auto rounded-2xl border border-line bg-white p-4 shadow-xl"
           >
             <p className="text-sm font-medium text-forest">Sort</p>
             <p className="mb-3 mt-0.5 text-xs text-muted">Choose how listings are ordered.</p>
@@ -147,22 +153,6 @@ function SortFilter({
   );
 }
 
-function matchesLocation(
-  query: string,
-  city: string,
-  neighborhood: string,
-  address: string,
-  borough?: string,
-) {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  if (/^(new york|new york, ny|ny|nyc)$/i.test(query.trim())) return true;
-  const hay = `${city} ${neighborhood} ${address} ${borough ?? ""}`.toLowerCase();
-  if (hay.includes(q)) return true;
-  const primary = q.split(",")[0]?.trim();
-  return Boolean(primary) && hay.includes(primary);
-}
-
 function statusToDb(status: FilterState["status"]): "live" | "under_contract" | "closed" | "all" {
   if (status === "Sold") return "closed";
   if (status === "All") return "all";
@@ -184,6 +174,7 @@ export function MarketplaceView() {
   const saveSearch = useAppData((s) => s.saveSearch);
   const buyingPower = useAppData((s) => s.buyingPower);
   const user = useAppData((s) => s.user);
+  const requireAccount = useRequireAccount();
   const capacity = useMemo(
     () => resolveBuyingCapacity({ user, buyingPower }),
     [user, buyingPower],
@@ -231,7 +222,9 @@ export function MarketplaceView() {
     if (!supabase) return;
     let cancelled = false;
     void queryLiveListingsAction({
-      location: constrainToArea ? filters.location : "",
+      // Autocomplete labels ("Gramercy Park, …") rarely equal stored neighborhoods
+      // ("Gramercy"). Load a wide set and constrain client-side by boundary / soft match.
+      location: "",
       minPrice: filters.minPrice,
       maxPrice: filters.maxPrice,
       beds: filters.beds && filters.beds > 0 ? filters.beds : null,
@@ -251,7 +244,6 @@ export function MarketplaceView() {
   }, [
     supabase,
     aiActive,
-    filters.location,
     filters.minPrice,
     filters.maxPrice,
     filters.beds,
@@ -261,12 +253,15 @@ export function MarketplaceView() {
     filters.minSqft,
     filters.maxSqft,
     filters.status,
-    constrainToArea,
   ]);
 
   const catalog = useMemo(() => {
-    if (supabase && serverRows) return serverRows.filter((l) => l.marketplace && l.status !== "draft");
-    return listings.filter((l) => l.marketplace && l.status !== "draft");
+    const local = listings.filter((l) => l.marketplace && l.status !== "draft");
+    if (supabase && serverRows && serverRows.length > 0) {
+      return serverRows.filter((l) => l.marketplace && l.status !== "draft");
+    }
+    // Keep seed/local listings visible while the live query is empty or still loading.
+    return local;
   }, [listings, supabase, serverRows]);
 
   const filtered = useMemo(() => {
@@ -274,11 +269,27 @@ export function MarketplaceView() {
       return rankByDescription(catalog, filters.aiQuery);
     }
     return catalog.filter((p) => {
-      if (constrainToArea && boundary) {
-        const coord = listingCoordinate(p);
-        if (!pointInGeometry(coord.lat, coord.lng, boundary.geometry)) return false;
-      } else if (constrainToArea) {
-        if (!matchesLocation(filters.location, p.city, p.neighborhood, p.address, p.borough)) {
+      if (constrainToArea) {
+        const textMatch = matchesLocationFields(filters.location, {
+          city: p.city,
+          neighborhood: p.neighborhood,
+          address: p.address,
+          borough: p.borough,
+        });
+        if (boundary) {
+          const approx =
+            boundary.precision === "approx" ||
+            (boundary.precision !== "exact" && isApproxBoundaryGeometry(boundary.geometry));
+          if (approx) {
+            // Viewport/bbox outlines are for framing only — don't trust them for membership.
+            if (!textMatch) return false;
+          } else {
+            const coord = listingCoordinate(p);
+            const inBounds = pointInGeometry(coord.lat, coord.lng, boundary.geometry);
+            // Exact polygons: keep geo hits, plus soft text hits when coords drift.
+            if (!inBounds && !textMatch) return false;
+          }
+        } else if (!textMatch) {
           return false;
         }
       }
@@ -328,21 +339,23 @@ export function MarketplaceView() {
         onChange={setFilters}
         resultCount={filtered.length}
         hasBuyingPower={Boolean(capacity)}
-        onSave={() => {
-          saveSearch({
-            location: filters.location,
-            forSale: filters.status !== "Sold",
-            minPrice: filters.minPrice ?? undefined,
-            maxPrice: filters.maxPrice ?? undefined,
-            minBeds: filters.beds ?? undefined,
-            minBaths: filters.baths ?? undefined,
-            homeType:
-              filters.types.length === 1 && filters.types[0] !== "Co-op"
-                ? (filters.types[0] as HomeType)
-                : "Any",
-          });
-          toast("Your search has been saved");
-        }}
+        onSave={() =>
+          requireAccount(() => {
+            saveSearch({
+              location: filters.location,
+              forSale: filters.status !== "Sold",
+              minPrice: filters.minPrice ?? undefined,
+              maxPrice: filters.maxPrice ?? undefined,
+              minBeds: filters.beds ?? undefined,
+              minBaths: filters.baths ?? undefined,
+              homeType:
+                filters.types.length === 1 && filters.types[0] !== "Co-op"
+                  ? (filters.types[0] as HomeType)
+                  : "Any",
+            });
+            toast("Your search has been saved");
+          })
+        }
       />
       <div className="grid min-h-0 flex-1 lg:grid-cols-[48%_52%]">
         <div className="hidden min-h-0 lg:block">
@@ -369,7 +382,13 @@ export function MarketplaceView() {
                 ? `${filtered.length} ${filtered.length === 1 ? "home" : "homes"} matched to your description`
                 : `${filtered.length} ${filtered.length === 1 ? "home" : "homes"} ${
                     !boundaryEnabled && !isCitywideLocation(filters.location) ? "near" : "in"
-                  } ${filters.location || "selected area"}`}
+                  } ${filters.location || "selected area"} ${
+                    filters.status === "Sold"
+                      ? " that sold"
+                      : filters.status === "All"
+                        ? ""
+                        : "for sale"
+                  }`}
             </h1>
             <SortFilter value={sort} onChange={setSort} />
           </div>
@@ -388,9 +407,8 @@ export function MarketplaceView() {
                     listing={p}
                     selected={highlightedId === p.id}
                     saved={savedIds.includes(p.id)}
-                    onSave={toggleSaved}
+                    onSave={(id) => requireAccount(() => toggleSaved(id))}
                     onHighlight={setHighlightedId}
-                    monthlyEstimate={listingMonthlyPayment(p.price, buyingPower, p.taxes)}
                     withinBuyingPower={withinBuyingCapacity(p.price, capacity)}
                   />
                 ))}

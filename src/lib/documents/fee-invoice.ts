@@ -24,7 +24,7 @@ export async function generateFeeInvoicePdf(input: {
   write(`Issued ${input.issuedAt.slice(0, 10)}`, 11, font, 18);
   write(`Property: ${input.address}`, 12, font, 18);
   write(`Contract price: ${money(input.priceCents)}`, 12, font, 22);
-  write("Line items (disbursed at closing — do not pay by card)", 12, bold, 20);
+  write("Line items (disbursed at closing. Do not pay by card)", 12, bold, 20);
   write(`REALORA 1%: ${money(input.platformFeeCents)}`, 12, font, 18);
   if (input.buyerAgentFeeCents != null && input.buyerAgentFeeCents > 0) {
     write(`Buyer-agent +1%: ${money(input.buyerAgentFeeCents)}`, 12, font, 18);

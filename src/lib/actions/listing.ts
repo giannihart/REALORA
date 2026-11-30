@@ -3,6 +3,7 @@
 import { lookupProperty } from "@/lib/services/acris";
 import type { PropertyRecord } from "@/lib/services/acris-types";
 import { geosearchAddress } from "@/lib/nyc/geosearch";
+import { locationMatchTerms } from "@/lib/geo/location-query";
 import { latLngToPin } from "@/lib/nyc/map-bounds";
 import { dollarsToCents, listingFromRows, payloadSlug } from "@/lib/data/map";
 import {
@@ -76,7 +77,7 @@ const BROKER_ROLES: Tables<"deal_parties">["role"][] = ["broker_of_record", "age
  * Intake no longer seeds a seller Mark-done checklist.
  * Prep work is driven by Documents (listing agreement) + next-step CTAs
  * (price / photos on the listing page). Media and permit research stay in
- * “Realora is handling it” — not seller assignments.
+ * “Realora is handling it”, not seller assignments.
  */
 const INTAKE_TASKS: { title: string; description: string; owner_role: string }[] = [];
 
@@ -256,7 +257,7 @@ export async function createListingAction(
   try {
     const actor = await requireActor();
     // Draft listings are owned by any authenticated seller. Ownership verification
-    // (tier 3) is required to publish — see publishListingAction.
+    // (tier 3) is required to publish. See publishListingAction.
 
     const { data: existingForSeller } = await actor.admin
       .from("listings")
@@ -524,7 +525,7 @@ export async function createListingAction(
         INTAKE_TASKS.map((t) => ({
           title: t.title,
           description: t.description,
-          // Resolve owner from party role — never force seller onto staff tasks.
+          // Resolve owner from party role, never force seller onto staff tasks.
           owner_role: t.owner_role,
           due_date: t.title === "Schedule photography" ? input.mediaDate || null : null,
           auto: true,
@@ -999,12 +1000,16 @@ export async function queryLiveListingsAction(
     const citywide =
       !location || /^(new york|new york, ny|ny|nyc)$/i.test(location);
     if (!citywide) {
-      const q = (location.replace(/[%_]/g, " ").split(",")[0] ?? location)
-        .replace(/,/g, " ")
-        .trim();
-      propertyQuery = propertyQuery.or(
-        `address_line.ilike.%${q}%,borough.ilike.%${q}%,city.ilike.%${q}%,acris_payload->>neighborhood.ilike.%${q}%`,
-      );
+      const terms = locationMatchTerms(location.replace(/[%_]/g, " ")).filter(Boolean);
+      const clauses = terms.flatMap((term) => [
+        `address_line.ilike.%${term}%`,
+        `borough.ilike.%${term}%`,
+        `city.ilike.%${term}%`,
+        `acris_payload->>neighborhood.ilike.%${term}%`,
+      ]);
+      if (clauses.length) {
+        propertyQuery = propertyQuery.or(clauses.join(","));
+      }
     }
     const { data: propertyRows, error: propertyError } = await propertyQuery;
     if (propertyError) throw new DealActionError("validation", propertyError.message);

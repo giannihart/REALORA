@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { DisclosureChevron } from "@/components/ui/DisclosureChevron";
 import { BuyingPowerCard } from "@/components/portal/BuyingPowerCard";
 import { Timeline } from "@/components/portal/Timeline";
 import { LenderQuestionnaire } from "@/components/mortgage/LenderQuestionnaire";
 import { MortgageCalculator } from "@/components/property/MortgageCalculator";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { SmoothCollapse } from "@/components/ui/SmoothCollapse";
 import { getLenderPacketAction } from "@/lib/actions/lender-packet";
 import {
   activeBuyerOffer,
@@ -26,12 +27,12 @@ import {
 import { atLeast } from "@/lib/deal-machine";
 import { mocksAllowed } from "@/lib/data/mode";
 import { useAppData } from "@/lib/data/use-app-data";
-import { formatMoney, cn } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { roleLabel } from "@/lib/invite-roles";
 import type { LenderPacketBuyerStatus } from "@/lib/lender-packet/types";
 import type { DocumentItem, Offer } from "@/lib/types";
 
-/** Demo/screenshot previews only — never available in production. */
+/** Demo/screenshot previews only, never available in production. */
 function previewOffer(base: Offer | undefined, preview: string | null): Offer | undefined {
   if (!base || !mocksAllowed() || !preview) return base;
   if (preview === "financed" || preview === "financed-review") {
@@ -167,142 +168,144 @@ export function BuyerFinancingBoard() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">Financing</h1>
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">Financing</h1>
       </div>
 
       {/* 1. Lead card */}
       <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
-        <p className="text-xs font-medium text-muted">
-          Your financing for this home
-        </p>
-        {cash ? (
-          <>
-            <h2 className="mt-2 text-xl font-semibold tracking-tight text-forest">
-              You&apos;re buying with cash.
-            </h2>
-            <dl className="mt-5 space-y-3 text-sm">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <dt className="text-muted">Funds verification</dt>
-                <dd className="font-medium text-forest">
-                  {fundsStatus === "Verified" ? (
-                    <>
-                      Verified ✓
-                      {verifiedOn ? (
-                        <span className="ml-1.5 font-normal text-muted">{verifiedOn}</span>
-                      ) : null}
-                    </>
-                  ) : (
-                    fundsStatus
-                  )}
-                </dd>
-              </div>
+          {cash ? (
+            <>
+              <h2 className="text-lg font-semibold tracking-tight text-forest">
+                You&apos;re buying with cash.
+              </h2>
+              <dl className="mt-4 divide-y divide-line text-sm">
+                <div className="flex items-baseline justify-between gap-4 py-3 first:pt-0">
+                  <dt className="shrink-0 text-muted">Funds verification</dt>
+                  <dd className="text-right font-medium text-forest">
+                    {fundsStatus === "Verified" ? (
+                      <>
+                        Verified ✓
+                        {verifiedOn ? (
+                          <span className="ml-1.5 font-normal text-muted">
+                            {verifiedOn}
+                          </span>
+                        ) : null}
+                      </>
+                    ) : (
+                      fundsStatus
+                    )}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 py-3">
+                  <dt className="shrink-0 text-muted">Deposit (EMD)</dt>
+                  <dd className="text-right font-medium text-forest">
+                    {offer ? formatMoney(offer.emd) : "-"}
+                    <span className="ml-1.5 font-normal text-muted">
+                      · {deposit}
+                    </span>
+                  </dd>
+                </div>
+              </dl>
               {fundsStatus === "Not verified" ? (
-                <div>
+                <div className="mt-4 border-t border-line pt-4">
                   <Button
-                    href="/portal/buyer/documents"
+                    href="/portal/buyer/documents?need=proof-of-funds"
                     variant="lime"
-                    className="rounded-xl"
+                    className="rounded-full"
                   >
                     Verify your funds
                   </Button>
                 </div>
               ) : null}
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <dt className="text-muted">Deposit (EMD)</dt>
-                <dd className="font-medium text-forest">
-                  {offer ? formatMoney(offer.emd) : "—"}
-                  <span className="ml-1.5 font-normal text-muted">· {deposit}</span>
-                </dd>
-              </div>
-            </dl>
-            <p className="mt-5 text-xs leading-5 text-forest/75">
-              Your closing funds are confirmed the same way — no wire instructions ever
-              arrive by email; they&apos;re confirmed inside the platform.
-            </p>
-          </>
-        ) : (
-          <>
-            <h2 className="mt-2 text-xl font-semibold tracking-tight text-forest">
-              You&apos;re financing this purchase.
-            </h2>
-            <dl className="mt-5 space-y-3 text-sm">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <dt className="text-muted">Lender</dt>
-                <dd className="font-medium text-forest">
-                  {lender
-                    ? `${lender.name}${lender.role ? ` · ${roleLabel(lender.role)}` : ""}`
-                    : "No lender on this deal yet."}
-                </dd>
-              </div>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <dt className="text-muted">Loan shape</dt>
-                <dd className="font-medium text-forest">
-                  {offer
-                    ? `${formatMoney(offer.price)} · ${offer.downPercent}% down (${formatMoney(Math.round((offer.price * offer.downPercent) / 100))}) · ${offer.financing}`
-                    : "—"}
-                </dd>
-              </div>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <dt className="text-muted">Pre-approval</dt>
-                <dd className="font-medium text-forest">
-                  {preStatus === "Verified" ? (
-                    <>
-                      Verified ✓
-                      {verifiedOn ? (
-                        <span className="ml-1.5 font-normal text-muted">{verifiedOn}</span>
-                      ) : null}
-                    </>
-                  ) : (
-                    preStatus
-                  )}
-                </dd>
-              </div>
-              {packetInfo ? (
-                <p className="text-sm leading-6 text-forest/85">
-                  {packetInfo.status === "sent" ? (
-                    <>
-                      Packet sent to {packetInfo.lenderName} — {packetInfo.date}. When you
-                      have your pre-approval letter, upload it here.
-                    </>
-                  ) : (
-                    <>
-                      Packet prepared for {packetInfo.lenderName} — {packetInfo.date}.
-                      Delivery is not live yet, so nothing was claimed as sent. When you
-                      have your pre-approval letter, upload it here.
-                    </>
-                  )}
-                </p>
-              ) : null}
+              <p className="mt-4 text-xs leading-5 text-muted">
+                Closing funds are confirmed the same way. Wire instructions never
+                arrive by email — they&apos;re confirmed inside the platform.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 className="text-lg font-semibold tracking-tight text-forest">
+                You&apos;re financing this purchase.
+              </h2>
+              <dl className="mt-4 divide-y divide-line text-sm">
+                <div className="flex items-baseline justify-between gap-4 py-3 first:pt-0">
+                  <dt className="shrink-0 text-muted">Lender</dt>
+                  <dd className="text-right font-medium text-forest">
+                    {lender
+                      ? `${lender.name}${lender.role ? ` · ${roleLabel(lender.role)}` : ""}`
+                      : "None yet"}
+                  </dd>
+                </div>
+                {packetInfo ? (
+                  <div className="flex items-baseline justify-between gap-4 py-3">
+                    <dt className="shrink-0 text-muted">Packet sent</dt>
+                    <dd className="text-right font-medium text-forest">
+                      {packetInfo.date}
+                    </dd>
+                  </div>
+                ) : null}
+                <div className="flex items-baseline justify-between gap-4 py-3">
+                  <dt className="shrink-0 text-muted">Loan shape</dt>
+                  <dd className="text-right font-medium text-forest">
+                    {offer
+                      ? `${formatMoney(offer.price)} · ${offer.downPercent}% down · ${offer.financing}`
+                      : "—"}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 py-3">
+                  <dt className="shrink-0 text-muted">Pre-approval</dt>
+                  <dd className="text-right font-medium text-forest">
+                    {preStatus === "Verified" ? (
+                      <>
+                        Verified ✓
+                        {verifiedOn ? (
+                          <span className="ml-1.5 font-normal text-muted">
+                            {verifiedOn}
+                          </span>
+                        ) : null}
+                      </>
+                    ) : (
+                      preStatus
+                    )}
+                  </dd>
+                </div>
+                {nextMilestone ? (
+                  <div className="flex items-baseline justify-between gap-4 py-3 last:pb-0">
+                    <dt className="shrink-0 text-muted">Next milestone</dt>
+                    <dd className="text-right font-medium text-forest">
+                      {nextMilestone.title}
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+
               {preStatus === "Not verified" || preStatus === "Under review" ? (
-                <div className="flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
                   {preStatus !== "Under review" && !packetInfo ? (
                     <Button
                       type="button"
                       variant="lime"
-                      className="rounded-xl"
+                      className="rounded-full"
                       onClick={() => setQuestionnaireOpen(true)}
                     >
                       Find a lender
                     </Button>
                   ) : null}
                   <Button
-                    href="/portal/buyer/documents"
-                    variant={packetInfo || preStatus === "Under review" ? "lime" : "outline"}
-                    className="rounded-xl"
+                    href="/portal/buyer/documents?need=pre-approval"
+                    variant={
+                      packetInfo || preStatus === "Under review"
+                        ? "lime"
+                        : "outline"
+                    }
+                    className="rounded-full"
                   >
                     Upload pre-approval letter
                   </Button>
                 </div>
               ) : null}
-              {nextMilestone ? (
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <dt className="text-muted">Next milestone</dt>
-                  <dd className="font-medium text-forest">{nextMilestone.title}</dd>
-                </div>
-              ) : null}
-            </dl>
-          </>
-        )}
+            </>
+          )}
       </section>
 
       {/* 2. Milestones */}
@@ -326,7 +329,7 @@ export function BuyerFinancingBoard() {
       {/* Buying Power */}
       <BuyingPowerCard />
 
-      {/* Calculator — only once price/terms are known from an accepted offer */}
+      {/* Calculator. Only once price/terms are known from an accepted offer */}
       {offerAccepted ? (
         <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
           <h2 className="font-semibold text-forest">Run the numbers</h2>
@@ -338,17 +341,12 @@ export function BuyerFinancingBoard() {
                 className="mt-3 flex w-full items-center justify-between gap-3 text-left text-sm text-forest/80"
               >
                 <span>
-                  Paying cash for this home — the calculator matters for a financed
+                  Paying cash for this home. The calculator matters for a financed
                   purchase.
                 </span>
-                <ChevronDown
-                  className={cn(
-                    "h-4 w-4 shrink-0 text-muted transition",
-                    calcOpen && "rotate-180",
-                  )}
-                />
+                <DisclosureChevron open={calcOpen} />
               </button>
-              {calcOpen ? (
+              <SmoothCollapse open={calcOpen}>
                 <div className="mt-4">
                   <MortgageCalculator
                     price={price || 1}
@@ -357,7 +355,7 @@ export function BuyerFinancingBoard() {
                     variant="deal"
                   />
                 </div>
-              ) : null}
+              </SmoothCollapse>
             </>
           ) : (
             <div className="mt-4">
@@ -391,7 +389,7 @@ export function BuyerFinancingBoard() {
         }}
         onAlreadyPreapproved={() => {
           setQuestionnaireOpen(false);
-          router.push("/portal/buyer/documents");
+          router.push("/portal/buyer/documents?need=pre-approval");
         }}
       />
     </div>

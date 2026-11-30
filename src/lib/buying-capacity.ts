@@ -1,7 +1,7 @@
 /**
  * Single platform number for financed buyers:
  * AE-confirmed approved amount when present, else Buying Power estimate.
- * Cash path does not use this for funds verification — only for the gauge
+ * Cash path does not use this for funds verification. Only for the gauge
  * surfaces listed in the lender-packet plan.
  */
 
@@ -42,7 +42,7 @@ export function resolveBuyingCapacity(input: {
       amount: approved,
       source: "preapproval",
       label: lender
-        ? `Pre-approved up to ${money} — ${lender}`
+        ? `Pre-approved up to ${money}. ${lender}`
         : `Pre-approved up to ${money}`,
       shortLabel: `Pre-approved up to ${money}`,
       lenderName: lender,
@@ -55,7 +55,7 @@ export function resolveBuyingCapacity(input: {
   return {
     amount: maxHomePrice,
     source: "estimate",
-    label: `Estimated buying power — our gauge, not a lender's number.`,
+    label: `Estimated buying power. Our gauge, not a lender's number.`,
     shortLabel: `Est. buying power ${money}`,
     lenderName: null,
   };

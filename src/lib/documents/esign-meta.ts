@@ -16,7 +16,7 @@ export type SignatureEvidenceEntry = {
   userAgent?: string | null;
 };
 
-/** Stored on documents.extracted.esign — never rendered as marketing chrome. */
+/** Stored on documents.extracted.esign, never rendered as marketing chrome. */
 export type DocumentEsignMeta = {
   provider: EsignProvider;
   environment: EsignEnvironment;
@@ -150,7 +150,7 @@ export function listingAgreementFullyExecuted(status: string | null | undefined)
   return s === "fully executed" || s === "completed" || s === "fully_executed";
 }
 
-/** Display label for signature boxes — sourced from the document record only. */
+/** Display label for signature boxes. Sourced from the document record only. */
 export function formatSignedStamp(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const d = new Date(iso);

@@ -45,7 +45,7 @@ function userClient() {
 
 let failed = 0;
 function check(name, ok, detail = "") {
-  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ". " + detail : ""}`);
   if (!ok) failed += 1;
 }
 

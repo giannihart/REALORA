@@ -183,7 +183,7 @@ export function ScheduleCalendar({
           </div>
           <p className="mt-3 flex items-center gap-2 text-xs text-muted">
             <Globe size={14} />
-            Eastern Time — New York
+            Eastern Time. New York
           </p>
         </div>
         <div className="border-t border-line p-3 sm:border-l sm:border-t-0">

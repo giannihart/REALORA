@@ -106,7 +106,7 @@ export async function startVendorBookingAction(
         ok: true,
         data: {
           snapshot: snap.data,
-          blocked: "Vendor setup required — this vendor cannot take paid bookings yet.",
+          blocked: "Vendor setup required. This vendor cannot take paid bookings yet.",
         },
       };
     }
@@ -130,7 +130,7 @@ export async function startVendorBookingAction(
       jobId: job.id,
       dealId,
       vendorAccountId: vendor.stripe_connect_id as string,
-      service: `${vendor.business_name} — ${service}`,
+      service: `${vendor.business_name}. ${service}`,
       priceCents,
       successPath: snap.data.user.role === "seller" ? "/portal/seller/services" : "/portal/buyer/services",
       cancelPath: snap.data.user.role === "seller" ? "/portal/seller/services" : "/portal/buyer/services",

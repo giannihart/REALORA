@@ -11,8 +11,9 @@ import {
   type ClipboardEvent,
   type KeyboardEvent,
 } from "react";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Eye, EyeOff } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { TermsAcceptLine } from "@/components/shared/TermsAcceptLine";
 import { Button } from "@/components/ui/Button";
 import { signUpAction } from "@/lib/actions/auth";
 import {
@@ -78,7 +79,23 @@ function AuthInner() {
   const [showPassword, setShowPassword] = useState(false);
   const [roleChoice, setRoleChoice] = useState<"buyer" | "seller" | null>(null);
   const [error, setError] = useState("");
+  const [fieldsInvalid, setFieldsInvalid] = useState(false);
+  const [shakeNonce, setShakeNonce] = useState(0);
   const [busy, setBusy] = useState(false);
+
+  function clearFieldError() {
+    setFieldsInvalid(false);
+    setError("");
+  }
+
+  function flashFieldError() {
+    setFieldsInvalid(true);
+    setShakeNonce((n) => n + 1);
+  }
+
+  const passwordBorderClass = fieldsInvalid
+    ? "border border-transparent shadow-[inset_0_0_0_2px_#9b2c2c] focus:outline-none field-shake"
+    : "border border-line";
   const [resetSent, setResetSent] = useState(false);
   const [verifyPurpose, setVerifyPurpose] = useState<AuthEmailPurpose>("signin");
   const [pendingRole, setPendingRole] = useState<Role>("buyer");
@@ -106,7 +123,7 @@ function AuthInner() {
       return;
     }
     if (digits.length > 1) {
-      // Paste or autofill into one box — fill forward from here.
+      // Paste or autofill into one box. Fill forward from here.
       const merged = (otpCode.slice(0, index) + digits)
         .replace(/\D/g, "")
         .slice(0, 6);
@@ -221,6 +238,7 @@ function AuthInner() {
   async function onSignIn(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setFieldsInvalid(false);
     setBusy(true);
     try {
       if (isLocalDataMode()) {
@@ -238,6 +256,7 @@ function AuthInner() {
       });
       if (authError) {
         setError(mapSignInError(authError.message));
+        flashFieldError();
         return;
       }
       const role: Role =
@@ -352,7 +371,7 @@ function AuthInner() {
       }
       if (isSeedDevEmail(email)) {
         setError(
-          "Dev accounts use the passwords in the README — they don't go through email reset.",
+          "Dev accounts use the passwords in the README. They don't go through email reset.",
         );
         return;
       }
@@ -390,15 +409,27 @@ function AuthInner() {
       ? safeNextPath(nextRaw, "/sell?resume=1")
       : null;
 
+  const termsFooter =
+    mode === "signup" ? (
+      <TermsAcceptLine action="creating an account" />
+    ) : mode === "signin" ? (
+      <TermsAcceptLine action="signing in" />
+    ) : null;
+
   return (
     <AuthShell
       title={title}
       footer={
-        abandonHref ? (
-          <Button href={abandonHref} variant="ghost" className="h-9 px-2.5 text-forest">
-            <ChevronLeft size={16} strokeWidth={2} />
-            Back to your listing intake
-          </Button>
+        termsFooter || abandonHref ? (
+          <div className="space-y-4">
+            {termsFooter}
+            {abandonHref ? (
+              <Button href={abandonHref} variant="ghost" className="h-9 px-2.5 text-forest">
+                <ChevronLeft size={16} strokeWidth={2} />
+                Back to your listing intake
+              </Button>
+            ) : null}
+          </div>
         ) : undefined
       }
     >
@@ -413,7 +444,7 @@ function AuthInner() {
           </p>
           {devCode ? (
             <p className="rounded-xl border border-line bg-warm/60 px-3 py-2 text-sm text-forest">
-              Email isn’t configured on this project — use code{" "}
+              Email isn’t configured on this project. Use code{" "}
               <span className="font-semibold tracking-widest">{devCode}</span>
             </p>
           ) : null}
@@ -434,16 +465,16 @@ function AuthInner() {
                 onKeyDown={(e) => onOtpKeyDown(i, e)}
                 onPaste={onOtpPaste}
                 onFocus={(e) => e.currentTarget.select()}
-                className="h-12 w-10 shrink-0 rounded-xl border border-line bg-white text-center text-[22px] font-medium tabular-nums text-forest outline-none transition-colors focus:border-forest focus:bg-cream"
+                className="h-12 w-10 shrink-0 rounded-xl border border-line bg-white text-center text-[22px] font-semibold tabular-nums text-forest outline-none transition-colors focus:border-forest focus:bg-cream"
               />
             ))}
           </div>
-          {error ? <p className="text-sm text-[#9A3B2F]">{error}</p> : null}
+          {error ? <p className="text-sm text-[#9b2c2c]">{error}</p> : null}
           <Button
             type="submit"
             variant="lime"
             disabled={busy || otpCode.length !== 6}
-            className="w-full"
+            className="w-full !font-semibold"
           >
             {busy ? "Verifying…" : "Verify and continue"}
           </Button>
@@ -463,7 +494,7 @@ function AuthInner() {
           {resetSent ? (
             <p className="text-sm text-forest">
               If this project can send mail, a reset link is on its way. On this
-              development project SMTP is often unset — if nothing arrives, set
+              development project SMTP is often unset, if nothing arrives, set
               Supabase Auth custom SMTP (see README) or sign in with your known password.
             </p>
           ) : (
@@ -479,7 +510,7 @@ function AuthInner() {
                   className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5"
                 />
               </label>
-              {error ? <p className="text-sm text-[#9A3B2F]">{error}</p> : null}
+              {error ? <p className="text-sm text-[#9b2c2c]">{error}</p> : null}
               <Button type="submit" variant="lime" disabled={busy} className="w-full">
                 {busy ? "Sending…" : "Send reset link"}
               </Button>
@@ -535,14 +566,19 @@ function AuthInner() {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-line bg-white px-3 py-2.5 pr-16"
+                className="w-full rounded-xl border border-line bg-white px-3 py-2.5 pr-10"
               />
               <button
                 type="button"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-muted hover:text-forest"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-forest"
                 onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? "Hide" : "Show"}
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden />
+                )}
               </button>
             </div>
             <div className="mt-2">
@@ -620,10 +656,10 @@ function AuthInner() {
           ) : null}
 
           {error ? (
-            <p className="text-sm text-[#9A3B2F]">
+            <p className="text-sm text-[#9b2c2c]">
               {error.includes("sign in instead") ? (
                 <>
-                  An account with that email already exists —{" "}
+                  An account with that email already exists.{" "}
                   <Link
                     href={authQuery({ mode: "signin" })}
                     className="font-medium underline-offset-2 hover:underline"
@@ -671,7 +707,10 @@ function AuthInner() {
               autoComplete="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                clearFieldError();
+              }}
               className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5"
             />
           </label>
@@ -680,41 +719,61 @@ function AuthInner() {
             Password
             <div className="relative mt-1">
               <input
+                key={`signin-password-${shakeNonce}`}
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required={!isLocalDataMode()}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-line bg-white px-3 py-2.5 pr-16"
+                aria-invalid={fieldsInvalid}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  clearFieldError();
+                }}
+                className={cn(
+                  "w-full rounded-xl bg-white px-3 py-2.5 pr-10",
+                  passwordBorderClass,
+                )}
               />
               <button
                 type="button"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-muted hover:text-forest"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-forest"
                 onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? "Hide" : "Show"}
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden />
+                )}
               </button>
             </div>
           </label>
 
-          {!isLocalDataMode() ? (
-            <div className="flex justify-end">
-              <button
-                type="button"
-                className="text-xs font-medium text-muted hover:text-forest"
-                onClick={() => {
-                  setMode("forgot");
-                  setError("");
-                  setResetSent(false);
-                  router.replace(authQuery({ mode: "forgot" }));
-                }}
-              >
-                Forgot password
-              </button>
+          {error || !isLocalDataMode() ? (
+            <div className="flex items-baseline justify-between gap-3">
+              {error ? (
+                <p className="min-w-0 flex-1 text-xs font-medium leading-none text-[#9b2c2c]">
+                  {error}
+                </p>
+              ) : (
+                <span className="min-w-0 flex-1" />
+              )}
+              {!isLocalDataMode() ? (
+                <button
+                  type="button"
+                  className="shrink-0 text-xs font-medium leading-none text-muted hover:text-forest"
+                  onClick={() => {
+                    setMode("forgot");
+                    setError("");
+                    setResetSent(false);
+                    router.replace(authQuery({ mode: "forgot" }));
+                  }}
+                >
+                  Forgot password
+                </button>
+              ) : null}
             </div>
           ) : null}
-
-          {error ? <p className="text-sm text-[#9A3B2F]">{error}</p> : null}
 
           <Button type="submit" variant="lime" disabled={busy} className="w-full">
             {busy ? "Signing in…" : "Sign in"}

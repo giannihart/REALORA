@@ -40,6 +40,79 @@ export function formatNumber(value: number): string {
   return new Intl.NumberFormat("en-US").format(value);
 }
 
+/** USPS-style street-type abbreviations for card/list address lines. */
+const STREET_TYPE_ABBREVIATIONS: Array<[RegExp, string]> = [
+  [/\bStreets\b/gi, "Sts"],
+  [/\bStreet\b/gi, "St"],
+  [/\bAvenues\b/gi, "Aves"],
+  [/\bAvenue\b/gi, "Ave"],
+  [/\bBoulevards\b/gi, "Blvd"],
+  [/\bBoulevard\b/gi, "Blvd"],
+  [/\bRoads\b/gi, "Rds"],
+  [/\bRoad\b/gi, "Rd"],
+  [/\bDrives\b/gi, "Drs"],
+  [/\bDrive\b/gi, "Dr"],
+  [/\bLanes\b/gi, "Lns"],
+  [/\bLane\b/gi, "Ln"],
+  [/\bCourts\b/gi, "Cts"],
+  [/\bCourt\b/gi, "Ct"],
+  [/\bPlaces\b/gi, "Pls"],
+  [/\bPlace\b/gi, "Pl"],
+  [/\bTerraces\b/gi, "Ters"],
+  [/\bTerrace\b/gi, "Ter"],
+  [/\bCircles\b/gi, "Cirs"],
+  [/\bCircle\b/gi, "Cir"],
+  [/\bHighways\b/gi, "Hwy"],
+  [/\bHighway\b/gi, "Hwy"],
+  [/\bParkways\b/gi, "Pkwy"],
+  [/\bParkway\b/gi, "Pkwy"],
+  [/\bExpressways\b/gi, "Expy"],
+  [/\bExpressway\b/gi, "Expy"],
+  [/\bSquares\b/gi, "Sq"],
+  [/\bSquare\b/gi, "Sq"],
+  [/\bTrails\b/gi, "Trl"],
+  [/\bTrail\b/gi, "Trl"],
+  [/\bPlazas\b/gi, "Plz"],
+  [/\bPlaza\b/gi, "Plz"],
+  [/\bAlleys\b/gi, "Aly"],
+  [/\bAlley\b/gi, "Aly"],
+  [/\bBridges\b/gi, "Brg"],
+  [/\bBridge\b/gi, "Brg"],
+  [/\bCrossings\b/gi, "Xing"],
+  [/\bCrossing\b/gi, "Xing"],
+  [/\bHeights\b/gi, "Hts"],
+  [/\bPoints\b/gi, "Pts"],
+  [/\bPoint\b/gi, "Pt"],
+  [/\bRidges\b/gi, "Rdgs"],
+  [/\bRidge\b/gi, "Rdg"],
+  [/\bNortheast\b/gi, "NE"],
+  [/\bNorthwest\b/gi, "NW"],
+  [/\bSoutheast\b/gi, "SE"],
+  [/\bSouthwest\b/gi, "SW"],
+  [/\bNorth\b/gi, "N"],
+  [/\bSouth\b/gi, "S"],
+  [/\bEast\b/gi, "E"],
+  [/\bWest\b/gi, "W"],
+];
+
+export function abbreviateStreetAddress(address: string): string {
+  let out = address;
+  for (const [pattern, replacement] of STREET_TYPE_ABBREVIATIONS) {
+    out = out.replace(pattern, replacement);
+  }
+  // Drop trailing periods on street-type abbreviations already in the source.
+  return out.replace(
+    /\b(Sts?|Aves?|Blvd|Rds?|Drs?|Lns?|Cts?|Pls?|Ters?|Cirs?|Hwy|Pkwy|Expy|Sq|Trl|Plz|Aly|Brg|Xing|Hts|Pts?|Rdgs?)\./g,
+    "$1",
+  );
+}
+
+/** List price ÷ living area (interior sqft). Null when sqft is missing or invalid. */
+export function pricePerSqft(price: number, sqft: number): number | null {
+  if (!Number.isFinite(price) || !Number.isFinite(sqft) || sqft <= 0) return null;
+  return Math.round(price / sqft);
+}
+
 export function formatCompactMillions(value: number): string {
   const millions = value / 1_000_000;
   const digits = millions >= 10 ? 1 : 1;

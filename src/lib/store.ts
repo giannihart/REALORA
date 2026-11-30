@@ -73,7 +73,7 @@ const REPLIES: Record<string, string> = {
   "thread-title":
     "Title search is in progress. We'll flag any exceptions as they appear. Escrow, when opened, sits with the seller's attorney.",
   "thread-buyer":
-    "Noted — we'll keep this with the offer file so the seller can weigh it with the other terms.",
+    "Noted. We'll keep this with the offer file so the seller can weigh it with the other terms.",
   "thread-photo":
     "If you want a restage or a twilight reshoot, send a date and we'll put it on the calendar.",
 };
@@ -340,7 +340,7 @@ export const useDemoStore = create<DemoStore>()(
                       ? "Realora"
                       : vendor?.name ?? "Inspector",
                     body: isOwn
-                      ? `We'll coordinate for ${date} at ${time}. No platform payment — they bill you directly.`
+                      ? `We'll coordinate for ${date} at ${time}. No platform payment. They bill you directly.`
                       : `Booked for ${date} at ${time}. I'll meet you at the property and upload the report to Documents after the visit.`,
                     at: new Date().toISOString().slice(0, 16).replace("T", " "),
                     fromUser: false,
@@ -386,7 +386,7 @@ export const useDemoStore = create<DemoStore>()(
               id: `msg-${msgSerial++}`,
               threadId: "thread-inspector",
               sender: "Realora",
-              body: `We'll coordinate with ${name} (${contact}) for ${date} at ${time}. No platform payment — they bill you directly.`,
+              body: `We'll coordinate with ${name} (${contact}) for ${date} at ${time}. No platform payment. They bill you directly.`,
               at: new Date().toISOString().slice(0, 16).replace("T", " "),
               fromUser: false,
             },
@@ -461,7 +461,7 @@ export const useDemoStore = create<DemoStore>()(
               sender:
                 s.threads.find((t) => t.id === threadId)?.name.replace(/ \(via Realora\)/, "") ??
                 "Realora",
-              body: REPLIES[threadId] ?? "Noted — we'll take it from here.",
+              body: REPLIES[threadId] ?? "Noted. We'll take it from here.",
               at: new Date().toISOString().slice(0, 16).replace("T", " "),
               fromUser: false,
             },
@@ -471,7 +471,7 @@ export const useDemoStore = create<DemoStore>()(
               ? {
                   ...t,
                   unread: t.unread + 1,
-                  preview: REPLIES[threadId] ?? "Noted — we'll take it from here.",
+                  preview: REPLIES[threadId] ?? "Noted. We'll take it from here.",
                 }
               : t,
           ),
@@ -516,7 +516,7 @@ export const useDemoStore = create<DemoStore>()(
         set((s) => ({ listings: [listing, ...s.listings] })),
       markInspectionReviewed: () =>
         set((s) => ({ deal: { ...s.deal, inspectionReportReviewed: true } })),
-      // Buyer cannot self-attest verification — uploads go through the vault; AE confirms.
+      // Buyer cannot self-attest verification. Uploads go through the vault; AE confirms.
       uploadPreApproval: () => undefined,
       setDealState: (state) => set((s) => ({ deal: { ...s.deal, state } })),
     }),

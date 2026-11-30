@@ -477,7 +477,7 @@ function candidatesFromHits(hits: GeoSearchHit[]): PublicAcrisCandidate[] {
   return out;
 }
 
-/** Lightweight owner lookup for the unit picker — avoids full deed/master fan-out. */
+/** Lightweight owner lookup for the unit picker. Avoids full deed/master fan-out. */
 async function fetchOwnersForBbl(
   bbl: string,
   opts: SocrataOpts,
@@ -634,7 +634,7 @@ async function findUnitLotsByUnit(
   const condoBillboard = Number.isFinite(resolvedLotNum) && resolvedLotNum >= 7500;
   const lotFilter = condoBillboard ? " and lot >= 1000 and lot < 7500" : "";
   const escaped = unit.replace(/'/g, "''").toUpperCase();
-  // Prefer a plain select + local dedupe — Socrata $group is slower on this dataset.
+  // Prefer a plain select + local dedupe. Socrata $group is slower on this dataset.
   const rows = await socrataQuery(
     SOCRATA_DATASETS.acrisLegals,
     {
@@ -670,7 +670,7 @@ async function findUnitLotsOnBlock(
 ): Promise<UnitLot[]> {
   const blockNum = String(Number(block));
   const resolvedLotNum = Number(resolvedLot);
-  // Condo billboard lots (75xx+) — only pull unit lots (typically 1001+), not other parcels on the block.
+  // Condo billboard lots (75xx+). Only pull unit lots (typically 1001+), not other parcels on the block.
   const condoBillboard = Number.isFinite(resolvedLotNum) && resolvedLotNum >= 7500;
   const lotFilter = condoBillboard ? " and lot >= 1000 and lot < 7500" : "";
   const rows = await socrataQuery(

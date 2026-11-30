@@ -45,7 +45,7 @@ export interface ClockControl {
 
 type Host = { __stageshow?: { clock?: ClockControl } }
 
-/** Window surface the virtual clock rewrites — typed so we avoid `any`. */
+/** Window surface the virtual clock rewrites. Typed so we avoid `any`. */
 type PatchableWindow = Window & Host & {
   setTimeout: (fn: unknown, ms?: unknown, ...args: unknown[]) => number
   setInterval: (fn: unknown, ms?: unknown, ...args: unknown[]) => number

@@ -46,18 +46,6 @@ export function Header() {
                 l.href === "/buy"
                   ? pathname === "/buy" || pathname.startsWith("/listing")
                   : pathname.startsWith(l.href);
-              const hoverIcon =
-                l.href === "/buy"
-                  ? "/buy-house.png"
-                  : l.href === "/sell"
-                    ? "/sell-sign-icon.png"
-                    : l.href === "/mortgage"
-                      ? "/mortgage-bank-v8.png"
-                      : l.href === "/savings"
-                        ? "/savings-calculator.png"
-                        : l.href === "/how-it-works"
-                          ? "/how-it-works-magnifier-v3.png"
-                          : null;
               return (
                 <button
                   key={l.href}
@@ -65,22 +53,13 @@ export function Header() {
                     router.push(l.href);
                   }}
                   className={cn(
-                    "group inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium",
+                    "inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium",
                     active
                       ? "bg-lime text-forest"
                       : "text-forest hover:bg-warm",
                   )}
                 >
                   {l.label}
-                  {hoverIcon ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={hoverIcon}
-                      alt=""
-                      aria-hidden
-                      className="ml-0 h-6 w-0 object-contain opacity-0 transition-[margin,width,opacity] duration-200 group-hover:ml-1.5 group-hover:w-6 group-hover:opacity-100"
-                    />
-                  ) : null}
                 </button>
               );
             })}

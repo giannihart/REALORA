@@ -9,6 +9,8 @@ export type BoundaryGeometry = PolygonGeometry | MultiPolygonGeometry;
 export type PlaceBoundary = {
   name: string;
   geometry: BoundaryGeometry;
+  /** exact = real NTA/OSM polygon; approx = viewport/bbox box used for framing only */
+  precision?: "exact" | "approx";
 };
 
 export const FOREST_MAP = "#102c25";
@@ -47,6 +49,43 @@ export function asBoundaryGeometry(value: unknown): BoundaryGeometry | null {
     return { type: "MultiPolygon", coordinates: polygons };
   }
   return null;
+}
+
+/** Axis-aligned outline from a lat/lng box (south, north, west, east). */
+export function boundsToPolygon(
+  south: number,
+  north: number,
+  west: number,
+  east: number,
+): BoundaryGeometry | null {
+  if (![south, north, west, east].every(Number.isFinite)) return null;
+  if (!(north > south) || !(east > west)) return null;
+  return {
+    type: "Polygon",
+    coordinates: [
+      [
+        [west, south],
+        [east, south],
+        [east, north],
+        [west, north],
+        [west, south],
+      ],
+    ],
+  };
+}
+
+/** True for axis-aligned 4-corner boxes (Nominatim/Google viewport fallbacks). */
+export function isApproxBoundaryGeometry(geometry: BoundaryGeometry) {
+  const ring =
+    geometry.type === "Polygon" ? geometry.coordinates[0] : geometry.coordinates[0]?.[0];
+  if (!ring || ring.length < 5 || ring.length > 6) return false;
+  const lngs = new Set(
+    ring.map((point) => point[0]).filter((value): value is number => Number.isFinite(value)),
+  );
+  const lats = new Set(
+    ring.map((point) => point[1]).filter((value): value is number => Number.isFinite(value)),
+  );
+  return lngs.size === 2 && lats.size === 2;
 }
 
 export function unionGeometries(geometries: BoundaryGeometry[]): BoundaryGeometry | null {

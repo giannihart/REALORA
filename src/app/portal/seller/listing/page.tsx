@@ -2,12 +2,12 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ChevronDown } from "lucide-react";
 import { PortalShell } from "@/components/portal/PortalSidebar";
 import { Timeline, type TimelineStage } from "@/components/portal/Timeline";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { DisclosureChevron } from "@/components/ui/DisclosureChevron";
 import { Modal } from "@/components/ui/Modal";
 import { cn, formatPrice } from "@/lib/format";
 import { DEMO_LISTING_ID } from "@/data/seed";
@@ -43,7 +43,7 @@ function ListingManagerInner() {
   );
 
   const requested = params.get("listing");
-  // One sell at a time — prefer the seller's single active listing.
+  // One sell at a time. Prefer the seller's single active listing.
   const listing =
     activeMine[0] ??
     listings.find((l) => l.id === requested && (!user.id || l.sellerId === user.id)) ??
@@ -61,7 +61,6 @@ function ListingManagerInner() {
   const [campaignCost, setCampaignCost] = useState(String((listing?.campaignCostCents ?? 0) / 100));
 
   const photos = listing?.photos ?? [];
-  const draft = listing?.status === "draft";
   const published =
     listing?.status === "live" ||
     listing?.status === "in_contract" ||
@@ -146,17 +145,11 @@ function ListingManagerInner() {
         title: "Listing agreement",
         description: agreementSigned
           ? countersignPending
-            ? "Signed by you — brokerage countersignature in review."
+            ? "Signed by you. Brokerage countersignature in review."
             : "Signed by you."
-          : "Required before publishing.",
+          : "Signed before entering the seller portal.",
         responsibleParty: "Seller",
-        status: agreementSigned ? "Complete" : "Action Required",
-        ...(agreementSigned
-          ? {}
-          : {
-              ctaLabel: "Sign your listing agreement",
-              ctaHref: "/portal/seller/documents",
-            }),
+        status: "Complete",
       },
       {
         id: "media",
@@ -195,7 +188,7 @@ function ListingManagerInner() {
   if (!listing) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16">
-        <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">
           No listing yet
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted">
@@ -214,7 +207,7 @@ function ListingManagerInner() {
     listing.status === "live"
       ? "For Sale"
       : listing.status === "in_contract"
-        ? "Pending"
+        ? "In Contract"
         : listing.status === "closed"
           ? "Sold"
           : listing.status === "withdrawn"
@@ -241,7 +234,7 @@ function ListingManagerInner() {
     <PortalShell role="seller">
       <div className="space-y-5">
         <div>
-          <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">My listing</h1>
+          <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">My listing</h1>
         </div>
 
         <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
@@ -313,10 +306,7 @@ function ListingManagerInner() {
                     className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-sm font-medium text-forest transition hover:bg-warm"
                   >
                     Options
-                    <ChevronDown
-                      size={14}
-                      className={cn("transition", optionsOpen && "rotate-180")}
-                    />
+                    <DisclosureChevron open={optionsOpen} size={14} />
                   </button>
                   {optionsOpen ? (
                     <>
@@ -447,13 +437,36 @@ function ListingManagerInner() {
                 <div className="px-4 py-3.5 sm:px-5">
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="font-semibold text-forest">Buyer-agent 1%</h3>
-                    <Badge tone={buyerAgentOn ? "lime" : "neutral"}>
-                      {buyerAgentOn ? "On" : "Off"}
-                    </Badge>
+                    {published ? (
+                      <Badge tone={buyerAgentOn ? "lime" : "neutral"}>
+                        {buyerAgentOn ? "On" : "Off"}
+                      </Badge>
+                    ) : (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={buyerAgentOn}
+                        aria-label="Buyer-agent 1% offer"
+                        onClick={() =>
+                          toggleBuyerAgentFee(listing.id, !buyerAgentOn)
+                        }
+                        className={cn(
+                          "rounded-full px-2.5 py-0.5 text-xs font-medium transition",
+                          buyerAgentOn
+                            ? "bg-lime text-forest"
+                            : "bg-warm text-muted hover:bg-warm/80",
+                        )}
+                      >
+                        {buyerAgentOn ? "On" : "Off"}
+                      </button>
+                    )}
                   </div>
                   <p className="mt-1.5 text-xs leading-5 text-muted">
-                    Optional offer to agent-represented buyers. Realora still collects 1% —
-                    this does not change your fee.
+                    Optional offer to agent-represented buyers. Realora still collects 1%.
+                    This does not change your fee.
+                    {published
+                      ? " Locked after the listing is published and live."
+                      : null}
                   </p>
                 </div>
                 <div
@@ -466,15 +479,20 @@ function ListingManagerInner() {
                 >
                   <Checkbox
                     checked={buyerAgentOn}
+                    disabled={published}
                     onChange={(next) => toggleBuyerAgentFee(listing.id, next)}
                     className="gap-2.5 text-sm font-medium"
                   >
                     Offer 1% to a buyer&apos;s agent
                   </Checkbox>
                   <p className="mt-2 pl-7 text-[11px] leading-4 text-muted">
-                    {buyerAgentOn
-                      ? "Shown on the listing as buyer-agent compensation available."
-                      : "Turn on to widen reach with agents shopping for clients."}
+                    {published
+                      ? buyerAgentOn
+                        ? "Shown on the listing as buyer-agent compensation available."
+                        : "Not offered on this live listing."
+                      : buyerAgentOn
+                        ? "Shown on the listing as buyer-agent compensation available."
+                        : "Turn on to widen reach with agents shopping for clients."}
                   </p>
                 </div>
               </section>
@@ -518,8 +536,8 @@ function ListingManagerInner() {
         className="bg-white"
       >
         <p className="text-sm leading-6 text-forest/75">
-          Tell Realora what to update. Your listing broker will review and apply changes —
-          nothing goes live until confirmed.
+          Tell Realora what to update. Your listing broker will review and apply changes.
+          Nothing goes live until confirmed.
         </p>
         <label className="mt-4 block text-sm">
           Requested asking price

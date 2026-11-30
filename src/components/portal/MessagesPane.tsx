@@ -98,7 +98,7 @@ export function MessagesPane({ role }: { role: Role }) {
         >
           <div className="border-b border-line px-4 py-4">
             <div className="flex items-baseline justify-between gap-2">
-              <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">Messages</h1>
+              <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">Messages</h1>
               {mine.length === 0 ? (
                 <span className="text-xs text-muted"></span>
               ) : unreadCount ? (
@@ -261,7 +261,7 @@ export function MessagesPane({ role }: { role: Role }) {
                   </button>
                 </div>
                 <p className="mx-auto mt-2 max-w-2xl text-[11px] text-muted">
-                  Offline messaging — replies stay on this device and are not delivered.
+                  Offline messaging. Replies stay on this device and are not delivered.
                 </p>
               </footer>
             </>

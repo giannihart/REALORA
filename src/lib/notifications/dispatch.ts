@@ -23,7 +23,7 @@ const STATE_COPY: Record<string, { headline: string; what: string; next: string 
     next: "Offers will land in the portal.",
   },
   "deal.tours_offers": {
-    headline: "Live — offers",
+    headline: "Live. Offers",
     what: "The listing is live and taking offers.",
     next: "Review new activity on Home.",
   },

@@ -4,7 +4,7 @@
  */
 
 export const RATES_DISCLAIMER =
-  "National averages for orientation — not a quote. Your lender quotes your rate.";
+  "National averages for orientation, not a quote. Your lender quotes your rate.";
 
 export type RateProductId =
   | "30-year-fixed"
@@ -51,7 +51,7 @@ export const RATES_SNAPSHOT = {
       asOf: "October 30, 2026",
       minDownPct: 20,
       whoFor:
-        "For loans above the conforming limit — most homes on this platform. Expect fuller documentation and reserves.",
+        "For loans above the conforming limit. Most homes on this platform. Expect fuller documentation and reserves.",
     },
     {
       id: "fha",
@@ -60,7 +60,7 @@ export const RATES_SNAPSHOT = {
       asOf: "October 30, 2026",
       minDownPct: 3.5,
       whoFor:
-        "3.5% down and friendlier credit — rarely the winner at New York prices, but a real first rung.",
+        "3.5% down and friendlier credit. Rarely the winner at New York prices, but a real first rung.",
     },
     {
       id: "va",

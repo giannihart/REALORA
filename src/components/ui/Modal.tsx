@@ -56,7 +56,7 @@ export function Modal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full px-2 text-lg leading-none text-muted hover:bg-warm"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-lg leading-none text-muted hover:bg-warm"
               aria-label="Close"
             >
               ✕

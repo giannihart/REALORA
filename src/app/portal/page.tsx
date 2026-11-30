@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { NycSkylineMark } from "@/components/brand/NycSkylineMark";
+import { TermsAcceptLine } from "@/components/shared/TermsAcceptLine";
 import { Button } from "@/components/ui/Button";
 import { useAppData } from "@/lib/data/use-app-data";
 import { cn } from "@/lib/format";
+import { getLastPortal, setLastPortal } from "@/lib/portal-last";
 
 const PORTALS = [
   {
@@ -37,6 +39,11 @@ export default function PortalOverview() {
     currentRole === "seller" ? "seller" : "buyer",
   );
 
+  useEffect(() => {
+    const last = getLastPortal();
+    if (last) setChoice(last);
+  }, []);
+
   const selected = PORTALS.find((p) => p.key === choice) ?? PORTALS[0];
 
   function sellerDestination() {
@@ -49,6 +56,7 @@ export default function PortalOverview() {
   }
 
   function continueToPortal() {
+    setLastPortal(choice);
     setRole(choice);
     if (choice === "seller") {
       const dest = sellerDestination();
@@ -75,14 +83,11 @@ export default function PortalOverview() {
   }
 
   return (
-    <div className="min-h-[calc(100svh-3.5rem)]">
-      <div className="mx-auto max-w-xl px-4 pb-12 pt-12">
-        <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">
+    <div className="relative flex min-h-[calc(100svh-3.5rem)] flex-col overflow-x-hidden">
+      <div className="relative z-10 mx-auto w-full max-w-xl flex-1 px-4 pb-16 pt-12">
+        <h1 className="font-sans text-3xl font-semibold tracking-tight text-forest">
           Choose your portal
         </h1>
-        <p className="mt-3 text-sm leading-6 text-muted">
-          Track the deal, people, documents, and deadlines from listing to closing.
-        </p>
 
         <div className="mt-8 space-y-4 rounded-3xl border border-line bg-white p-6">
           <div className="space-y-2">
@@ -94,18 +99,13 @@ export default function PortalOverview() {
                   type="button"
                   onClick={() => setChoice(portal.key)}
                   className={cn(
-                    "relative flex min-h-[6.5rem] w-full items-start overflow-hidden rounded-2xl border px-4 pb-12 pt-4 text-left transition",
+                    "w-full rounded-xl border px-4 py-3.5 text-left transition",
                     active
                       ? "border-forest bg-forest text-cream"
                       : "border-line bg-white text-forest hover:bg-warm",
                   )}
                 >
-                  {active ? (
-                    <NycSkylineMark className="pointer-events-none absolute bottom-0 left-0 aspect-[1850/332] w-full text-cream/20" />
-                  ) : null}
-                  <span className="relative z-[1] block text-sm font-semibold">
-                    {portal.title}
-                  </span>
+                  <p className="text-sm font-medium">{portal.title}</p>
                 </button>
               );
             })}
@@ -127,6 +127,14 @@ export default function PortalOverview() {
             </p>
           ) : null}
         </div>
+
+        <div className="mt-6">
+          <TermsAcceptLine action="continuing" />
+        </div>
+      </div>
+
+      <div aria-hidden className="pointer-events-none relative mt-auto w-full overflow-hidden">
+        <NycSkylineMark className="block aspect-[1850/332] w-full text-forest/15" />
       </div>
     </div>
   );

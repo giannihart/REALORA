@@ -375,7 +375,7 @@ export async function getSnapshotAction(): Promise<ActionResult<AppSnapshot>> {
         (t) =>
           t.owner_user_id === user.id || (t.owner_role ? myRoles.has(t.owner_role as Tables<"deal_parties">["role"]) : false),
       )
-      // Intake prep is Documents + next-step CTAs — not a Mark-done checklist.
+      // Intake prep is Documents + next-step CTAs, not a Mark-done checklist.
       .filter((t) => !(role === "seller" && isRetiredSellerChecklistTitle(t.title ?? "")))
       .map((t) => ({
         id: t.id,

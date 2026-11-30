@@ -27,9 +27,9 @@ const TIER_STRENGTH: Record<OfferVerificationTier, number> = {
 };
 
 export const VERIFICATION_BADGE: Record<OfferVerificationTier, string> = {
-  cash_funds_verified: "Cash — funds verified",
+  cash_funds_verified: "Cash. Funds verified",
   fully_underwritten: "Fully underwritten",
-  preapproved_docs_verified: "Pre-approved — documents verified",
+  preapproved_docs_verified: "Pre-approved. Documents verified",
   self_reported: "Self-reported",
 };
 
@@ -66,10 +66,10 @@ export function daysBetween(from: Date, to: Date): number {
   return Math.round((to.getTime() - from.getTime()) / 86_400_000);
 }
 
-/** "Tue, Nov 24" — never an ISO string. */
+/** "Tue, Nov 24", never an ISO string. */
 export function formatOfferDate(iso: string): string {
   const d = parseDay(iso);
-  if (!d) return "—";
+  if (!d) return "-";
   return `${WEEKDAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
 }
 
@@ -117,7 +117,7 @@ export function deriveVerificationTier(
   verifiedFunds: boolean,
   explicit?: OfferVerificationTier | null,
 ): OfferVerificationTier {
-  // Facts first — bridges call this after setting verifiedFunds (no hand-set tier literals).
+  // Facts first. Bridges call this after setting verifiedFunds (no hand-set tier literals).
   if (financing === "Cash" && verifiedFunds) return "cash_funds_verified";
   if (financing !== "Cash" && verifiedFunds) {
     // Full underwriting is an AE fact stored as explicit; otherwise docs-verified rung.
@@ -148,7 +148,7 @@ export function verificationDetail(offer: Offer): string {
     case "preapproved_docs_verified":
       return "Pre-approval documents were checked in the platform vault.";
     default:
-      return "Buyer self-reported financing — documents not yet verified on platform.";
+      return "Buyer self-reported financing. Documents not yet verified on platform.";
   }
 }
 
@@ -184,8 +184,8 @@ export function offerNet(offer: Offer, listing: Listing | undefined): NetBreakdo
 
 export function agentRowLabel(offer: Offer, listing: Listing | undefined): string {
   if (!offer.agentAttached) return "None (direct buyer)";
-  if ((listing?.offerBuyerAgentPercent ?? 0) === 1) return "Attached — 1% co-broke";
-  return "Attached — no co-broke offered";
+  if ((listing?.offerBuyerAgentPercent ?? 0) === 1) return "Attached. 1% co-broke";
+  return "Attached, no co-broke offered";
 }
 
 export function contingencyChips(offer: Offer): string[] {
@@ -198,7 +198,7 @@ export function contingencyChips(offer: Offer): string[] {
 
 /**
  * One-line Realora read from structured terms (cards + drawer share this).
- * AE note replaces when present. Names the trade-off — does not restate the badge alone.
+ * AE note replaces when present. Names the trade-off. Does not restate the badge alone.
  */
 export function offerRead(offer: Offer, peers: Offer[], listing: Listing | undefined): string {
   const ae = offer.note.trim();
@@ -244,30 +244,30 @@ export function offerRead(offer: Offer, peers: Offer[], listing: Listing | undef
     deriveVerificationTier(offer.financing, offer.verifiedFunds, offer.verificationTier) ===
     "self_reported";
 
-  // High net with weak certainty / heavy contingencies — name the trade-off.
+  // High net with weak certainty / heavy contingencies. Name the trade-off.
   if (isHighestNet && selfReported) {
     const parts: string[] = [];
     if (contingencyLoad >= 2) parts.push("with two contingencies");
     else if (contingencyLoad === 1) parts.push("with an open contingency");
     if (slowest) parts.push("and the slowest close");
     const tail = parts.length ? `, ${parts.join(" ")}` : "";
-    return `Highest net — but self-reported${tail}.`;
+    return `Highest net, but self-reported${tail}.`;
   }
 
   if (isStrongestCertainty && offer.financing === "Cash" && offer.verifiedFunds) {
     return fastest
-      ? "Highest certainty — cash, verified funds, fastest close."
-      : "Highest certainty — cash with verified funds.";
+      ? "Highest certainty. Cash, verified funds, fastest close."
+      : "Highest certainty. Cash with verified funds.";
   }
 
   if (isStrongestCertainty && !isHighestNet) {
     return fastest
-      ? "Strongest certainty among live offers — fastest close too."
-      : "Strongest certainty among live offers — price trails the top net.";
+      ? "Strongest certainty among live offers. Fastest close too."
+      : "Strongest certainty among live offers. Price trails the top net.";
   }
 
   if (isHighestNet && contingencyLoad >= 2) {
-    return "Highest net — but inspection and financing contingencies are both open.";
+    return "Highest net, but inspection and financing contingencies are both open.";
   }
 
   if (isHighestNet) {
@@ -283,11 +283,11 @@ export function offerRead(offer: Offer, peers: Offer[], listing: Listing | undef
   }
 
   if (contingencyLoad >= 2) {
-    return "More contingency risk — inspection and financing both open.";
+    return "More contingency risk. Inspection and financing both open.";
   }
 
   if (selfReported && offer.financing === "Jumbo") {
-    return "Jumbo financing still self-reported — more certainty risk than cash.";
+    return "Jumbo financing still self-reported. More certainty risk than cash.";
   }
 
   return `${offer.financing} · balanced terms at ${formatMoney(offer.price)}.`;

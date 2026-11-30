@@ -75,7 +75,7 @@ function Frame({
   );
 }
 
-/** Buyer portal — next step card (identity / financing). */
+/** Buyer portal. Next step card (identity / financing). */
 export function PortalHomeDemo() {
   return (
     <Frame>
@@ -85,7 +85,7 @@ export function PortalHomeDemo() {
           <Text className="rr-eyebrow">Your next step</Text>
           <Text className="rr-card-title">Verify your identity</Text>
           <Text className="rr-card-body">
-            Sellers see verified buyers first — this is part of your offer.
+            Sellers see verified buyers first. This is part of your offer.
           </Text>
           <span className="rr-pill">Verify identity</span>
         </div>
@@ -294,7 +294,7 @@ export function VerifyDemo() {
           <Text className="rr-eyebrow">Platform confirmed</Text>
           <Text className="rr-card-title">Identity verified</Text>
           <Text className="rr-card-body">
-            Confirmed through Realora — never a self-attested checkbox.
+            Confirmed through Realora, never a self-attested checkbox.
           </Text>
         </div>
         <div className="rr-list">
@@ -326,7 +326,7 @@ export function FinancingDemo() {
     <Frame>
       <PortalChrome nav={BUYER_NAV} active={3}>
         <Text className="rr-title">Financing</Text>
-        <Text className="rr-sub">How you&apos;re paying — and what sellers can see</Text>
+        <Text className="rr-sub">How you&apos;re paying, and what sellers can see</Text>
         <div className="rr-list">
           {[
             { title: "Application", badge: "Now", on: true },

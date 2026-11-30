@@ -1,12 +1,12 @@
 /**
- * Writes fixtures/sample-contract.pdf — a synthetic 2–3 page NY contract of sale.
+ * Writes fixtures/sample-contract.pdf. A synthetic 2–3 page NY contract of sale.
  */
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 const paragraphs = [
-  "CONTRACT OF SALE — NEW YORK RESIDENTIAL CONDOMINIUM",
+  "CONTRACT OF SALE. NEW YORK RESIDENTIAL CONDOMINIUM",
   "This Contract of Sale is made as of the Contract Date stated below, between the Seller and the Buyer named below, for the Premises described below, located in the State of New York.",
   "Seller: Maren Calder LLC",
   "Buyer: Jonah Ellis and Priya Shah",

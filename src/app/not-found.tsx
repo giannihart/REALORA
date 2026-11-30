@@ -6,23 +6,20 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <div>
-      <section className="mx-auto max-w-4xl px-4 py-16">
-        <p className="text-sm text-muted">404</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight">
-          That page could not be found.
+    <div className="grid min-h-[calc(100svh-3.5rem)] place-items-center px-4">
+      <div>
+        <h1 className="font-sans text-3xl font-semibold tracking-tight text-forest">
+          404: Page not found
         </h1>
-        <p className="mt-4 max-w-2xl text-lg leading-8 text-forest/80">
-          Listings, portals, and tools live on the routes in the nav. Start from
-          Buy or open the Portal.
+        <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
+          That page isn’t here. Head home to keep browsing or listing.
         </p>
-        <div className="mt-10 flex gap-3">
-          <Button href="/buy">Browse homes</Button>
-          <Button href="/" variant="outline">
-            Home
+        <div className="mt-8">
+          <Button href="/" variant="lime">
+            Back to home
           </Button>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

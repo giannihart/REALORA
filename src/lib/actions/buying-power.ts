@@ -55,7 +55,7 @@ export async function getBuyingPowerAction(): Promise<ActionResult<BuyingPowerPr
       .select("*")
       .eq("user_id", actor.userId)
       .maybeSingle();
-    // Missing table (migration not applied) — treat as no profile, don't block Home.
+    // Missing table (migration not applied). Treat as no profile, don't block Home.
     if (error) {
       if (/schema cache|does not exist|Could not find the table/i.test(error.message)) {
         return { ok: true, data: null };

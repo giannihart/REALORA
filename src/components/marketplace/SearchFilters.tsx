@@ -1,9 +1,9 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { CheckboxMark } from "@/components/ui/Checkbox";
+import { DisclosureChevron } from "@/components/ui/DisclosureChevron";
 import { DualRangeSlider } from "@/components/ui/DualRangeSlider";
 import { LocationSearch } from "@/components/marketplace/LocationSearch";
 import { cn, formatCompactPrice, formatNumber } from "@/lib/format";
@@ -208,7 +208,7 @@ function Dropdown({
 }) {
   const open = openId === id;
   return (
-    <div className="relative shrink-0">
+    <div className="relative shrink-0" data-filter-root={id}>
       <button
         type="button"
         disabled={disabled}
@@ -225,30 +225,23 @@ function Dropdown({
         )}
       >
         <span className="min-w-0 truncate">{label}</span>
-        <ChevronDown size={14} className={cn("shrink-0 transition", open && "rotate-180")} />
+        <DisclosureChevron open={open} size={14} />
       </button>
       {open && !disabled ? (
-        <>
-          <button
-            type="button"
-            className="fixed inset-0 z-10 cursor-default"
-            aria-label="Close"
-            onClick={() => setOpenId(null)}
-          />
-          <div
-            role="dialog"
-            className={cn(
-              "absolute z-20 rounded-2xl border border-line bg-white p-4 shadow-xl",
-              menu === "up" ? "bottom-11" : "top-11",
-              align === "right" ? "right-0" : "left-0",
-              "w-[min(calc(100vw-2rem),26rem)]",
-              panelClass ??
-                "max-h-[min(34rem,calc(100vh-7rem))] overflow-y-auto",
-            )}
-          >
-            {children}
-          </div>
-        </>
+        <div
+          role="dialog"
+          data-filter-panel={id}
+          className={cn(
+            "absolute z-50 rounded-2xl border border-line bg-white p-4 shadow-xl",
+            menu === "up" ? "bottom-11" : "top-11",
+            align === "right" ? "right-0" : "left-0",
+            "w-[min(calc(100vw-2rem),26rem)]",
+            panelClass ??
+              "max-h-[min(34rem,calc(100vh-7rem))] overflow-y-auto",
+          )}
+        >
+          {children}
+        </div>
       ) : null}
     </div>
   );
@@ -452,7 +445,8 @@ export function SearchFilters({
   filters: FilterState;
   onChange: (next: FilterState) => void;
   resultCount?: number;
-  onSave?: () => void;
+  /** Return false to skip marking the search as saved (e.g. auth redirect). */
+  onSave?: () => boolean | void;
   onSearch?: () => void;
   className?: string;
   menu?: "down" | "up";
@@ -491,8 +485,18 @@ export function SearchFilters({
       if (e.key !== "Escape") return;
       setOpenId(null);
     };
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(`[data-filter-root="${openId}"]`)) return;
+      setOpenId(null);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [openId]);
 
   const types = filters.types ?? [];
@@ -954,8 +958,8 @@ export function SearchFilters({
           <Button
             variant={saved ? "lime" : "outline"}
             onClick={() => {
+              if (onSave?.() === false) return;
               setSaved(true);
-              onSave?.();
             }}
             className="h-9 w-[8.25rem] shrink-0"
           >

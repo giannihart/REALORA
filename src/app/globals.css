@@ -31,6 +31,8 @@ body {
 
 body {
   font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
   min-height: 100%;
 }
 
@@ -58,6 +60,8 @@ select,
 textarea,
 button {
   font-family: inherit;
+  font-variant-numeric: inherit;
+  font-feature-settings: inherit;
 }
 
 .realora-range {
@@ -177,7 +181,7 @@ button {
   z-index: 1;
 }
 
-/* Static marketplace map — forest / cream recolor without an external map API */
+/* Static marketplace map. Forest / cream recolor without an external map API */
 .realora-map-image {
   filter: saturate(0.72) sepia(0.18) hue-rotate(72deg) brightness(1.04) contrast(1.02);
 }
@@ -249,6 +253,35 @@ button {
 .realora-map-pin.is-sold.is-active::after,
 .realora-map-pin.is-sold:hover::after {
   border-top-color: #991b1b;
+}
+
+@keyframes field-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.field-shake {
+  animation: field-shake 0.45s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-shake {
+    animation: none;
+  }
 }
 
 @keyframes hiw-rise {

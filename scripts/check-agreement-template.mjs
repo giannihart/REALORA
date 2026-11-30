@@ -65,7 +65,7 @@ if (mdNorm === tsNorm) {
 }
 
 const diff = firstDiff(mdNorm, tsNorm);
-console.error("check-agreement-template: FAIL — listing agreement sources drifted");
+console.error("check-agreement-template: FAIL. Listing agreement sources drifted");
 console.error(`  md: ${mdPath}`);
 console.error(`  ts: ${tsPath}`);
 console.error(`  normalized lengths: md=${mdNorm.length} ts=${tsNorm.length}`);

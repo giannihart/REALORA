@@ -44,7 +44,7 @@ export default function InvitePage() {
   return (
     <div>
       <div className="mx-auto max-w-xl px-4 py-12">
-        <h1 className="font-sans text-3xl font-medium tracking-tight">
+        <h1 className="font-sans text-3xl font-semibold tracking-tight">
           Join this deal
         </h1>
         {error ? <p className="mt-3 text-sm text-muted">{error}</p> : null}

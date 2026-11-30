@@ -79,10 +79,10 @@ if ((process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_test_")) {
 }
 if (dropbox) {
   warnings.push(
-    "Dropbox Sign keys are set but unused — platform documents use native SignatureCapture.",
+    "Dropbox Sign keys are set but unused. Platform documents use native SignatureCapture.",
   );
 }
-if (persona) warnings.push("Persona is configured — confirm live inquiry vs sandbox before go-live.");
+if (persona) warnings.push("Persona is configured. Confirm live inquiry vs sandbox before go-live.");
 
 if (url && anon && service) {
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });

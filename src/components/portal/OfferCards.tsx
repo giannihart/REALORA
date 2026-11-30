@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { DisclosureChevron } from "@/components/ui/DisclosureChevron";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -104,7 +104,7 @@ export function OffersBoard() {
             <p className="mt-1 text-xs leading-5 text-muted">
               {rows.length
                 ? "Highest purchase price is not necessarily the strongest offer."
-                : "The moment an offer lands, it's here — verified, ranked, and we'll notify you."}
+                : "The moment an offer lands, it's here. Verified, ranked, and we'll notify you."}
             </p>
           </div>
           {rows.length ? (
@@ -132,7 +132,7 @@ export function OffersBoard() {
                 Highest net
               </dt>
               <dd className="mt-1 text-xl font-semibold tracking-tight text-forest">
-                {topNet != null ? formatMoney(topNet) : "—"}
+                {topNet != null ? formatMoney(topNet) : "-"}
               </dd>
             </div>
             <div className="px-4 py-3.5 sm:px-5">
@@ -140,7 +140,7 @@ export function OffersBoard() {
                 Strongest certainty
               </dt>
               <dd className="mt-1 text-xl font-semibold tracking-tight text-forest">
-                {strongest ?? "—"}
+                {strongest ?? "-"}
               </dd>
             </div>
           </dl>
@@ -182,7 +182,7 @@ export function OffersBoard() {
                     onExtend={() => {
                       void Promise.resolve(requestOfferExtension(o.id))
                         .then(() =>
-                          toast("Extension requested — your AE will chase the buyer."),
+                          toast("Extension requested. Your AE will chase the buyer."),
                         )
                         .catch(() => undefined);
                     }}
@@ -209,7 +209,7 @@ export function OffersBoard() {
 function Header() {
   return (
     <div>
-      <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">Offers</h1>
+      <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">Offers</h1>
     </div>
   );
 }
@@ -251,7 +251,7 @@ function SortDropdown({
         )}
       >
         <span className="min-w-0 truncate">{current.short}</span>
-        <ChevronDown size={14} className={cn("shrink-0 transition", open && "rotate-180")} />
+        <DisclosureChevron open={open} size={14} />
       </button>
       {open ? (
         <>
@@ -337,7 +337,7 @@ function OfferCard({
             {formatMoney(offer.price)}
           </p>
           <p className="mt-1.5 text-sm leading-5">
-            <span className="text-muted">You net ≈ </span>
+            <span className="text-muted">You net ~ </span>
             <span className="font-semibold text-forest">{formatMoney(math.net)}</span>
           </p>
         </div>
@@ -376,10 +376,7 @@ function OfferCard({
         <details className="group mt-5 overflow-hidden rounded-2xl border border-line bg-white">
           <summary className="flex cursor-pointer list-none items-center gap-1.5 bg-warm/40 px-3 py-2.5 text-xs font-semibold text-forest [&::-webkit-details-marker]:hidden">
             <span className="min-w-0 flex-1">View Realora&apos;s Breakdown</span>
-            <ChevronDown
-              className="h-3.5 w-3.5 shrink-0 text-muted transition group-open:rotate-180"
-              aria-hidden
-            />
+            <DisclosureChevron nativeDetails size={14} className="h-3.5 w-3.5" />
           </summary>
           <div className="border-t border-line bg-white px-3 py-2.5">
             <p className="text-xs leading-5 text-forest/75">

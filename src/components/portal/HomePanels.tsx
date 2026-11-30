@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
-import { getDealView } from "@/lib/deal-machine";
+import { atLeast, getDealView } from "@/lib/deal-machine";
 import { useAppData } from "@/lib/data/use-app-data";
 import type { DocumentItem, Milestone, NextStep, Role } from "@/lib/types";
 import { resendSignatureAction } from "@/lib/actions/documents";
@@ -106,7 +106,7 @@ function toHomeView(
           id: "next",
           title: next.title,
           why: next.body,
-          // Only show expiry when the step itself declares urgency (offers, docs, etc.) —
+          // Only show expiry when the step itself declares urgency (offers, docs, etc.) -
           // not the deal's far closing deadline on idle "all up to date" states.
           due: next.due,
           dueDate: undefined,
@@ -225,7 +225,14 @@ export function PortalHome({ role }: { role: Role }) {
   // Buyer pre-offer Home until a live (non-declined/expired) offer exists.
   // Prep vault workspaces never take over this screen.
   if (role === "buyer" && (!listing || !buyerHasLiveOffer(offers))) {
-    return <BuyerPreOfferHome />;
+    return (
+      <div className="space-y-5">
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">
+          Home
+        </h1>
+        <BuyerPreOfferHome />
+      </div>
+    );
   }
   if (!listing) return <EmptySellerHome />;
 
@@ -239,7 +246,7 @@ export function PortalHome({ role }: { role: Role }) {
       status === "completed"
     );
   });
-  // Sellers never set price/photos — Realora does that internally. After the
+  // Sellers never set price/photos. Realora does that internally. After the
   // agreement is signed, acknowledge they're up to date (keep View listing).
   const next: NextStep | null =
     role === "buyer"
@@ -248,7 +255,7 @@ export function PortalHome({ role }: { role: Role }) {
         ? agreementSigned
           ? {
               title: "You're all up to date",
-              body: "Nothing needed from you right now. Realora is preparing pricing, media, and permit research — we'll surface the next action here when something needs you.",
+              body: "Nothing needed from you right now. Realora is preparing pricing, media, and permit research. We'll surface the next action here when something needs you.",
               cta: "View listing",
               ctaHref: "/portal/seller/listing",
             }
@@ -278,16 +285,16 @@ export function PortalHome({ role }: { role: Role }) {
   const sub =
     role === "buyer"
       ? deal.state === "DILIGENCE"
-        ? "Property selected — offer preparation"
+        ? "Property selected. Offer preparation"
         : deal.state === "ACCEPTED" || deal.state === "CONTRACT" || deal.state === "IN_CONTRACT"
-          ? "Offer accepted — Realora is coordinating the next chapter"
+          ? "Offer accepted. Realora is coordinating the next chapter"
         : view.buyerRejected
           ? "This seller moved forward with another buyer"
-          : "Term sheet submitted — waiting on the seller"
+          : "Term sheet submitted. Waiting on the seller"
       : deal.state === "INTAKE" || deal.state === "PREP"
         ? agreementSigned
-          ? "You're all up to date — Realora is preparing the listing"
-          : "Sign your listing agreement — Realora handles the rest"
+          ? "You're all up to date. Realora is preparing the listing"
+          : "Sign your listing agreement. Realora handles the rest"
         : deal.state === "LIVE"
           ? "Listing is live on RLS and consumer portals"
           : "Listing is live on RLS and consumer portals";
@@ -299,7 +306,7 @@ export function PortalHome({ role }: { role: Role }) {
       view,
       chip,
       sub,
-      // Inspection booking lives in InspectionBookingCard — avoid a duplicate next-step CTA.
+      // Inspection booking lives in InspectionBookingCard. Avoid a duplicate next-step CTA.
       role === "buyer" &&
         next?.ctaAction === "schedule-inspection" &&
         !deal.inspectionBooked
@@ -353,11 +360,16 @@ export function PortalHome({ role }: { role: Role }) {
     !dismissedPrompts.includes("inspector");
 
   return (
-    <>
+    <div className="space-y-5">
+      <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">
+        Home
+      </h1>
       <NextActionHome
         image={listing.photos.find(Boolean)}
         propertyId={listing.id}
         view={homeView}
+        showProgress={atLeast(deal.state, "ACCEPTED")}
+        showSummary={role === "buyer" || atLeast(deal.state, "ACCEPTED")}
         overviewExtra={
           isSupabaseDataMode() && designatedAgency?.required ? (
             <ConsentsOverviewLine agency={designatedAgency} />
@@ -419,7 +431,7 @@ export function PortalHome({ role }: { role: Role }) {
       {showAttorneyPrompt ? (
         <ContextualPrompt
           title="Invite your attorney"
-          body="Invite your attorney — they draft and review the contract, and work from the same record."
+          body="Invite your attorney. They draft and review the contract, and work from the same record."
           cta="Invite attorney"
           onCta={() => {
             setInviteRole(role === "seller" ? "attorney_seller" : "attorney_buyer");
@@ -433,7 +445,7 @@ export function PortalHome({ role }: { role: Role }) {
       {showInspectorPrompt ? (
         <ContextualPrompt
           title="Choose your inspector"
-          body="Invite your inspector — they inspect the property, and work from the same record."
+          body="Invite your inspector. They inspect the property, and work from the same record."
           cta="Open inspection"
           onCta={() => router.push(sectionPath(role, "providers"))}
           onDismiss={() => setDismissedPrompts((ids) => [...ids, "inspector"])}
@@ -476,7 +488,7 @@ export function PortalHome({ role }: { role: Role }) {
       ) : null}
       <BrokerTools />
       <AeTools dealId={dealId} partyRoles={partyRoles} isBroker={Boolean(isBroker)} dealState={deal.state} />
-    </>
+    </div>
   );
 }
 
@@ -606,7 +618,7 @@ export function ProgressPage({ role }: { role: Role }) {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">My progress</h1>
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">My progress</h1>
       </div>
       <Timeline
         stages={toStages(milestones)}

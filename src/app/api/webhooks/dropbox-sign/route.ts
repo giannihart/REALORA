@@ -85,7 +85,7 @@ async function queueCountersignApproval(
       context: { document_id: documentId },
     });
   } catch (err) {
-    // Migration 0011 may not be applied yet — document status Signed is the source of truth;
+    // Migration 0011 may not be applied yet. Document status Signed is the source of truth;
     // the broker approvals queue also surfaces those documents directly.
     console.error("countersign approval queue skipped", err);
   }

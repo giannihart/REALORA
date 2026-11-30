@@ -1,7 +1,6 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
 import { PropertyCard } from "@/components/marketplace/PropertyCard";
 import { HOMEPAGE_SHOWCASE } from "@/components/public/HomeHero";
 import { DEMO_LISTING_ID, listings, offers } from "@/data/seed";
@@ -21,22 +20,25 @@ export function OfferComparisonStory({ className }: { className?: string }) {
   return (
     <div className={cn("overflow-hidden rounded-2xl border border-line bg-white shadow-lg", className)}>
       <div className="border-b border-line px-4 py-3">
-        <p className="text-xs font-medium text-muted">
+        <p className="text-md font-semibold text-forest">
           Offer comparison
         </p>
-        <p className="mt-1 text-sm font-semibold text-forest">
-          {ranked.length} live · ranked by net
+        <p className="text-sm font-semibold text-forest">
+        
         </p>
       </div>
       <ul>
         {ranked.map((offer, i) => {
           const net = offerNet(offer, demoListing);
+          const top = i === 0;
           return (
             <li
               key={offer.id}
               className={cn(
                 "flex items-start justify-between gap-3 px-4 py-3",
-                i > 0 && "border-t border-line",
+                top
+                  ? "border border-lime bg-lime/25"
+                  : "border-t border-line",
               )}
             >
               <div className="min-w-0">
@@ -52,11 +54,6 @@ export function OfferComparisonStory({ className }: { className?: string }) {
                 <p className="nums mt-0.5 text-xs text-muted">
                   Net {formatMoney(net.net)}
                 </p>
-                {i === 0 ? (
-                  <span className="mt-1 inline-block">
-                    <Badge tone="lime">Strongest</Badge>
-                  </span>
-                ) : null}
               </div>
             </li>
           );
@@ -164,8 +161,8 @@ export function EscrowStory({ className }: { className?: string }) {
     >
       <p className="font-semibold text-forest">On the record</p>
       <p className="mt-2 text-muted">
-        Attorneys draft. Deposit sits in the seller&apos;s attorney&apos;s escrow —
-        never Realora.
+        Attorneys draft. Deposit sits in the seller&apos;s attorney&apos;s escrow.
+        Never Realora.
       </p>
     </div>
   );
@@ -271,4 +268,71 @@ export function ListingLiveStory({ className }: { className?: string }) {
       <PropertyCard listing={listing} linked={false} />
     </div>
   );
+}
+
+/** Same step chrome as How it works — keep portal + HIW in lockstep. */
+export function HowItWorksStepVisual({
+  path,
+  stepId,
+  className,
+}: {
+  path: "sell" | "buy";
+  stepId: string;
+  className?: string;
+}) {
+  if (path === "sell") {
+    switch (stepId) {
+      case "start":
+        return <IntakeStepsStory className={className} />;
+      case "keep":
+        return <NetKeepStory className={className} />;
+      case "live":
+        return <ListingLiveStory className={className} />;
+      case "offers":
+        return <OfferComparisonStory className={className} />;
+      case "contract":
+        return <EscrowStory className={className} />;
+      case "close":
+        return (
+          <TimelineStory
+            className={className}
+            items={[
+              { title: "Listed", status: "Done" },
+              { title: "Offer accepted", status: "Done" },
+              { title: "Contract", status: "Now" },
+              { title: "Closing", status: "Next" },
+            ]}
+          />
+        );
+      default:
+        return null;
+    }
+  }
+
+  switch (stepId) {
+    case "start":
+      return <ListingLiveStory className={className} />;
+    case "power":
+      return <BuyingPowerStory className={className} />;
+    case "mortgage":
+      return <MortgageStory className={className} />;
+    case "verify":
+      return <VerifyStory className={className} />;
+    case "offer":
+      return <OfferComparisonStory className={className} />;
+    case "close":
+      return (
+        <TimelineStory
+          className={className}
+          items={[
+            { title: "Home saved", status: "Done" },
+            { title: "Financing ready", status: "Done" },
+            { title: "Offer submitted", status: "Now" },
+            { title: "Closing", status: "Next" },
+          ]}
+        />
+      );
+    default:
+      return null;
+  }
 }

@@ -1,4 +1,4 @@
-/** Licensing footer print — shown under Continue on /sell intake. */
+/** Licensing footer print. Shown under Continue on /sell intake. */
 export const FOOT_PRINT =
   "REALORA is in formation and is not yet a licensed New York real estate broker. Brokerage services, if any, will be provided only once licensed or through a licensed broker partner.";
 
@@ -17,7 +17,7 @@ export const FAQ = [
   },
   {
     q: "What does the 1% cover?",
-    a: "Pricing support, media, listing and marketing, offer verification and management, and coordination through closing. Paid at closing from proceeds — never upfront. Attorney, title, and lender costs remain yours.",
+    a: "Pricing support, media, listing and marketing, offer verification and management, and coordination through closing. Paid at closing from proceeds, never upfront. Attorney, title, and lender costs remain yours.",
   },
   {
     q: "When do I pay?",

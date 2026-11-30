@@ -52,7 +52,7 @@ export function DealFileClient({ file }: { file: SupervisionFile }) {
     <div className="print-file space-y-6">
       <div className="no-print flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">{file.address}</h1>
+          <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">{file.address}</h1>
           <p className="mt-1 text-sm text-muted">
             {file.deal.state.replaceAll("_", " ")}
             {file.paused ? ` · paused: ${file.pausedReason}` : ""}

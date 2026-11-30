@@ -362,7 +362,7 @@ create policy money_events_party_select on public.money_events
 create policy events_party_select on public.events
   for select using (public.shares_deal(deal_id) or public.is_staff());
 
--- offers: buyer of the row, seller-side parties, staff — not other buyers
+-- offers: buyer of the row, seller-side parties, staff, not other buyers
 create policy offers_select on public.offers
   for select using (
     public.is_staff()

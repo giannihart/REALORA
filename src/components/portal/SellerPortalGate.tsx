@@ -29,7 +29,7 @@ function isListingAgreementSigned(
 
 /**
  * Sellers without a listing start on /sell.
- * Intake-created listings require a Signed listing agreement before the portal —
+ * Intake-created listings require a Signed listing agreement before the portal -
  * unsigned intake is returned to the agreement step, not admitted with a to-do.
  * AE-created listings (not fromOnboarding) may still enter unsigned.
  */

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { DisclosureChevron } from "@/components/ui/DisclosureChevron";
+import { SmoothCollapse } from "@/components/ui/SmoothCollapse";
 import { cn } from "@/lib/format";
 
 export type FaqItem = {
@@ -33,7 +35,7 @@ export function FaqSection({
 
   return (
     <div className={cn(className)}>
-      <h2 className="font-sans text-3xl font-medium tracking-tight text-forest">{title}</h2>
+      <h2 className="font-sans text-3xl font-semibold tracking-tight text-forest">{title}</h2>
       <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
         {items.map((item, i) => {
           const isOpen = open === i;
@@ -46,15 +48,11 @@ export function FaqSection({
                 aria-expanded={isOpen}
               >
                 <span className="text-sm font-semibold text-forest">{item.q}</span>
-                {isOpen ? (
-                  <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden />
-                ) : (
-                  <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden />
-                )}
+                <DisclosureChevron open={isOpen} className="mt-0.5" />
               </button>
-              {isOpen ? (
+              <SmoothCollapse open={isOpen}>
                 <p className="px-5 pb-5 text-sm leading-6 text-muted">{item.a}</p>
-              ) : null}
+              </SmoothCollapse>
             </div>
           );
         })}
@@ -67,7 +65,7 @@ export function FaqSection({
               setAskPending(true);
               setAskAnswer(null);
               setAskOpen(true);
-              // Chat API hook-up later — answer fills the same slot as other FAQ answers.
+              // Chat API hook-up later. Answer fills the same slot as other FAQ answers.
               window.setTimeout(() => {
                 setAskAnswer(STUB_ANSWER);
                 setAskPending(false);
@@ -78,7 +76,14 @@ export function FaqSection({
               <input
                 type="text"
                 value={askDraft}
-                onChange={(e) => setAskDraft(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setAskDraft(next);
+                  if (!next.trim()) {
+                    setAskAnswer(null);
+                    setAskOpen(true);
+                  }
+                }}
                 placeholder={askPlaceholder}
                 disabled={askPending}
                 className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-forest outline-none placeholder:text-forest/40 disabled:opacity-60"
@@ -92,11 +97,7 @@ export function FaqSection({
                   aria-expanded={askOpen}
                   aria-label={askOpen ? "Hide answer" : "Show answer"}
                 >
-                  {askOpen ? (
-                    <ChevronDown className="mt-0.5 h-4 w-4" aria-hidden />
-                  ) : (
-                    <ChevronRight className="mt-0.5 h-4 w-4" aria-hidden />
-                  )}
+                  <DisclosureChevron open={askOpen} className="mt-0.5" />
                 </button>
               ) : (
                 <button
@@ -110,11 +111,13 @@ export function FaqSection({
               )}
             </div>
           </form>
-          {askPending ? (
-            <p className="px-5 pb-5 text-sm leading-6 text-muted">Looking that up…</p>
-          ) : askAnswer && askOpen ? (
-            <p className="px-5 pb-5 text-sm leading-6 text-muted">{askAnswer}</p>
-          ) : null}
+          <SmoothCollapse open={askPending || Boolean(askAnswer && askOpen)}>
+            {askPending ? (
+              <p className="px-5 pb-5 text-sm leading-6 text-muted">Looking that up…</p>
+            ) : askAnswer ? (
+              <p className="px-5 pb-5 text-sm leading-6 text-muted">{askAnswer}</p>
+            ) : null}
+          </SmoothCollapse>
         </div>
       </div>
     </div>

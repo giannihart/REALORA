@@ -90,10 +90,10 @@ async function ensureAuthUser(email, password, name) {
 
 let failed = 0;
 function check(name, ok, detail = "") {
-  if (ok) console.log(`PASS  ${name}${detail ? ` — ${detail}` : ""}`);
+  if (ok) console.log(`PASS  ${name}${detail ? `. ${detail}` : ""}`);
   else {
     failed += 1;
-    console.log(`FAIL  ${name}${detail ? ` — ${detail}` : ""}`);
+    console.log(`FAIL  ${name}${detail ? `. ${detail}` : ""}`);
   }
 }
 

@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ChevronLeft, Heart, Share } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import Link from "next/link";
+import { ChevronLeft, Heart, Info, Maximize2, Minus, Plus, Share, X } from "lucide-react";
 import { toast } from "sonner";
-import { GoogleMap } from "@/components/map/GoogleMap";
-import { IdentityBlock } from "@/components/compliance/IdentityBlock";
+import { GoogleMap, type GoogleMapHandle } from "@/components/map/GoogleMap";
+import { StreetViewPeek } from "@/components/map/StreetViewPeek";
+import { GettingAround } from "@/components/property/GettingAround";
 import { ListingGallery } from "@/components/property/ListingGallery";
 import { MortgageCalculator } from "@/components/property/MortgageCalculator";
 import { NearbyHomes } from "@/components/property/NearbyHomes";
@@ -14,8 +17,18 @@ import { OfferWizard } from "@/components/public/OfferWizard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { RangeSlider } from "@/components/ui/RangeSlider";
-import { formatNumber, formatPrice } from "@/lib/format";
-import { isSupabaseDataMode } from "@/lib/data/mode";
+import { listingStatus } from "@/components/marketplace/PropertyCard";
+import { ILLUSTRATIVE_30_YEAR_RATE } from "@/data/rates-snapshot";
+import { defaultInsuranceAnnual, estimatePayment } from "@/lib/finance";
+import {
+  abbreviateStreetAddress,
+  formatMoney,
+  formatNumber,
+  formatPrice,
+  pricePerSqft,
+} from "@/lib/format";
+import { useRequireAccount } from "@/lib/auth/require-account";
+import { isLocalDataMode, isSupabaseDataMode } from "@/lib/data/mode";
 import { useAppData } from "@/lib/data/use-app-data";
 import type { Listing } from "@/lib/types";
 
@@ -56,12 +69,12 @@ function aboutParagraphs(listing: Listing) {
         : "The apartment reads as a proper residence rather than rooms carved out of a studio. Living rooms sit together; bedrooms are arranged away from the entry so the public rooms can stay on for guests.";
   const outdoor =
     listing.lotSqft > 0
-      ? `The facts file lists a lot of about ${formatNumber(listing.lotSqft)} square feet. Outdoor space — garden, terrace, or roof as photographed — is part of how the house lives in warm weather. Planting, drainage, and any pool equipment in the photos are staging; confirm what conveys.`
+      ? `The facts file lists a lot of about ${formatNumber(listing.lotSqft)} square feet. Outdoor space. Garden, terrace, or roof as photographed. Is part of how the house lives in warm weather. Planting, drainage, and any pool equipment in the photos are staging; confirm what conveys.`
       : "There is no private lot in the facts. Outdoor space, if any, is a terrace, balcony, or a building amenity rather than a garden of your own. Treat every outdoor photograph as a tour of this listing, not a promise about the roof or courtyard next door.";
 
   return [
     ...lead,
-    `Inside, this ${kind} is listed as ${beds} and ${baths} across about ${formatNumber(listing.sqft)} square feet. ${layout} Closets, pantries, and any staff or guest rooms are as photographed — count them on a walkthrough, not from this paragraph.`,
+    `Inside, this ${kind} is listed as ${beds} and ${baths} across about ${formatNumber(listing.sqft)} square feet. ${layout} Closets, pantries, and any staff or guest rooms are as photographed. Count them on a walkthrough, not from this paragraph.`,
     `${listing.address} is in ${listing.neighborhood}, ${listing.borough}${listing.zip ? `, ${listing.zip}` : ""}. The block is the one on the map pin: a walk to daily errands, a longer walk or a short ride to the park, and a street that holds after dark. School zones, noise, and construction on neighboring lots change; confirm locally before you rely on any of that.`,
     `The building dates to ${listing.yearBuilt}. Heating is listed as ${listing.heating}. Annual taxes in the file are ${formatPrice(listing.taxes)}; that figure should be checked against the current bill and any pending assessment. ${outdoor}`,
     "Day to day, the house runs from kitchen to living room and back. Morning light in the main room, a quieter bedroom wing, and enough storage that you are not living out of bags. Floors, millwork, appliances, and lighting in the gallery are as staged for this listing. Ask what stays, what is leased, and what the seller intends to take.",
@@ -69,44 +82,56 @@ function aboutParagraphs(listing: Listing) {
   ];
 }
 
+function collapseAboutParagraphs(paragraphs: string[], wordLimit: number) {
+  const visible: string[] = [];
+  let used = 0;
+  for (const paragraph of paragraphs) {
+    const words = paragraph.split(/\s+/).filter(Boolean);
+    if (used >= wordLimit) break;
+    const remaining = wordLimit - used;
+    if (words.length <= remaining) {
+      visible.push(paragraph);
+      used += words.length;
+      continue;
+    }
+    visible.push(`${words.slice(0, remaining).join(" ")}…`);
+    used = wordLimit;
+    break;
+  }
+  return visible;
+}
+
 function AboutHome({ listing }: { listing: Listing }) {
   const [expanded, setExpanded] = useState(false);
   const paragraphs = useMemo(() => aboutParagraphs(listing), [listing]);
-  const words = paragraphs.join(" ").split(/\s+/).filter(Boolean);
-  const needsCutoff = words.length > ABOUT_WORD_CUTOFF;
-  const collapsedText = `${words.slice(0, ABOUT_WORD_CUTOFF).join(" ")}…`;
+  const totalWords = paragraphs.join(" ").split(/\s+/).filter(Boolean).length;
+  const needsCutoff = totalWords > ABOUT_WORD_CUTOFF;
+  const shown =
+    expanded || !needsCutoff
+      ? paragraphs
+      : collapseAboutParagraphs(paragraphs, ABOUT_WORD_CUTOFF);
 
   return (
     <>
-      {expanded || !needsCutoff ? (
-        paragraphs.map((paragraph) => (
-          <p
-            key={paragraph.slice(0, 48)}
-            className="mt-3 text-[15px] leading-7 text-forest/85"
-          >
-            {paragraph}
-          </p>
-        ))
-      ) : (
-        <p className="mt-3 text-[15px] leading-7 text-forest/85">{collapsedText}</p>
-      )}
+      {shown.map((paragraph, index) => (
+        <p
+          key={`${index}-${paragraph.slice(0, 48)}`}
+          className="mt-3 text-[15px] leading-7 text-forest/85"
+        >
+          {paragraph}
+        </p>
+      ))}
       {needsCutoff ? (
         <button
           type="button"
           onClick={() => setExpanded((open) => !open)}
-          className="mt-2 text-sm font-medium text-forest underline decoration-forest/30 underline-offset-4 hover:decoration-forest"
+          className="mt-2 text-sm font-semibold text-forest underline decoration-forest/30 underline-offset-4 hover:decoration-forest"
         >
           {expanded ? "See less" : "See more"}
         </button>
       ) : null}
     </>
   );
-}
-
-function statusLabel(listing: Listing) {
-  if (listing.status === "in_contract") return "Pending";
-  if (listing.status === "closed") return "Sold";
-  return "For Sale";
 }
 
 /** Days since real created/published timestamp. Null when no timestamp exists. */
@@ -144,13 +169,33 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
   const listings = useAppData((s) => s.listings);
   const listing = useAppData((s) => initial ?? s.listings.find((l) => l.id === id));
   const savedIds = useAppData((s) => s.savedListingIds);
+  const brokerage = useAppData((s) => s.brokerage);
   const saved = savedIds.includes(id);
   const toggleSave = useAppData((s) => s.toggleSaved);
+  const requireAccount = useRequireAccount();
+  const onToggleSave = (listingId: string) =>
+    requireAccount(() => toggleSave(listingId));
   const [wizard, setWizard] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const expandedMapRef = useRef<GoogleMapHandle | null>(null);
   const [attention, setAttention] = useState<{
     views30d: number;
     saves30d: number;
   } | null>(null);
+
+  useEffect(() => {
+    if (!mapOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMapOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mapOpen]);
 
   useEffect(() => {
     if (!listing || !isSupabaseDataMode()) return;
@@ -201,8 +246,23 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
   const labels = listing.badge ? [listing.badge] : [];
   const amenities = listing.stagingLabels ?? [];
   const dom = daysOnMarket(listing);
+  const costPerSqft = pricePerSqft(listing.price, listing.sqft);
   const views = attention?.views30d ?? null;
   const saves = attention?.saves30d ?? null;
+  const hoaMonthly =
+    listing.type === "Condo" || listing.type === "Loft"
+      ? Math.round(listing.sqft * 0.85)
+      : 0;
+  const estPayment = estimatePayment({
+    price: listing.price,
+    downPaymentPct: 20,
+    annualRatePct: ILLUSTRATIVE_30_YEAR_RATE,
+    termYears: 30,
+    annualTaxes: listing.taxes,
+    insuranceAnnual: defaultInsuranceAnnual(listing.price),
+    hoaMonthly,
+    includePmi: true,
+  }).total;
 
   return (
     <div className="bg-cream">
@@ -221,8 +281,8 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
           coverOnly={listing.status === "closed"}
         />
 
-        <div className="mt-6 grid items-start gap-6 md:grid-cols-[1.55fr_1fr]">
-          <div>
+        <div className="mt-6 grid items-start gap-x-2 gap-y-6 md:grid-cols-[1.55fr_1fr]">
+          <div className="md:pr-6">
             <div className="flex flex-wrap gap-2">
               {labels.map((l) => (
                 <Badge key={l} tone={l === "Price Cut" ? "dark" : "lime"}>
@@ -230,7 +290,7 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
                 </Badge>
               ))}
               <Badge tone={listing.status === "closed" ? "sold" : "neutral"}>
-                {statusLabel(listing)}
+                {listingStatus(listing)}
               </Badge>
             </div>
             <div className="mt-3 grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -238,11 +298,40 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
                 <h1 className="text-3xl font-semibold tracking-tight text-forest sm:text-4xl">
                   {formatPrice(listing.price)}
                 </h1>
-                <p className="mt-2 text-base text-forest/80">
-                  {listing.address}, {listing.city}, {listing.state}
+                <p className="mt-2 font-medium text-lg text-forest">
+                  {abbreviateStreetAddress(listing.address)}, {listing.city},{" "}
+                  {listing.state}
                   {listing.zip ? ` ${listing.zip}` : ""}
                 </p>
-                <IdentityBlock className="mt-2 text-xs text-muted" />
+                {listing.status !== "closed" ? (
+                  <div className="mt-3 inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1.5 rounded-full bg-warm px-4 py-2.5 text-sm text-forest">
+                    <p className="inline-flex min-w-0 items-center gap-1.5">
+                      <span>Est. payment:</span>
+                      <span className="font-semibold tabular-nums tracking-normal [font-feature-settings:'tnum'_1,'lnum'_1]">
+                        {formatPrice(Math.round(estPayment))}/mo
+                      </span>
+                      <a
+                        href="#monthly-payment"
+                        aria-label="See how this payment is calculated"
+                        className="inline-flex text-forest transition hover:opacity-70"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          document
+                            .getElementById("monthly-payment")
+                            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }}
+                      >
+                        <Info size={15} strokeWidth={2.2} />
+                      </a>
+                    </p>
+                    <Link
+                      href="/mortgage"
+                      className="shrink-0 font-semibold underline-offset-2 hover:underline"
+                    >
+                      Get a mortgage
+                    </Link>
+                  </div>
+                ) : null}
               </div>
               <dl className="flex shrink-0 divide-x divide-line">
                 <Stat value={formatListingStat(listing.beds)} label="beds" />
@@ -287,20 +376,19 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
               </h3>
               <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
                 <Fact label="Type" value={listing.type} />
-                <Fact label="Status" value={statusLabel(listing)} />
                 <Fact label="Year built" value={String(listing.yearBuilt)} />
                 <Fact
                   label="Living area"
                   value={`${formatNumber(listing.sqft)} sqft`}
                 />
+                {costPerSqft != null ? (
+                  <Fact label="Cost per sqft" value={formatMoney(costPerSqft)} />
+                ) : null}
                 {listing.lotSqft ? (
                   <Fact
                     label="Lot size"
                     value={`${formatNumber(listing.lotSqft)} sqft`}
                   />
-                ) : null}
-                {dom != null ? (
-                  <Fact label="Days on market" value={String(dom)} />
                 ) : null}
                 <Fact label="Neighborhood" value={listing.neighborhood} />
                 <Fact label="HOA" value="None" />
@@ -352,6 +440,18 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
                   </>
                 ) : null}
               </div>
+              {!isLocalDataMode() && brokerage ? (
+                <div className="mt-8">
+                  <h3 className="text-base font-semibold text-forest">Source</h3>
+                  <p className="mt-3 text-sm text-forest/85">
+                    {brokerage.legalName}
+                    {brokerage.licenseNumber
+                      ? ` , License#: ${brokerage.licenseNumber}`
+                      : ""}
+                    {` , MLS#: ${listing.id}`}
+                  </p>
+                </div>
+              ) : null}
             </section>
 
             <section className="mt-10">
@@ -359,29 +459,88 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
                 Location
               </h2>
               <p className="mt-1 text-sm text-muted">
-                {listing.address}, {listing.city}, {listing.state}
+                {abbreviateStreetAddress(listing.address)}, {listing.city},{" "}
+                {listing.state}
                 {listing.zip ? ` ${listing.zip}` : ""}
               </p>
               <div className="relative mt-4 aspect-[16/9] overflow-hidden rounded-2xl border border-line bg-sand">
                 <GoogleMap listings={[listing]} single className="absolute inset-0" />
+                <StreetViewPeek listing={listing} />
+                <button
+                  type="button"
+                  onClick={() => setMapOpen(true)}
+                  aria-label="Expand map"
+                  className="absolute right-3 top-3 z-[3] flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-white text-forest shadow-sm transition hover:bg-warm sm:right-4 sm:top-4"
+                >
+                  <Maximize2 size={16} strokeWidth={2} />
+                </button>
               </div>
+              {mapOpen
+                ? createPortal(
+                    <div
+                      className="fixed inset-0 z-[80] overflow-hidden bg-cream"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label="Map"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setMapOpen(false)}
+                        className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-forest shadow-sm transition hover:bg-warm"
+                        aria-label="Close map"
+                      >
+                        <X size={18} />
+                      </button>
+                      <div className="absolute inset-0">
+                        <GoogleMap
+                          listings={[listing]}
+                          single
+                          mapRef={expandedMapRef}
+                          className="absolute inset-0"
+                        />
+                        <StreetViewPeek listing={listing} />
+                      </div>
+                      <div className="absolute right-4 bottom-4 z-20 flex flex-col overflow-hidden rounded-xl border border-line bg-cream/95 shadow-md backdrop-blur-sm">
+                        <button
+                          type="button"
+                          onClick={() => expandedMapRef.current?.zoomBy(1)}
+                          aria-label="Zoom in"
+                          className="flex h-9 w-9 items-center justify-center text-forest transition hover:bg-warm"
+                        >
+                          <Plus size={16} strokeWidth={2.25} />
+                        </button>
+                        <div className="h-px bg-line" />
+                        <button
+                          type="button"
+                          onClick={() => expandedMapRef.current?.zoomBy(-1)}
+                          aria-label="Zoom out"
+                          className="flex h-9 w-9 items-center justify-center text-forest transition hover:bg-warm"
+                        >
+                          <Minus size={16} strokeWidth={2.25} />
+                        </button>
+                      </div>
+                      <p className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full bg-cream/90 px-3 py-1 text-sm text-forest">
+                        {abbreviateStreetAddress(listing.address)}
+                      </p>
+                    </div>,
+                    document.body,
+                  )
+                : null}
             </section>
+
+            <GettingAround listing={listing} />
 
             <PriceHistory listing={listing} />
             <PublicTaxHistory listing={listing} />
 
-            <section className="mt-12">
+            <section id="monthly-payment" className="mt-12 scroll-mt-24">
               <h2 className="mb-4 text-xl font-semibold tracking-tight text-forest">
                 Monthly payment
               </h2>
               <MortgageCalculator
                 price={listing.price}
                 annualTaxes={listing.taxes}
-                hoaMonthly={
-                  listing.type === "Condo" || listing.type === "Loft"
-                    ? Math.round(listing.sqft * 0.85)
-                    : 0
-                }
+                hoaMonthly={hoaMonthly}
               />
             </section>
           </div>
@@ -396,7 +555,7 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
                       <ShareListingButton listing={listing} />
                       <SaveListingButton
                         saved={saved}
-                        onToggle={() => toggleSave(listing.id)}
+                        onToggle={() => onToggleSave(listing.id)}
                       />
                     </div>
                   </div>
@@ -417,7 +576,7 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
                     <ShareListingButton listing={listing} />
                     <SaveListingButton
                       saved={saved}
-                      onToggle={() => toggleSave(listing.id)}
+                      onToggle={() => onToggleSave(listing.id)}
                     />
                   </div>
                   <p className="mt-3 text-xs leading-5 text-muted">
@@ -437,7 +596,7 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
           listing={listing}
           listings={listings}
           savedIds={savedIds}
-          onSave={toggleSave}
+          onSave={onToggleSave}
         />
       </div>
       {wizard ? (
@@ -491,7 +650,7 @@ function SaveListingButton({
 function ShareListingButton({ listing }: { listing: Listing }) {
   async function share() {
     const url = window.location.href;
-    const title = `${listing.address}, ${listing.city}`;
+    const title = `${abbreviateStreetAddress(listing.address)}, ${listing.city}`;
     try {
       if (navigator.share) {
         await navigator.share({ title, url });
@@ -575,12 +734,9 @@ function OfferGuide({
   }, [offer, homeValue]);
 
   const vsList = offer - listPrice;
-  const vsListLabel =
-    vsList === 0
-      ? "At list price"
-      : vsList > 0
-        ? `${formatPrice(vsList)} over list`
-        : `${formatPrice(Math.abs(vsList))} under list`;
+
+  const calcNum =
+    "font-sans tracking-normal tabular-nums [font-feature-settings:'tnum'_1,'lnum'_1]";
 
   return (
     <div className="mt-3 rounded-2xl border border-line bg-white p-5 shadow-sm">
@@ -588,24 +744,20 @@ function OfferGuide({
         Offer guide
       </h3>
       <p className="mt-1 text-xs leading-5 text-muted">
-        Estimate only — not an appraisal or acceptance guarantee.
+        Estimate only, not an appraisal or acceptance guarantee.
       </p>
 
       <div className="mt-4">
-        <p className="text-xs text-muted">Home value estimate</p>
-        <p className="mt-0.5 text-2xl font-semibold tracking-tight text-forest">
+        <p className="text-xs text-muted">Estimated Market Value</p>
+        <p className={`mt-0.5 text-2xl font-semibold text-forest ${calcNum}`}>
           {formatPrice(homeValue)}
-        </p>
-        <p className="mt-1 text-xs text-muted">
-          List price {formatPrice(listPrice)}
-          {daysOnMarket != null ? ` · ${daysOnMarket} days on market` : ""}
         </p>
       </div>
 
       <div className="mt-5">
         <div className="flex items-baseline justify-between gap-2">
           <p className="text-xs text-muted">Your offer</p>
-          <p className="text-lg font-semibold text-forest">
+          <p className={`text-lg font-semibold text-forest ${calcNum}`}>
             {formatPrice(offer)}
           </p>
         </div>
@@ -619,9 +771,20 @@ function OfferGuide({
           aria-label="Offer amount"
         />
         <div className="mt-1 flex justify-between text-[11px] text-muted">
-          <span>{formatPrice(minOffer)}</span>
-          <span>{vsListLabel}</span>
-          <span>{formatPrice(maxOffer)}</span>
+          <span className={calcNum}>{formatPrice(minOffer)}</span>
+          <span>
+            {vsList === 0 ? (
+              "At list price"
+            ) : (
+              <>
+                <span className={calcNum}>
+                  {formatPrice(Math.abs(vsList))}
+                </span>{" "}
+                {vsList > 0 ? "over list" : "under list"}
+              </>
+            )}
+          </span>
+          <span className={calcNum}>{formatPrice(maxOffer)}</span>
         </div>
       </div>
 
@@ -629,7 +792,7 @@ function OfferGuide({
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="text-xs text-muted">Chance of winning</p>
-            <p className="mt-0.5 text-2xl font-semibold tracking-tight text-forest">
+            <p className={`mt-0.5 text-2xl font-semibold text-forest ${calcNum}`}>
               {winChance}%
             </p>
           </div>

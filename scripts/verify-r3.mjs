@@ -78,7 +78,7 @@ async function ensureAuthUser(email, password, name) {
 
 let failed = 0;
 function check(name, ok, detail = "") {
-  const line = `${ok ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`;
+  const line = `${ok ? "PASS" : "FAIL"}  ${name}${detail ? ". " + detail : ""}`;
   console.log(line);
   if (!ok) failed += 1;
 }

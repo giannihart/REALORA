@@ -131,7 +131,7 @@ export function ApprovalsClient({
                   <li>State: {packet.deal.state}</li>
                   <li>List: ${(packet.listingPriceCents / 100).toLocaleString()}</li>
                   <li>
-                    Trigger: {packet.triggeringEvent?.type ?? "—"}{" "}
+                    Trigger: {packet.triggeringEvent?.type ?? "-"}{" "}
                     {packet.triggeringEvent?.created_at
                       ? `at ${packet.triggeringEvent.created_at}`
                       : ""}

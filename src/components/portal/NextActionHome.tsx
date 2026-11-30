@@ -85,6 +85,8 @@ export function NextActionHome({
   onNavigate,
   onHandlingAction,
   overviewExtra,
+  showProgress = false,
+  showSummary = true,
 }: {
   image?: string;
   propertyId?: string;
@@ -92,6 +94,10 @@ export function NextActionHome({
   onNavigate: (section: PortalSection, targetId?: string) => void;
   onHandlingAction?: (item: HandlingItem) => void;
   overviewExtra?: ReactNode;
+  /** Closing-track progress. Only after an offer is accepted. */
+  showProgress?: boolean;
+  /** Address / status summary card. Sellers hide until closing starts. */
+  showSummary?: boolean;
 }) {
   const next = view.nextStep;
 
@@ -103,10 +109,11 @@ export function NextActionHome({
     view.stageLabel.toLowerCase().includes(
       view.overallStatus.split("·")[0]?.trim().toLowerCase() ?? "___",
     );
+  const showMetaRow = showProgress || Boolean(view.deadline);
 
   return (
     <div className="space-y-5">
-      {/* A. Transaction summary */}
+      {showSummary ? (
       <header className="overflow-hidden rounded-2xl border border-line bg-white">
         <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
           {image ? (
@@ -141,45 +148,50 @@ export function NextActionHome({
           ) : null}
         </div>
 
-        <div
-          className={`grid gap-px border-t border-line bg-line ${
-            view.deadline ? "sm:grid-cols-2" : ""
-          }`}
-        >
-          {view.deadline ? (
-            <div className="bg-white px-4 py-2.5">
-              <p className="text-xs font-medium text-muted">
-                Next deadline
-              </p>
-              <p className="mt-0.5 text-sm font-medium text-forest">
-                {view.deadline.label}
-                <span className="font-normal text-muted"> · {view.deadline.date}</span>
-              </p>
-            </div>
-          ) : null}
-          <div className="bg-white px-4 py-2.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="text-xs font-medium text-muted">
-                Progress
-              </p>
-              <p className="text-xs text-muted">
-                {view.completedCount}/{view.totalMilestones}
-              </p>
-            </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-warm">
-              <div
-                className="h-full rounded-full bg-forest"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
+        {showMetaRow ? (
+          <div
+            className={`grid gap-px border-t border-line bg-line ${
+              showProgress && view.deadline ? "sm:grid-cols-2" : ""
+            }`}
+          >
+            {view.deadline ? (
+              <div className="bg-white px-4 py-2.5">
+                <p className="text-xs font-medium text-muted">
+                  Next deadline
+                </p>
+                <p className="mt-0.5 text-sm font-medium text-forest">
+                  {view.deadline.label}
+                  <span className="font-normal text-muted"> · {view.deadline.date}</span>
+                </p>
+              </div>
+            ) : null}
+            {showProgress ? (
+              <div className="bg-white px-4 py-2.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-xs font-medium text-muted">
+                    Progress
+                  </p>
+                  <p className="text-xs text-muted">
+                    {view.completedCount}/{view.totalMilestones}
+                  </p>
+                </div>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-warm">
+                  <div
+                    className="h-full rounded-full bg-forest"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+              </div>
+            ) : null}
           </div>
-        </div>
+        ) : null}
         {overviewExtra ? (
           <div className="border-t border-line bg-white px-4 py-2.5">{overviewExtra}</div>
         ) : null}
       </header>
+      ) : null}
 
-      {/* B. Your next step — dominant (or green all-clear when nothing is due) */}
+      {/* B. Your next step. Dominant (or green all-clear when nothing is due) */}
       <section className="rounded-2xl border border-forest bg-forest px-5 py-5 text-cream sm:px-6">
         <p className="text-xs font-medium text-lime">
           {next ? "Your next step" : "Status"}
@@ -217,8 +229,8 @@ export function NextActionHome({
               You&apos;re all up to date
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-cream/85">
-              Nothing needed from you right now. Realora is moving things forward —
-              we&apos;ll surface the next action here when something needs you.
+              Nothing needed from you right now. Realora is moving things forward.
+              We&apos;ll surface the next action here when something needs you.
             </p>
             <Button
               variant="lime"

@@ -1,4 +1,4 @@
--- R5: brokerage operating layer — approvals, pause, identity, CAC honesty.
+-- R5: brokerage operating layer. Approvals, pause, identity, CAC honesty.
 
 alter table public.deals
   add column if not exists paused boolean not null default false,

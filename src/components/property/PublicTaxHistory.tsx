@@ -59,15 +59,17 @@ function taxHistory(listing: Listing): TaxRow[] {
 }
 
 function Change({ value }: { value: number | null }) {
-  if (value == null) return null;
+  if (value == null) {
+    return <span className="ml-1.5 inline-block w-[3.75rem]" aria-hidden />;
+  }
   const rounded = Math.round(value * 10) / 10;
   const label = `${rounded > 0 ? "+" : ""}${rounded}%`;
   return (
     <span
       className={
         rounded < 0
-          ? "ml-1.5 tabular-nums text-[#dc2626]"
-          : "ml-1.5 tabular-nums text-[#15803d]"
+          ? "ml-1.5 inline-block w-[3.75rem] tabular-nums text-[#dc2626]"
+          : "ml-1.5 inline-block w-[3.75rem] tabular-nums text-[#15803d]"
       }
     >
       {label}
@@ -97,8 +99,13 @@ export function PublicTaxHistory({ listing }: { listing: Listing }) {
         Figures from this listing file. Confirm with the NYC Department of
         Finance.
       </p>
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[32rem] text-left text-sm">
+      <div className="mt-4 overflow-x-auto [overflow-anchor:none]">
+        <table className="w-full min-w-[36rem] table-fixed text-left text-sm">
+          <colgroup>
+            <col className="w-[5.5rem]" />
+            <col className="w-[14rem]" />
+            <col />
+          </colgroup>
           <thead>
             <tr className="border-b border-line">
               <th className="py-2.5 pr-4 font-semibold text-forest">Year</th>
@@ -112,20 +119,20 @@ export function PublicTaxHistory({ listing }: { listing: Listing }) {
             {visible.map((row) => (
               <tr key={row.year} className="border-b border-line">
                 <td className="py-3 pr-4 tabular-nums text-forest">{row.year}</td>
-                <td className="py-3 pr-4">
+                <td className="py-3 pr-4 whitespace-nowrap">
                   {row.taxes == null ? (
                     <span className="text-muted">--</span>
                   ) : (
                     <>
-                      <span className="tabular-nums text-forest">
+                      <span className="inline-block min-w-[4.5rem] tabular-nums text-forest">
                         {formatPrice(row.taxes)}
                       </span>
                       <Change value={row.taxChange} />
                     </>
                   )}
                 </td>
-                <td className="py-3">
-                  <span className="tabular-nums text-forest">
+                <td className="py-3 whitespace-nowrap">
+                  <span className="inline-block min-w-[5rem] tabular-nums text-forest">
                     {formatPrice(row.assessment)}
                   </span>
                   <Change value={row.assessmentChange} />

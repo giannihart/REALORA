@@ -72,12 +72,19 @@ export function SiteFooter({ inColumn = false }: { inColumn?: boolean }) {
       <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-3">
         {showBenefits ? (
           <div className="grid gap-3 lg:grid-cols-2">
-            <div className="relative flex min-h-[22rem] flex-col justify-start overflow-hidden rounded-[28px] bg-lime p-6 pt-12 sm:min-h-[26rem] sm:p-8 sm:pt-16 md:p-10 md:pt-20">
+            <div className="relative flex min-h-[22rem] flex-col justify-center overflow-hidden rounded-[28px] bg-lime p-6 sm:min-h-[26rem] sm:p-8 md:p-10">
               <NycSkylineMark className="pointer-events-none absolute bottom-0 left-0 aspect-[1850/332] w-full text-forest/20" />
               <div className="relative z-[1] max-w-md">
                 <h2 className="text-[2rem] font-semibold leading-[1.1] tracking-tight text-forest sm:text-[2.35rem] md:text-[2.5rem]">
                   <span className="whitespace-nowrap">
-                    Sell for 1%. Keep {formatPrice(keep)}
+                    Sell for{" "}
+                    <span className="font-sans tracking-normal tabular-nums [font-feature-settings:'tnum'_1,'lnum'_1]">
+                      1%
+                    </span>
+                    . Keep{" "}
+                    <span className="font-sans tracking-normal tabular-nums [font-feature-settings:'tnum'_1,'lnum'_1]">
+                      {formatPrice(keep)}
+                    </span>
                   </span>{" "}
                   more with Realora.
                 </h2>
@@ -87,13 +94,13 @@ export function SiteFooter({ inColumn = false }: { inColumn?: boolean }) {
                 <Link
                   href="/sell"
                   className={cn(
-                    "mt-8 inline-flex h-12 items-center gap-1.5 rounded-full bg-forest py-0 pl-5 pr-1.5 text-sm font-medium text-cream transition hover:bg-forest-deep",
+                    "mt-8 inline-flex h-9 items-center gap-1.5 rounded-full bg-forest py-0 pl-3.5 pr-1 text-sm font-medium text-cream transition hover:bg-forest-deep",
                     focusRing,
                   )}
                 >
                   Sell with Realora today
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lime text-forest">
-                    <ArrowUpRight size={14} strokeWidth={2.2} />
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-lime text-forest">
+                    <ArrowUpRight size={13} />
                   </span>
                 </Link>
               </div>
@@ -108,7 +115,7 @@ export function SiteFooter({ inColumn = false }: { inColumn?: boolean }) {
               />
               <div className="absolute inset-0 bg-forest/10" />
               <p className="absolute left-5 top-5 z-[2] inline-flex rounded-full bg-lime px-3 py-1 text-xs font-medium tracking-[0.04em] text-forest sm:left-8 sm:top-8">
-                Estimate your Net Sheet
+                Estimate your home&apos;s Net Sheet
               </p>
               <div className="relative z-[1] p-5 sm:p-8">
                 <div className="rounded-[24px] bg-cream/95 p-4 shadow-xl backdrop-blur-md sm:p-5">
@@ -128,7 +135,7 @@ export function SiteFooter({ inColumn = false }: { inColumn?: boolean }) {
 
         <div className="overflow-hidden rounded-[28px] bg-forest-deep text-cream">
           <div className="px-6 pt-8 sm:px-8 sm:pt-10 md:px-12 md:pt-12">
-            <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">
                 <nav aria-label="Footer">
                   <ul className="flex flex-wrap items-center gap-x-1 gap-y-2">
@@ -142,7 +149,7 @@ export function SiteFooter({ inColumn = false }: { inColumn?: boolean }) {
                   </ul>
                 </nav>
               </div>
-              <nav aria-label="Social" className="lg:pt-1">
+              <nav aria-label="Social">
                 <ul className="flex items-center gap-2">
                   {SOCIAL_LINKS.map((item) => (
                     <li key={item.href}>
@@ -152,7 +159,7 @@ export function SiteFooter({ inColumn = false }: { inColumn?: boolean }) {
                         rel="noopener noreferrer"
                         aria-label={item.label}
                         className={cn(
-                          "flex h-10 w-10 items-center justify-center text-cream transition hover:text-lime",
+                          "flex h-9 w-9 items-center justify-center text-cream transition hover:text-lime",
                           focusRing,
                         )}
                       >

@@ -2,10 +2,13 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { DisclosureChevron } from "@/components/ui/DisclosureChevron";
+import { ILLUSTRATIVE_30_YEAR_RATE } from "@/data/rates-snapshot";
 import { defaultInsuranceAnnual, estimatePayment } from "@/lib/finance";
+import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { MenuSelect } from "@/components/ui/MenuSelect";
+import { SmoothCollapse } from "@/components/ui/SmoothCollapse";
 import { cn, formatPrice } from "@/lib/format";
 
 export function MortgageCalculator({
@@ -26,7 +29,7 @@ export function MortgageCalculator({
   const dealVariant = variant === "deal";
   const [homePrice, setHomePrice] = useState(price);
   const [downPct, setDownPct] = useState(downPercent ?? 20);
-  const [rate, setRate] = useState(6.5);
+  const [rate, setRate] = useState(ILLUSTRATIVE_30_YEAR_RATE);
   const [term, setTerm] = useState(30);
   const [closingCosts, setClosingCosts] = useState(Math.round(price * 0.04));
   const [includePmi, setIncludePmi] = useState(true);
@@ -334,6 +337,14 @@ export function MortgageCalculator({
           </>
         )}
       </div>
+
+      <Button
+        href="/mortgage"
+        variant="primary"
+        className="mt-5 w-full !text-lime hover:!text-lime"
+      >
+        Get a mortgage
+      </Button>
     </div>
   );
 }
@@ -363,15 +374,11 @@ function BreakdownRow({
       >
         <span className="flex-1">{label}</span>
         <span className="font-semibold tabular-nums">{value}</span>
-        <ChevronDown
-          className={cn(
-            "h-4 w-4 shrink-0 text-muted transition-transform",
-            open && "rotate-180",
-          )}
-          aria-hidden
-        />
+        <DisclosureChevron open={open} />
       </button>
-      {open ? <div className="space-y-1 px-4 pb-4">{children}</div> : null}
+      <SmoothCollapse open={open}>
+        <div className="space-y-1 px-4 pb-4">{children}</div>
+      </SmoothCollapse>
     </div>
   );
 }

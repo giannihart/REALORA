@@ -9,7 +9,7 @@ import type { Listing } from "@/lib/types";
 const photo = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=70`;
 
-/** Homepage fan only — not marketplace inventory; cards are display-only. */
+/** Homepage fan only, not marketplace inventory; cards are display-only. */
 export const HOMEPAGE_SHOWCASE: Listing[] = [
   {
     id: "homepage-showcase-1",

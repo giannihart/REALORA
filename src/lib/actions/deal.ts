@@ -109,7 +109,7 @@ export async function submitOfferAction(
       .select("*")
       .eq("id", draft.listingId)
       .maybeSingle();
-    // listingId from the UI is the slug — look up via property payload
+    // listingId from the UI is the slug. Look up via property payload
     let listingRow = listing;
     if (!listingRow) {
       const { data: properties } = await actor.admin.from("properties").select("*");
@@ -506,7 +506,7 @@ export async function confirmDepositAction(dealIdArg?: string): Promise<ActionRe
       kind: "emd",
       amount_cents: accepted?.emd_cents ?? 0,
       status: "held",
-      note: "Funds are held by the seller's attorney's escrow — the platform never holds them.",
+      note: "Funds are held by the seller's attorney's escrow. The platform never holds them.",
     });
     await setDealState(actor.admin, dealId, "in_contract");
     await stampMilestone(actor.admin, dealId, "buyer", "b4", "complete", new Date().toISOString());

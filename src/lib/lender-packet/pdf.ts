@@ -129,7 +129,7 @@ export async function buildLenderPacketPdf(
     11,
   );
 
-  pdf.setTitle(`Lender packet — ${payload.buyerName}`);
+  pdf.setTitle(`Lender packet. ${payload.buyerName}`);
   pdf.setSubject(`Introduction to ${payload.lenderName}`);
   return pdf.save();
 }

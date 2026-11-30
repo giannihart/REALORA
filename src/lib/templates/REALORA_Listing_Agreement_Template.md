@@ -1,5 +1,5 @@
 <!--
-COUNSEL REVIEW FLAG (source only — never rendered to the seller):
+COUNSEL REVIEW FLAG (source only, never rendered to the seller):
 Working template adapted from the agency source agreement. Counsel review required
 before production use. Open decisions: §16 termination; §18 arbitration vs NY courts;
 §12 PCDS statutory currency; §3 protection-period length (default 90 via settings).
@@ -33,13 +33,13 @@ Seller elects to offer one percent (1%) of the purchase price to a licensed buye
 Brokerage represents the Seller under this Agreement. Brokerage's model is to represent both sides of a transaction on its platform. If Brokerage also represents the buyer of this Property, the transaction will proceed only under designated agency: Brokerage's broker of record will designate one licensed agent (or the broker of record) to represent the Seller and a different licensed agent to represent the buyer, the broker of record will supervise both, and Brokerage will first obtain the informed written consent of both Seller and buyer. No confidential information of one party will be disclosed to the other without that party's consent, except as required by law. Brokerage receives no compensation from the buyer; its compensation is solely as set out in §§4–5. This Agreement is not a buyer-broker agreement. The New York Agency Disclosure Form is provided and signed separately, as required by law.
 
 7. Marketing and media
-Seller authorizes Brokerage to: advertise the Property and use its street address in advertising; publish all Property information in print and electronically, including the REBNY Residential Listing Service (RLS), the MLS where applicable, and third-party websites (including StreetEasy, Zillow, and Trulia); disclose the existence of other offers on the Property; and arrange photographic services — interior and exterior photography, video, and 3D tours — and to reproduce, publish, and distribute that media in any form to market the Property. Seller waives and releases Brokerage and cooperating licensees from liability arising from such media and its distribution. A lockbox and a "For Sale" sign will be used only if Seller elects them in the listing. Seller may prohibit publication of transfer information only by a separate written addendum, as RLS/MLS rules allow.
+Seller authorizes Brokerage to: advertise the Property and use its street address in advertising; publish all Property information in print and electronically, including the REBNY Residential Listing Service (RLS), the MLS where applicable, and third-party websites (including StreetEasy, Zillow, and Trulia); disclose the existence of other offers on the Property; and arrange photographic services, including interior and exterior photography, video, and 3D tours, and to reproduce, publish, and distribute that media in any form to market the Property. Seller waives and releases Brokerage and cooperating licensees from liability arising from such media and its distribution. A lockbox and a "For Sale" sign will be used only if Seller elects them in the listing. Seller may prohibit publication of transfer information only by a separate written addendum, as RLS/MLS rules allow.
 
 8. Brokerage's duties
-Brokerage owes Seller fiduciary duties of loyalty, obedience, and full disclosure, and will use reasonable efforts to sell the Property at the best price and terms obtainable. Brokerage will: produce the Property's media; distribute the listing through the RLS and the websites in §7; present every offer to Seller through the platform, with its terms and the verification the platform has performed on the buyer; and coordinate showings, inspections, and the parties' professionals through closing. Attorneys for the parties — not Brokerage — draft the contract of sale and closing instruments; this Agreement does not itself transfer title or create a binding sale.
+Brokerage owes Seller fiduciary duties of loyalty, obedience, and full disclosure, and will use reasonable efforts to sell the Property at the best price and terms obtainable. Brokerage will: produce the Property's media; distribute the listing through the RLS and the websites in §7; present every offer to Seller through the platform, with its terms and the verification the platform has performed on the buyer; and coordinate showings, inspections, and the parties' professionals through closing. Attorneys for the parties, not Brokerage, draft the contract of sale and closing instruments; this Agreement does not itself transfer title or create a binding sale.
 
 9. Seller's duties
-Seller will make reasonable efforts to accommodate showings, open houses, inspections, and appraisals. Seller will consider in good faith all offers presented by Brokerage. Seller alone determines the price at which the Property is offered. The asking price is recorded in the listing — not in this Agreement — and may be changed on Seller's written instruction to Brokerage, which Seller may give through the platform at any time.
+Seller will make reasonable efforts to accommodate showings, open houses, inspections, and appraisals. Seller will consider in good faith all offers presented by Brokerage. Seller alone determines the price at which the Property is offered. The asking price is recorded in the listing, not in this Agreement, and may be changed on Seller's written instruction to Brokerage, which Seller may give through the platform at any time.
 
 10. Deposits and escrow
 Brokerage never holds client money. All earnest-money and contract deposits are held by the Seller's attorney in escrow, in accordance with the contract of sale. Brokerage does not act as escrow agent for any party's funds. Any dispute over a deposit is between buyer and seller under the contract of sale.
@@ -60,45 +60,45 @@ Brokerage and Seller will comply with all applicable federal, state, and local f
 Seller will maintain hazard or other insurance on the Property, current as of the Effective Date, until the Property is sold. Seller acknowledges that Brokerage may represent other clients with similar properties and will not favor any client's property over the Property.
 
 16. Termination
-[PENDING DECISION — Gianni/counsel: include or remove.] Either party may terminate this Agreement on written notice through the platform. Termination does not affect §3's protection period for buyers procured during the Listing Period, nor compensation earned under §4 before termination.
+[PENDING DECISION. Gianni/counsel: include or remove.] Either party may terminate this Agreement on written notice through the platform. Termination does not affect §3's protection period for buyers procured during the Listing Period, nor compensation earned under §4 before termination.
 
 17. Electronic signatures; notices
 Seller consents to conduct this transaction electronically. This Agreement may be executed by legally recognized electronic signature, which is binding and has the same force and effect as an original ink signature, and in counterparts. Notices under this Agreement may be given through the platform or by email to the addresses the parties have provided, and are effective on confirmed delivery.
 
 18. General
-This Agreement is governed by the laws of the State of New York. [PENDING DECISION — Gianni/counsel: the source template required binding AAA arbitration; this draft substitutes the New York courts. Decide expressly.] Disputes arising from this Agreement will be resolved in the state or federal courts located in New York. If any provision is held unenforceable, the remaining provisions remain binding, and the affected provision is enforced as so limited. This Agreement binds the parties' successors, assigns, heirs, and beneficiaries, and constitutes the entire agreement between Seller and Brokerage, superseding all prior discussions and agreements, oral or written.
+This Agreement is governed by the laws of the State of New York. [PENDING DECISION. Gianni/counsel: the source template required binding AAA arbitration; this draft substitutes the New York courts. Decide expressly.] Disputes arising from this Agreement will be resolved in the state or federal courts located in New York. If any provision is held unenforceable, the remaining provisions remain binding, and the affected provision is enforced as so limited. This Agreement binds the parties' successors, assigns, heirs, and beneficiaries, and constitutes the entire agreement between Seller and Brokerage, superseding all prior discussions and agreements, oral or written.
 
-Seller — Signature / Date — [SELLER_LEGAL_NAME]
-Brokerage — Signature / Date — [BROKER_OF_RECORD_NAME], Broker of Record, [BROKERAGE_LEGAL_NAME]
+Seller signature / Date: [SELLER_LEGAL_NAME]
+Brokerage signature / Date: [BROKER_OF_RECORD_NAME], Broker of Record, [BROKERAGE_LEGAL_NAME]
 
 ---
 
-## Adaptation notes (for counsel — not part of the agreement)
+## Adaptation notes (for counsel, not part of the agreement)
 
 Removed from the source template, and why
 
-- §IV Purchase Price — deleted. Per the Nov 4 flow decision, the agreement is signed before the listing exists; price lives in the listing only. References to "Purchase Price" as a defined term were neutralized (§4's RWA clause now keys off "the price and terms set out in the listing"). §9 preserves the template's one good price sentence in adapted form: the seller alone determines the price.
-- §XX Earnest Money — replaced outright. The template authorized the agency to hold buyer funds in escrow. REALORA never holds client money; deposits sit with the seller's attorney. This was the template's most dangerous clause for this model.
-- §VI(a) Leasing — deleted. No rental business.
-- §VI(b) Deed Type — deleted. Deed type belongs to the attorneys' contract of sale in New York practice.
-- §XI Non-refundable payment split — deleted. The template split forfeited deposits with the agency; with attorney-held escrow and attorney-drafted contracts, forfeiture is governed by the contract of sale, and the brokerage claims nothing outside earned commission (§10 carries the operative rule).
-- Per-page initials — removed. Paper artifact; the e-signature platform's audit trail supersedes it.
+- §IV Purchase Price. Deleted. Per the Nov 4 flow decision, the agreement is signed before the listing exists; price lives in the listing only. References to "Purchase Price" as a defined term were neutralized (§4's RWA clause now keys off "the price and terms set out in the listing"). §9 preserves the template's one good price sentence in adapted form: the seller alone determines the price.
+- §XX Earnest Money. Replaced outright. The template authorized the agency to hold buyer funds in escrow. REALORA never holds client money; deposits sit with the seller's attorney. This was the template's most dangerous clause for this model.
+- §VI(a) Leasing. Deleted. No rental business.
+- §VI(b) Deed Type. Deleted. Deed type belongs to the attorneys' contract of sale in New York practice.
+- §XI Non-refundable payment split. Deleted. The template split forfeited deposits with the agency; with attorney-held escrow and attorney-drafted contracts, forfeiture is governed by the contract of sale, and the brokerage claims nothing outside earned commission (§10 carries the operative rule).
+- Per-page initials. Removed. Paper artifact; the e-signature platform's audit trail supersedes it.
 
 Rewritten
 
-- §VI/§VII Commission & cooperation → §§4–5. Fixed 1% (the negotiability sentence is retained verbatim — it is legally protective). The template let the agency share commission "as determined solely by the Agency"; here the buyer's-agent 1% is the seller's election, rendered as Variant A/B from the election recorded on the signing step.
-- §VIII Dual Agency → §6 Designated Agency. The template consented to classic dual agency and let the broker "collect compensation from the Buyer" — both contradict the model (0% buyer fee; separate designated agents under broker supervision, informed written consent first). NY's separate Agency Disclosure Form is acknowledged, not replaced.
+- §VI/§VII Commission & cooperation → §§4–5. Fixed 1% (the negotiability sentence is retained verbatim. It is legally protective). The template let the agency share commission "as determined solely by the Agency"; here the buyer's-agent 1% is the seller's election, rendered as Variant A/B from the election recorded on the signing step.
+- §VIII Dual Agency → §6 Designated Agency. The template consented to classic dual agency and let the broker "collect compensation from the Buyer". Both contradict the model (0% buyer fee; separate designated agents under broker supervision, informed written consent first). NY's separate Agency Disclosure Form is acknowledged, not replaced.
 - §XIV MLS → §7 RLS-first. New York City distribution runs through REBNY's RLS with syndication to StreetEasy/Zillow/Trulia; the template's generic MLS language was adapted, keeping the seller's publication opt-out by addendum.
-- §XXII Lead paint — corrected. The template had the seller represent the home was not built before 1978 — false for nearly every NYC townhouse. §13 is now a conditional compliance clause.
+- §XXII Lead paint. Corrected. The template had the seller represent the home was not built before 1978. False for nearly every NYC townhouse. §13 is now a conditional compliance clause.
 - §IX Marketing initials-menu → §7 grants. Photography/video/3D authorization and the media waiver are retained (the media model runs on them) as granted permissions; lockbox and sign became elections recorded in the listing.
 
 Added (not in the template)
 
-- Designated-agency machinery (§6), the never-holds-money rule (§10), attorneys draft the contract (§8), price-is-the-seller's-alone + lives in the listing (§9), platform duties (§8: media, distribution, verified offer presentation), e-signature consent (§17), source of income in fair housing (§14 — NY-protected class the template omitted).
+- Designated-agency machinery (§6), the never-holds-money rule (§10), attorneys draft the contract (§8), price-is-the-seller's-alone + lives in the listing (§9), platform duties (§8: media, distribution, verified offer presentation), e-signature consent (§17), source of income in fair housing (§14. NY-protected class the template omitted).
 
 Open decisions flagged in the text
 
-- §16 Termination — the template had none. A termination right is included bracketed; enforceability against the protection period is counsel's call.
-- §18 Dispute resolution — the template imposed binding AAA arbitration. Bracketed: arbitration vs. NY courts is a business/trust decision, not a drafting default.
-- §12 PCDS — counsel to confirm the current statutory statement, including the 2024 amendments (flood-history questions; the former $500-credit alternative).
-- Protection period length (§3) — [PROTECTION_DAYS] is a variable; set the number (90 is common) as a business term.
+- §16 Termination. The template had none. A termination right is included bracketed; enforceability against the protection period is counsel's call.
+- §18 Dispute resolution. The template imposed binding AAA arbitration. Bracketed: arbitration vs. NY courts is a business/trust decision, not a drafting default.
+- §12 PCDS. Counsel to confirm the current statutory statement, including the 2024 amendments (flood-history questions; the former $500-credit alternative).
+- Protection period length (§3). [PROTECTION_DAYS] is a variable; set the number (90 is common) as a business term.

@@ -1,4 +1,4 @@
-/** How it works — product story. Rules: no tours, attorney escrow, seller representation, verification never self-attested. */
+/** How it works. Product story. Rules: no tours, attorney escrow, seller representation, verification never self-attested. */
 
 export const FOOT_PRINT =
   "REALORA is in formation and is not yet a licensed New York real estate broker. Brokerage services, if any, will be provided only once licensed or through a licensed broker partner.";
@@ -6,7 +6,7 @@ export const FOOT_PRINT =
 export const PILLARS = [
   {
     title: "1% to sell.",
-    body: "Realora’s fee is 1% of the sale price, paid at closing from proceeds. Optional +1% to a buyer’s agent is your election — never Realora’s take on the buyer side.",
+    body: "Realora’s fee is 1% of the sale price, paid at closing from proceeds. Optional +1% to a buyer’s agent is your election, never Realora’s take on the buyer side.",
   },
   {
     title: "Both parties. Always.",
@@ -14,7 +14,7 @@ export const PILLARS = [
   },
   {
     title: "Attorneys hold the money",
-    body: "Contracts are drafted by counsel. Deposits sit in the seller’s attorney’s escrow. Realora coordinates — it never holds client funds.",
+    body: "Contracts are drafted by counsel. Deposits sit in the seller’s attorney’s escrow. Realora coordinates. It never holds client funds.",
   },
   {
     title: "Virtual tours. By design.",
@@ -34,7 +34,7 @@ export const SELL_CHAPTERS = [
     id: "start",
     label: "01",
     title: "Open a listing plan",
-    body: "Confirm the property, walk ACRIS facts, sign the listing agreement, and schedule media. Ownership is checked in intake and staff review — never a self-attested checkbox.",
+    body: "Confirm the property, walk ACRIS facts, sign the listing agreement, and schedule media. Ownership is checked in intake and staff review, never a self-attested checkbox.",
   },
   {
     id: "keep",
@@ -46,13 +46,13 @@ export const SELL_CHAPTERS = [
     id: "live",
     label: "03",
     title: "Go live where buyers look",
-    body: "Photography, video, floor plan, and Matterport-style media ship with the listing. It publishes to the marketplace and MLS/RLS feeds. Realora does not attend viewings — buyers come on their own.",
+    body: "Photography, video, floor plan, and Matterport-style media ship with the listing. It publishes to the marketplace and MLS/RLS feeds. Realora does not attend viewings. Buyers come on their own.",
   },
   {
     id: "offers",
     label: "04",
     title: "Compare offers by net and certainty",
-    body: "ID, funds, and financing status are confirmed through platform and staff flows before they show as verified. You rank what you actually take home — not theater.",
+    body: "ID, funds, and financing status are confirmed through platform and staff flows before they show as verified. You rank what you actually take home, not theater.",
   },
   {
     id: "contract",
@@ -70,7 +70,7 @@ export const SELL_CHAPTERS = [
 
 export const BRIDGE = {
   title: "Same record. Other side of the deal.",
-  body: "Buyers shop, verify, and offer on the same platform the seller runs — one file, two perspectives, no duplicate paperwork wars.",
+  body: "Buyers shop, verify, and offer on the same platform the seller runs. One file, two perspectives, no duplicate paperwork wars.",
 } as const;
 
 export const BUY_INTRO = {
@@ -109,7 +109,7 @@ export const BUY_CHAPTERS = [
     id: "offer",
     label: "05",
     title: "Submit terms the seller can trust",
-    body: "Financing type, contingencies, and verification status land on the seller’s comparison board — the same UI they use to choose.",
+    body: "Financing type, contingencies, and verification status land on the seller’s comparison board. The same UI they use to choose.",
   },
   {
     id: "close",
@@ -149,7 +149,7 @@ export const SELL_HANDLING = [
   {
     id: "hiw-lender",
     title: "Buyer lender follow-up",
-    description: "Daily chase until clear-to-close — silence is never the status.",
+    description: "Daily chase until clear-to-close. Silence is never the status.",
     status: "In Progress" as const,
   },
 ] as const;
@@ -215,7 +215,7 @@ export const BUY_TIMELINE = [
     title: "Financing ready",
     status: "Complete" as const,
     date: "Oct 12",
-    description: "Pre-approval confirmed by staff — not a self-check.",
+    description: "Pre-approval confirmed by staff, not a self-check.",
   },
   {
     id: "offer",
@@ -258,7 +258,7 @@ export const MORTGAGE_CARDS = [
 export const VERIFY_POINTS = [
   {
     title: "Identity",
-    body: "Confirmed through platform / AE / staff flows — not a buyer checkbox.",
+    body: "Confirmed through platform / AE / staff flows, not a buyer checkbox.",
   },
   {
     title: "Funds or pre-approval",
@@ -285,7 +285,7 @@ export const FAQ = [
   },
   {
     q: "What does the 1% cover?",
-    a: "Pricing support, media, listing and marketing, offer verification and management, and coordination through closing. Paid at closing from proceeds — never upfront. Attorney, title, and lender costs remain yours.",
+    a: "Pricing support, media, listing and marketing, offer verification and management, and coordination through closing. Paid at closing from proceeds, never upfront. Attorney, title, and lender costs remain yours.",
   },
   {
     q: "Is Realora a lender?",

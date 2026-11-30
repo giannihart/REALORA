@@ -72,7 +72,7 @@ export async function acknowledgeAgencyDisclosureAction(input: {
         brokerageName: identity.legalName,
       }),
     );
-    const name = `Agency Disclosure — ${partyName}`;
+    const name = `Agency Disclosure. ${partyName}`;
     const { data: existing } = await actor.admin
       .from("documents")
       .select("*")
@@ -136,7 +136,7 @@ export async function acknowledgeDesignatedAgencyAction(dealId: string): Promise
       ? await actor.admin.from("profiles").select("full_name").eq("id", buyer.user_id).maybeSingle()
       : { data: null };
     const today = new Date().toISOString().slice(0, 10);
-    const name = side === "seller" ? "Designated agency consent — Seller" : "Designated agency consent — Buyer";
+    const name = side === "seller" ? "Designated agency consent (Seller)" : "Designated agency consent (Buyer)";
     const pdf = await renderTemplatePdf(
       dualAgencyTemplate({
         sellerName: sellerP?.full_name || "Seller",

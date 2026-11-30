@@ -49,7 +49,11 @@ export function isAgencyDisclosureDoc(doc: { name: string; kind?: string | null 
 }
 
 export function isDesignatedConsentDoc(doc: { name: string }, side: "seller" | "buyer") {
-  const re = side === "seller" ? /designated agency consent — seller/i : /designated agency consent — buyer/i;
+  // Accept current "(Seller)/(Buyer)" names and older punctuated variants.
+  const re =
+    side === "seller"
+      ? /designated agency consent[\s.:(-]*Seller\)?/i
+      : /designated agency consent[\s.:(-]*Buyer\)?/i;
   return re.test(doc.name) || /dual \/ designated agency consent/i.test(doc.name);
 }
 
@@ -106,8 +110,11 @@ export async function designatedConsentsSigned(
     .select("*")
     .eq("deal_id", dealId)
     .neq("status", "deleted");
-  const sellerDoc = (docs ?? []).find((d) => /designated agency consent — seller/i.test(d.name)) ?? null;
-  const buyerDoc = (docs ?? []).find((d) => /designated agency consent — buyer/i.test(d.name)) ?? null;
+  const sellerDoc =
+    (docs ?? []).find((d) => /designated agency consent[\s.:(-]*Seller\)?/i.test(d.name)) ??
+    null;
+  const buyerDoc =
+    (docs ?? []).find((d) => /designated agency consent[\s.:(-]*Buyer\)?/i.test(d.name)) ?? null;
   const combined = (docs ?? []).find((d) => /dual \/ designated agency consent/i.test(d.name)) ?? null;
 
   if (sellerDoc || buyerDoc) {

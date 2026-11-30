@@ -24,7 +24,7 @@ export function saveSellIntakeHandoff(payload: SellIntakeHandoff): void {
   try {
     sessionStorage.setItem(SELL_INTAKE_HANDOFF_KEY, JSON.stringify(payload));
   } catch {
-    /* quota / private mode — intake may need re-entry */
+    /* quota / private mode. Intake may need re-entry */
   }
 }
 

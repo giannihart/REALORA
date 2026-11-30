@@ -75,7 +75,7 @@ export function renderNotification(
       };
     case "task.assigned":
       return {
-        subject: `Assigned: ${str(payload, "title", "a task")} — ${address}`,
+        subject: `Assigned: ${str(payload, "title", "a task")}. ${address}`,
         body: `${str(payload, "title", "A task")} on ${address} is assigned to you${date ? ` (due ${date})` : ""}. ${str(payload, "description", "")}\n\n${action}`,
         sms: `Task assigned on ${address}: ${str(payload, "title", "open REALORA")}.`,
         critical: false,
@@ -89,28 +89,28 @@ export function renderNotification(
       };
     case "signature.requested":
       return {
-        subject: `Signature needed: ${str(payload, "name", "document")} — ${address}`,
+        subject: `Signature needed: ${str(payload, "name", "document")}. ${address}`,
         body: `Please sign ${str(payload, "name", "the document")} for ${address}${date ? ` by ${date}` : ""}.\n\n${action}`,
         sms: `Signature needed on ${address}.`,
         critical: true,
       };
     case "signature.signed":
       return {
-        subject: `${str(payload, "name", "Document")} signed — ${address}`,
+        subject: `${str(payload, "name", "Document")} signed. ${address}`,
         body: `${str(payload, "name", "The document")} for ${address} is signed. The file is in Documents.\n\n${action}`,
         sms: `Document signed on ${address}.`,
         critical: false,
       };
     case "signature.declined":
       return {
-        subject: `Signature declined — ${address}`,
+        subject: `Signature declined. ${address}`,
         body: `${str(payload, "name", "A document")} for ${address} was declined. The listing broker can re-send it.\n\n${action}`,
         sms: `Signature declined on ${address}.`,
         critical: false,
       };
     case "agreement.executed_copy":
       return {
-        subject: `Your executed listing agreement — ${address}`,
+        subject: `Your executed listing agreement. ${address}`,
         body: `Your listing agreement for ${address} is fully executed. A copy is in your Documents vault for your records.\n\n${action}`,
         sms: `Your listing agreement for ${address} is fully executed.`,
         critical: false,
@@ -124,21 +124,21 @@ export function renderNotification(
       };
     case "reminder.48h":
       return {
-        subject: `Due in 48 hours: ${str(payload, "title", "task")} — ${address}`,
+        subject: `Due in 48 hours: ${str(payload, "title", "task")}. ${address}`,
         body: `${str(payload, "title", "A task")} on ${address} is due ${str(payload, "due", "in 48 hours")}. Complete it from Home.\n\n${action}`,
         sms: `Due in 48h on ${address}: ${str(payload, "title", "task")}.`,
         critical: true,
       };
     case "reminder.24h":
       return {
-        subject: `Due tomorrow: ${str(payload, "title", "task")} — ${address}`,
+        subject: `Due tomorrow: ${str(payload, "title", "task")}. ${address}`,
         body: `${str(payload, "title", "A task")} on ${address} is due ${str(payload, "due", "tomorrow")}. Complete it from Home.\n\n${action}`,
         sms: `Due tomorrow on ${address}: ${str(payload, "title", "task")}.`,
         critical: true,
       };
     case "reminder.due":
       return {
-        subject: `Due today: ${str(payload, "title", "task")} — ${address}`,
+        subject: `Due today: ${str(payload, "title", "task")}. ${address}`,
         body: `${str(payload, "title", "A task")} on ${address} is due today (${str(payload, "due", "")}). Complete it from Home.\n\n${action}`,
         sms: `Due today on ${address}: ${str(payload, "title", "task")}.`,
         critical: true,

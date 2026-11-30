@@ -1,11 +1,11 @@
-/** Not-a-lender footer print — shown on /mortgage intake screens. */
+/** Not-a-lender footer print. Shown on /mortgage intake screens. */
 export const FOOT_PRINT =
   "Realora is not a lender or mortgage broker and does not make credit decisions. Loans are provided by independent lenders; you may use any lender you choose.";
 
 export const FAQ = [
   {
     q: "Is Realora a lender?",
-    a: "No. Realora is not a lender or mortgage broker and does not make credit decisions. Loans come from independent lenders you choose — including ones you already work with.",
+    a: "No. Realora is not a lender or mortgage broker and does not make credit decisions. Loans come from independent lenders you choose. Including ones you already work with.",
   },
   {
     q: "Does this hurt my credit?",
@@ -17,7 +17,7 @@ export const FAQ = [
   },
   {
     q: "What is the buying-power number?",
-    a: "It is Realora’s estimate from the income, debts, and cash you enter — not a lender’s commitment. It becomes your lender’s number on Realora once a pre-approval letter is confirmed through the platform.",
+    a: "It is Realora’s estimate from the income, debts, and cash you enter, not a lender’s commitment. It becomes your lender’s number on Realora once a pre-approval letter is confirmed through the platform.",
   },
   {
     q: "Can I use my own lender?",
@@ -25,5 +25,5 @@ export const FAQ = [
   },
 ] as const;
 
-/** Last FAQ row — free-text ask; answer fills like other FAQ answers (chat API later). */
+/** Last FAQ row. Free-text ask; answer fills like other FAQ answers (chat API later). */
 export const FAQ_ASK_PLACEHOLDER = "Ask anything…";

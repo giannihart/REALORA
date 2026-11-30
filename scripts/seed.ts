@@ -3,7 +3,7 @@
  *   SEED_PASSWORD_SELLER=… SEED_PASSWORD_BUYER=… SEED_PASSWORD_BROKER=… npm run seed
  *   … npm run seed:reset   (wipe public rows, then re-insert)
  *
- * Passwords for the three sign-in accounts are required via env — never committed.
+ * Passwords for the three sign-in accounts are required via env, never committed.
  * Competing offer buyers exist as profiles only (unguessable passwords, never printed).
  */
 import { createHash, randomBytes } from "node:crypto";
@@ -69,7 +69,7 @@ function requireSignInPassword(envKey: string, email: string): string {
   return value;
 }
 
-/** Opaque password for profile-only users — never logged. */
+/** Opaque password for profile-only users, never logged. */
 function opaquePassword(): string {
   return `x!${randomBytes(24).toString("base64url")}`;
 }
@@ -98,7 +98,7 @@ const SIGN_IN = [
   },
 ] as const;
 
-/** Competing offer parties + secondary listing owner — no published credentials. */
+/** Competing offer parties + secondary listing owner, no published credentials. */
 const PROFILE_ONLY = [
   { email: "offera@realora.dev", name: "Morgan Ellis", role: "user" as const, intent: "buying" as const },
   { email: "offerc@realora.dev", name: "Casey Nguyen", role: "user" as const, intent: "buying" as const },
@@ -201,7 +201,7 @@ function financingFromRow(value: string | null): FinancingType | null {
   const map: Record<string, FinancingType> = {
     cash: "Cash",
     conventional: "Conventional",
-    // Legacy seed values — fold into Conventional (FinancingType no longer has FHA/VA).
+    // Legacy seed values. Fold into Conventional (FinancingType no longer has FHA/VA).
     fha: "Conventional",
     va: "Conventional",
     jumbo: "Jumbo",
@@ -427,9 +427,9 @@ async function main() {
     });
   }
 
-  // Buyer A — pre-approved docs verified (AE-equivalent record on the offer).
+  // Buyer A. Pre-approved docs verified (AE-equivalent record on the offer).
   await syncOfferVerification(buyerA, "Conventional", true, "preapproved_docs_verified");
-  // Buyer B — cash funds via the same bridge confirmFunds uses (verification row + offer sync).
+  // Buyer B. Cash funds via the same bridge confirmFunds uses (verification row + offer sync).
   await admin.from("verifications").upsert({
     user_id: buyerId,
     tier: 2,

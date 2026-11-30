@@ -37,7 +37,7 @@ export const LENDER_PACKET_FUNDS_TIMING = [
 
 export type LenderPacketFundsTiming = (typeof LENDER_PACKET_FUNDS_TIMING)[number];
 
-/** Packet-only self-reported bands — not the Buying Power profile CreditBandId. */
+/** Packet-only self-reported bands, not the Buying Power profile CreditBandId. */
 export const LENDER_PACKET_CREDIT_BANDS = [
   "720+",
   "660–719",
@@ -58,7 +58,7 @@ export const EMPLOYMENT_STATUSES = [
 
 export type EmploymentStatus = (typeof EMPLOYMENT_STATUSES)[number];
 
-/** Buyer-facing delivery — never expose internal "failed". */
+/** Buyer-facing delivery, never expose internal "failed". */
 export type LenderPacketBuyerStatus = "prepared" | "sent";
 
 export type LenderPacketDeliveryStatus = "prepared" | "sent" | "failed";
@@ -70,7 +70,7 @@ export interface LenderPacketDraft {
   occupancy: LenderPacketOccupancy | "";
   area: string;
   targetPrice: number;
-  /** Buyer-stated comfort ceiling — packet only; does not alter gauge math. */
+  /** Buyer-stated comfort ceiling. Packet only; does not alter gauge math. */
   comfortMonthlyPayment: number;
   downPayment: number;
   fundsTiming: LenderPacketFundsTiming | "";
@@ -129,7 +129,7 @@ export interface LenderPacketPayload {
   lenderName: string;
   lenderEmail: string;
   preparedAt: string;
-  /** Legacy field retained for older PDF readers — maps to self-employment. */
+  /** Legacy field retained for older PDF readers. Maps to self-employment. */
   employmentStatus?: string;
   creditBand?: CreditBandId;
   creditBandLabel?: string;
@@ -187,7 +187,7 @@ export const EMPTY_LENDER_PACKET_DRAFT: LenderPacketDraft = {
   byo: false,
 };
 
-/** Progress labels — one per question screen before gauge, then review. */
+/** Progress labels. One per question screen before gauge, then review. */
 export const MORTGAGE_STEP_LABELS = [
   "Pre-approved?",
   "Timeline",

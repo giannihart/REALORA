@@ -2,10 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
+import { DisclosureChevron } from "@/components/ui/DisclosureChevron";
 import { PANEL_LENDERS } from "@/data/lenders";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { SmoothCollapse } from "@/components/ui/SmoothCollapse";
 import {
   BUYING_POWER_DEFAULTS,
   computeBuyingPower,
@@ -48,24 +50,24 @@ const CONTACT_LEGAL =
   "Your information will be processed subject to our Terms of Service and Privacy Notice.";
 
 const WHY: Record<number, string> = {
-  1: "If a lender has already approved you, you don't need a packet — upload the letter and your portal number becomes your lender's number.",
-  2: "Lenders work to your timeline — and a pre-approval is usually good for 60 to 90 days, so timing decides when to pull the trigger.",
-  3: "Property type changes the loan — co-ops and condos carry building reviews and different down-payment rules than a townhouse.",
-  4: "Occupancy sets the loan program and the down payment — lenders price a primary home differently from an investment.",
+  1: "If a lender has already approved you, you don't need a packet. Upload the letter and your portal number becomes your lender's number.",
+  2: "Lenders work to your timeline, and a pre-approval is usually good for 60 to 90 days, so timing decides when to pull the trigger.",
+  3: "Property type changes the loan. Co-ops and condos carry building reviews and different down-payment rules than a townhouse.",
+  4: "Occupancy sets the loan program and the down payment. Lenders price a primary home differently from an investment.",
   5: "Location drives taxes, insurance, and which loan limits apply.",
   6: "Price is the anchor every other number hangs from.",
-  7: "Your comfort ceiling matters as much as the lender's maximum — a good lender works to both.",
-  8: "Cash up front sets your loan size — and what's left in reserve after closing.",
-  9: "Lenders verify that your funds are in place and seasoned — timing gaps are easier to solve when they're named early.",
+  7: "Your comfort ceiling matters as much as the lender's maximum. A good lender works to both.",
+  8: "Cash up front sets your loan size, and what's left in reserve after closing.",
+  9: "Lenders verify that your funds are in place and seasoned. Timing gaps are easier to solve when they're named early.",
   10: "Income is the top half of the ratio lenders use to size your loan.",
-  11: "Debts are the bottom half of the ratio — together with income, they produce your estimate.",
-  12: "Self-employment income is documented differently — lenders average it over two years, so they ask early.",
-  13: "Recent ownership affects which programs you qualify for — some are reserved for first-time buyers.",
-  14: "A VA loan is often the best loan on the table for those who qualify — no lender will guess it for you.",
-  15: "Every lender asks this — it's on the standard application. A yes doesn't end the conversation; it changes which programs and timelines apply.",
-  16: "Your score band shapes your rate and down payment. This is your estimate — your lender runs the real pull, with your permission, on their side.",
-  17: "Your packet goes to a person, not a portal — the lender needs a name and a number to call back.",
-  18: "It opens your file with the lender — every application starts with where you live now.",
+  11: "Debts are the bottom half of the ratio. Together with income, they produce your estimate.",
+  12: "Self-employment income is documented differently. Lenders average it over two years, so they ask early.",
+  13: "Recent ownership affects which programs you qualify for. Some are reserved for first-time buyers.",
+  14: "A VA loan is often the best loan on the table for those who qualify, no lender will guess it for you.",
+  15: "Every lender asks this. It's on the standard application. A yes doesn't end the conversation; it changes which programs and timelines apply.",
+  16: "Your score band shapes your rate and down payment. This is your estimate. Your lender runs the real pull, with your permission, on their side.",
+  17: "Your packet goes to a person, not a portal. The lender needs a name and a number to call back.",
+  18: "It opens your file with the lender. Every application starts with where you live now.",
 };
 
 const inputClassModal =
@@ -113,7 +115,7 @@ function persistStep(step: number) {
   sessionStorage.setItem(STEP_KEY, String(step));
 }
 
-/** Lender chooser is skipped — packet still needs a destination. */
+/** Lender chooser is skipped. Packet still needs a destination. */
 function withDefaultLender(draft: LenderPacketDraft): LenderPacketDraft {
   if (draft.lenderId || (draft.lenderName && draft.lenderEmail)) return draft;
   const first = PANEL_LENDERS[0];
@@ -179,7 +181,7 @@ export function LenderQuestionnaire({
   onAlreadyPreapproved: () => void;
   chrome?: "modal" | "page";
   onStepChange?: (step: number) => void;
-  /** After address step — host shows crunching → gauge. */
+  /** After address step. Host shows crunching → gauge. */
   onGaugeReveal?: (amount: number) => void;
   onComplete?: (result: {
     status: LenderPacketBuyerStatus;
@@ -202,10 +204,15 @@ export function LenderQuestionnaire({
   const [error, setError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [whyOpen, setWhyOpen] = useState(false);
+  const [confirmation, setConfirmation] = useState<{
+    status: LenderPacketBuyerStatus;
+    lenderName: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!open) {
       setHydrated(false);
+      setConfirmation(null);
       return;
     }
     const saved = loadDraft();
@@ -433,21 +440,71 @@ export function LenderQuestionnaire({
         return;
       }
       clearDraft();
-      if (page && onComplete) {
-        onComplete({
-          status: result.data.buyerStatus,
-          lenderName: packetDraft.lenderName,
-        });
+      const payload = {
+        status: result.data.buyerStatus,
+        lenderName: packetDraft.lenderName,
+      };
+      if (onComplete) {
+        onComplete(payload);
         return;
       }
-      onClose();
-      router.push("/portal/buyer/financing");
+      setConfirmation(payload);
     } finally {
       setBusy(false);
     }
   }
 
   if (!open) return null;
+
+  if (confirmation) {
+    const confirmBody = (
+      <div className="space-y-4">
+        <div>
+          <h3 className="text-base font-semibold text-forest">Packet sent to lender</h3>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Your introduction packet was sent to a lender.
+          </p>
+          <p className="mt-3 text-sm leading-6 text-muted">
+            Your lender will reach out directly. When your pre-approval letter arrives,
+            upload it on your Financing page.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button href="/buy" variant="lime">
+            Browse homes
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setConfirmation(null);
+              onClose();
+              router.push("/portal/buyer/financing");
+            }}
+          >
+            Go to Financing
+          </Button>
+        </div>
+      </div>
+    );
+
+    if (page) {
+      return <div className="space-y-3">{confirmBody}</div>;
+    }
+
+    return (
+      <div className="fixed inset-0 z-50 flex items-end justify-center bg-forest/40 p-4 sm:items-center">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Packet sent to lender"
+          className="flex max-h-[min(92vh,40rem)] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-line bg-cream shadow-xl"
+        >
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{confirmBody}</div>
+        </div>
+      </div>
+    );
+  }
 
   const body = (
     <>
@@ -595,7 +652,7 @@ export function LenderQuestionnaire({
             suffix="/month"
           />
           <p className="text-sm leading-6 text-muted">
-            Car payments, card minimums, student loans — not rent or utilities.
+            Car payments, card minimums, student loans, not rent or utilities.
           </p>
         </StepShell>
       ) : null}
@@ -712,7 +769,7 @@ export function LenderQuestionnaire({
               className={inputClass}
               type="tel"
               inputMode="tel"
-              placeholder="(555) 123-4567"
+              placeholder=""
               value={draft.phone}
               onChange={(e) => patch("phone", formatPhoneInput(e.target.value))}
               autoComplete="tel"
@@ -778,28 +835,28 @@ export function LenderQuestionnaire({
       {step === MORTGAGE_REVIEW_STEP ? (
         <StepShell title="Review your packet">
           <dl className="space-y-2 rounded-2xl border border-line bg-white px-4 py-4 text-sm">
-            <Row label="Timeline" value={draft.timeline || "—"} />
-            <Row label="Where" value={draft.area || "—"} />
-            <Row label="Property" value={draft.propertyType || "—"} />
-            <Row label="Occupancy" value={draft.occupancy || "—"} />
+            <Row label="Timeline" value={draft.timeline || "-"} />
+            <Row label="Where" value={draft.area || "-"} />
+            <Row label="Property" value={draft.propertyType || "-"} />
+            <Row label="Occupancy" value={draft.occupancy || "-"} />
             <Row label="Target price" value={formatMoney(draft.targetPrice)} />
             <Row
               label="Monthly payment (buyer-stated)"
               value={`${formatMoney(draft.comfortMonthlyPayment)}/mo`}
             />
             <Row label="Cash up front" value={formatMoney(draft.downPayment)} />
-            <Row label="Funds timing" value={draft.fundsTiming || "—"} />
+            <Row label="Funds timing" value={draft.fundsTiming || "-"} />
             <Row label="Income" value={formatMoney(draft.annualIncome)} />
             <Row label="Monthly debts" value={`${formatMoney(draft.monthlyDebts)}/mo`} />
             <Row
               label="Self-employment"
-              value={draft.selfEmployed === null ? "—" : draft.selfEmployed ? "Yes" : "No"}
+              value={draft.selfEmployed === null ? "-" : draft.selfEmployed ? "Yes" : "No"}
             />
             <Row
               label="Owned home (3 yrs)"
               value={
                 draft.ownedHomePast3Years === null
-                  ? "—"
+                  ? "-"
                   : draft.ownedHomePast3Years
                     ? "Yes"
                     : "No"
@@ -809,7 +866,7 @@ export function LenderQuestionnaire({
               label="Military affiliation"
               value={
                 draft.militaryAffiliation === null
-                  ? "—"
+                  ? "-"
                   : draft.militaryAffiliation
                     ? "Yes"
                     : "No"
@@ -819,7 +876,7 @@ export function LenderQuestionnaire({
               label="Bankruptcy / foreclosure / short sale"
               value={
                 draft.bankruptcyOrShortSale === null
-                  ? "—"
+                  ? "-"
                   : draft.bankruptcyOrShortSale
                     ? "Yes"
                     : "No"
@@ -827,7 +884,7 @@ export function LenderQuestionnaire({
             />
             <Row
               label="Credit (self-reported)"
-              value={draft.creditScoreBand || "—"}
+              value={draft.creditScoreBand || "-"}
             />
             <Row
               label="Contact"
@@ -837,7 +894,7 @@ export function LenderQuestionnaire({
               label="Current address"
               value={`${draft.currentStreet}${draft.currentUnit ? ` ${draft.currentUnit}` : ""}, ${draft.currentCity}, ${draft.currentState} ${draft.currentZip}`}
             />
-            <Row label="Lender" value={`${draft.lenderName} · ${draft.lenderEmail}`} />
+            <Row label="Lender" value="A lender partnered with Realora" />
             {estimate ? (
               <Row label="Estimated buying power" value={formatMoney(estimate.maxHomePrice)} />
             ) : null}
@@ -850,10 +907,9 @@ export function LenderQuestionnaire({
             markClassName="mt-0.5"
           >
             <span className="leading-6">
-              I direct Realora to send this introduction packet to{" "}
-              {draft.lenderName || "my lender"}, and I acknowledge that lender may contact me
-              about this inquiry. Realora is not a lender and charges no fee for this
-              introduction.
+              I direct Realora to send this introduction packet to a lender, and I
+              acknowledge that lender may contact me about this inquiry. Realora is not a
+              lender and charges no fee for this introduction.
             </span>
           </Checkbox>
         </StepShell>
@@ -980,12 +1036,15 @@ function WhyWeAsk({
       <button
         type="button"
         onClick={onToggle}
+        aria-expanded={open}
         className="flex w-full items-center justify-between gap-2 text-left text-sm font-medium text-forest"
       >
         Why we ask
-        <ChevronDown className={cn("h-4 w-4 text-muted transition", open && "rotate-180")} />
+        <DisclosureChevron open={open} />
       </button>
-      {open ? <p className="mt-2 text-sm leading-6 text-muted">{text}</p> : null}
+      <SmoothCollapse open={open}>
+        <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
+      </SmoothCollapse>
     </div>
   );
 }

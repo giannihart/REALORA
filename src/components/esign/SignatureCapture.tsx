@@ -29,7 +29,7 @@ export function SignatureCapture({
   /** Shown inside the modal so prep/sign failures are not hidden behind it. */
   error?: string;
   onClose: () => void;
-  /** Pressing Sign is the execution act — parent sends the image to the server. */
+  /** Pressing Sign is the execution act. Parent sends the image to the server. */
   onSign: (result: SignatureCaptureResult) => void | Promise<void>;
 }) {
   const [hasInk, setHasInk] = useState(false);

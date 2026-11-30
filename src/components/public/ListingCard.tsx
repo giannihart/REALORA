@@ -4,10 +4,29 @@ import Image from "next/image";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { StatusPill } from "@/components/shared/StatusPill";
+import { ILLUSTRATIVE_30_YEAR_RATE } from "@/data/rates-snapshot";
+import { defaultInsuranceAnnual, estimatePayment } from "@/lib/finance";
 import { PHOTO_BLUR } from "@/lib/media";
-import { formatMoney, formatNumber } from "@/lib/format";
+import { abbreviateStreetAddress, formatMoney, formatNumber } from "@/lib/format";
 import type { Listing } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+function cardEstPayment(listing: Listing) {
+  const hoaMonthly =
+    listing.type === "Condo" || listing.type === "Loft"
+      ? Math.round(listing.sqft * 0.85)
+      : 0;
+  return estimatePayment({
+    price: listing.price,
+    downPaymentPct: 20,
+    annualRatePct: ILLUSTRATIVE_30_YEAR_RATE,
+    termYears: 30,
+    annualTaxes: listing.taxes,
+    insuranceAnnual: defaultInsuranceAnnual(listing.price),
+    hoaMonthly,
+    includePmi: true,
+  }).total;
+}
 
 export function ListingCard({
   listing,
@@ -51,32 +70,59 @@ export function ListingCard({
             <StatusPill label={listing.badge} />
           </span>
         ) : null}
+        <button
+          type="button"
+          aria-label={saved ? "Remove from saved" : "Save listing"}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onSave(listing.id);
+          }}
+          className="ctrl heart-pop absolute right-3 top-3 z-[2] flex h-8 w-8 items-center justify-center rounded-full bg-cream/50 text-lime shadow-sm transition hover:bg-cream"
+        >
+          <Heart
+            className={cn("h-5 w-5", saved ? "fill-lime text-lime" : "text-lime")}
+            strokeWidth={1.75}
+          />
+        </button>
       </Link>
       <div className="p-6">
-        <div className="flex items-start justify-between gap-3">
-          <Link href={`/listing/${listing.id}`} className="min-w-0">
-            <p className="nums text-xl font-medium tracking-tight tabular-nums">
-              {formatMoney(listing.price)}
-            </p>
-            <p className="mt-1 text-[13px] text-forest">
-              {listing.beds} bds · {baths} ba · {formatNumber(listing.sqft)} sqft — For Sale
-            </p>
-            <p className="mt-1 truncate text-[13px] text-muted">
-              {listing.address}, {listing.neighborhood}, New York, NY
-            </p>
-          </Link>
-          <button
-            type="button"
-            aria-label={saved ? "Remove from saved" : "Save listing"}
-            onClick={() => onSave(listing.id)}
-            className="ctrl heart-pop mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full"
-          >
-            <Heart
-              className={cn("h-5 w-5", saved && "fill-forest")}
-              strokeWidth={1.75}
-            />
-          </button>
-        </div>
+        <Link href={`/listing/${listing.id}`} className="block">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="nums text-xl font-semibold tracking-tight tabular-nums text-forest">
+                {formatMoney(listing.price)}
+              </p>
+              <p className="mt-0.5 text-[12px] text-muted tabular-nums">
+                Est. {formatMoney(Math.round(cardEstPayment(listing)))}/mo
+              </p>
+            </div>
+            <dl className="flex shrink-0 divide-x divide-line">
+              <div className="px-1.5 text-center first:pl-0 last:pr-0">
+                <p className="text-sm font-semibold tracking-tight text-forest tabular-nums">
+                  {listing.beds || "--"}
+                </p>
+                <p className="mt-0.5 text-[10px] leading-none text-muted">beds</p>
+              </div>
+              <div className="px-1.5 text-center first:pl-0 last:pr-0">
+                <p className="text-sm font-semibold tracking-tight text-forest tabular-nums">
+                  {baths}
+                </p>
+                <p className="mt-0.5 text-[10px] leading-none text-muted">baths</p>
+              </div>
+              <div className="px-1.5 text-center first:pl-0 last:pr-0">
+                <p className="text-sm font-semibold tracking-tight text-forest tabular-nums">
+                  {listing.sqft ? formatNumber(listing.sqft) : "--"}
+                </p>
+                <p className="mt-0.5 text-[10px] leading-none text-muted">sqft</p>
+              </div>
+            </dl>
+          </div>
+          <p className="mt-1 text-[13px] font-medium text-forest">
+            {abbreviateStreetAddress(listing.address)}, {listing.neighborhood},
+            New York, NY
+          </p>
+        </Link>
       </div>
     </article>
   );

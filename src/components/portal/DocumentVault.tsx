@@ -11,7 +11,13 @@ import { useAppData } from "@/lib/data/use-app-data";
 import type { DocumentGroup, DocumentItem, DocumentStatus, Role } from "@/lib/types";
 import type { ContractExtraction } from "@/lib/services/extraction-types";
 import { EMPTY_EXTRACTION } from "@/lib/services/extraction-types";
-import { documentRequestsFor, type DocumentRequest } from "@/lib/documents/requests";
+import {
+  documentRequestById,
+  documentRequestsFor,
+  isDocumentRequestSatisfied,
+  openBuyerFinancingRequests,
+  type DocumentRequest,
+} from "@/lib/documents/requests";
 import type { AppSnapshot } from "@/lib/actions/snapshot";
 import {
   confirmExtractionAction,
@@ -99,26 +105,47 @@ export function DocumentVault({ role }: { role: Role }) {
     [user.financingPath, rows],
   );
 
+  const needParam = searchParams.get("need");
+
   const requests = useMemo(() => {
     const base = documentRequestsFor(role, deal, rows);
-    if (dealId || role !== "buyer") return base;
-    // Pre-offer: only the financing request for the chosen path (or both until chosen).
-    const open = [base.next, ...base.upcoming].filter((r): r is DocumentRequest => Boolean(r));
-    const financing = open.filter((r) => {
-      if (r.id !== "proof-of-funds" && r.id !== "pre-approval") return false;
-      if (!financingPath) return true;
-      return financingPath === "cash"
-        ? r.id === "proof-of-funds"
-        : r.id === "pre-approval";
-    });
-    return {
-      next: financing[0] ?? null,
-      upcoming: financing.slice(1),
-      complete: base.complete.filter(
+    if (role !== "buyer") return base;
+
+    // Financing uploads stay available for buyers even before TOURS_OFFERS /
+    // when a dealId already exists (prep deal, live listing, packet-sent, etc.).
+    const financingOpen = openBuyerFinancingRequests(rows, deal, financingPath);
+    const otherOpen = [base.next, ...base.upcoming].filter(
+      (r): r is DocumentRequest =>
+        r != null && r.id !== "proof-of-funds" && r.id !== "pre-approval",
+    );
+
+    let open = [...financingOpen, ...otherOpen];
+    if (needParam) {
+      const pinned =
+        financingOpen.find((r) => r.id === needParam) ??
+        documentRequestById(needParam);
+      if (pinned && !isDocumentRequestSatisfied(pinned, rows, deal)) {
+        open = [pinned, ...open.filter((r) => r.id !== pinned.id)];
+      }
+    }
+
+    // Pre-offer (no deal): only show financing requests.
+    if (!dealId) {
+      open = open.filter(
         (r) => r.id === "proof-of-funds" || r.id === "pre-approval",
-      ),
+      );
+    }
+
+    return {
+      next: open[0] ?? null,
+      upcoming: open.slice(1),
+      complete: !dealId
+        ? base.complete.filter(
+            (r) => r.id === "proof-of-funds" || r.id === "pre-approval",
+          )
+        : base.complete,
     };
-  }, [role, deal, rows, dealId, financingPath]);
+  }, [role, deal, rows, dealId, financingPath, needParam]);
   const nextReq = requests.next;
 
   const livePreview = preview ? (documents.find((d) => d.id === preview.id) ?? preview) : null;
@@ -187,7 +214,7 @@ export function DocumentVault({ role }: { role: Role }) {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-sans text-2xl font-medium tracking-tight text-forest">Documents</h1>
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">Documents</h1>
       </div>
 
       <div className="rounded-2xl border border-line bg-white p-5">
@@ -464,7 +491,7 @@ function ExtractionPanel({
               if (!r.ok) toast(r.message);
               else {
                 applySnapshot(r.data);
-                toast("Extraction proposed — nothing is bound yet.");
+                toast("Extraction proposed. Nothing is bound yet.");
               }
             });
           }}
