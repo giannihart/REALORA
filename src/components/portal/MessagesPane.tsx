@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Search, Send } from "lucide-react";
-import { cn } from "@/lib/format";
+import { cn, formatPersonName } from "@/lib/format";
 import { useAppData } from "@/lib/data/use-app-data";
-import type { ChatMessage, MessageThread, Role } from "@/lib/types";
+import { readProfilePhoto } from "@/lib/profile-photo";
+import type { ChatMessage, Role } from "@/lib/types";
 import { ActionFailure } from "@/lib/actions/errors";
 import { acknowledgeAgencyDisclosureAction } from "@/lib/actions/disclosure";
 import { toast } from "sonner";
@@ -16,9 +17,15 @@ export function MessagesPane({ role }: { role: Role }) {
   const router = useRouter();
   const threads = useAppData((s) => s.threads);
   const messages = useAppData((s) => s.messages);
+  const user = useAppData((s) => s.user);
   const sendMessage = useAppData((s) => s.sendMessage);
   const appendCannedReply = useAppData((s) => s.appendCannedReply);
   const markThreadRead = useAppData((s) => s.markThreadRead);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPhotoUrl(readProfilePhoto(user.id, user.email));
+  }, [user.id, user.email]);
 
   const mine = useMemo(
     () => threads.filter((t) => t.role === role || t.role === "both"),
@@ -162,7 +169,7 @@ export function MessagesPane({ role }: { role: Role }) {
                     selected ? "bg-cream" : "bg-white hover:bg-warm/50",
                   )}
                 >
-                  <Avatar thread={t} />
+                  <Avatar label={t.name} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <p
@@ -214,7 +221,7 @@ export function MessagesPane({ role }: { role: Role }) {
                 >
                   <ArrowLeft size={16} />
                 </button>
-                <Avatar thread={active} large />
+                <Avatar label={active.name} large />
                 <div className="min-w-0 flex-1">
                   <h2 className="truncate text-sm font-semibold">{active.name}</h2>
                   <p className="truncate text-xs text-muted">{active.preview}</p>
@@ -227,6 +234,8 @@ export function MessagesPane({ role }: { role: Role }) {
                     <Bubble
                       key={m.id}
                       message={m}
+                      userName={user.name}
+                      userPhotoUrl={photoUrl}
                       onNavigate={(href) => router.push(href)}
                     />
                   ))}
@@ -283,8 +292,37 @@ export function MessagesPane({ role }: { role: Role }) {
   );
 }
 
-function Avatar({ thread, large }: { thread: MessageThread; large?: boolean }) {
+function initialsFrom(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+function Avatar({
+  label,
+  imageSrc,
+  large,
+}: {
+  label: string;
+  imageSrc?: string | null;
+  large?: boolean;
+}) {
   const size = large ? "h-10 w-10 text-sm" : "h-9 w-9 text-xs";
+  if (imageSrc) {
+    return (
+      <span
+        className={cn(
+          "inline-flex shrink-0 overflow-hidden rounded-full border border-line bg-warm",
+          size,
+        )}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={imageSrc} alt="" className="h-full w-full object-cover" />
+      </span>
+    );
+  }
   return (
     <span
       className={cn(
@@ -292,21 +330,32 @@ function Avatar({ thread, large }: { thread: MessageThread; large?: boolean }) {
         size,
       )}
     >
-      {thread.name.slice(0, 2).toUpperCase()}
+      {initialsFrom(label)}
     </span>
   );
 }
 
 function Bubble({
   message,
+  userName,
+  userPhotoUrl,
 }: {
   message: ChatMessage;
+  userName?: string;
+  userPhotoUrl?: string | null;
   onNavigate: (href: string) => void;
 }) {
   const isYou = message.fromUser;
+  const youLabel = userName ? formatPersonName(userName) : "You";
 
   return (
-    <div className={cn("flex", isYou ? "justify-end" : "justify-start")}>
+    <div
+      className={cn(
+        "flex items-end gap-2",
+        isYou ? "justify-end" : "justify-start",
+      )}
+    >
+      {!isYou ? <Avatar label={message.sender} /> : null}
       <div
         className={cn(
           "max-w-[85%] rounded-2xl px-3.5 py-2.5 sm:max-w-[75%]",
@@ -323,6 +372,9 @@ function Bubble({
           {message.at}
         </p>
       </div>
+      {isYou ? (
+        <Avatar label={youLabel} imageSrc={userPhotoUrl} />
+      ) : null}
     </div>
   );
 }

@@ -313,7 +313,7 @@ export function BuyerPreOfferHome() {
           </div>
         ) : (
           <div className="rounded-2xl border border-line bg-white px-5 py-10 text-center">
-            <p className="text-sm text-muted">No saved homes yet.</p>
+            <p className="text-sm text-muted">No saved homes yet</p>
           </div>
         )}
       </section>

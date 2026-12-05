@@ -73,7 +73,8 @@ function AuthInner() {
     if (modeParam === "forgot") return "forgot";
     return "signin";
   });
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -279,6 +280,11 @@ function AuthInner() {
       setError("Choose whether you're selling or buying.");
       return;
     }
+    const fullName = `${firstName.trim()} ${lastName.trim()}`.replace(/\s+/g, " ").trim();
+    if (!firstName.trim() || !lastName.trim()) {
+      setError("Enter your first and last name.");
+      return;
+    }
     if (password.length < 8) {
       setError("Use at least 8 characters for your password.");
       return;
@@ -294,7 +300,7 @@ function AuthInner() {
       }
 
       const created = await signUpAction({
-        name,
+        name: fullName,
         email,
         password,
         intent: resolvedIntent,
@@ -534,17 +540,30 @@ function AuthInner() {
         </form>
       ) : mode === "signup" ? (
         <form onSubmit={(e) => void onSignUp(e)} className="space-y-4">
-          <label className="block text-sm">
-            Name
-            <input
-              type="text"
-              autoComplete="name"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5"
-            />
-          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm">
+              First name
+              <input
+                type="text"
+                autoComplete="given-name"
+                required
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5"
+              />
+            </label>
+            <label className="block text-sm">
+              Last name
+              <input
+                type="text"
+                autoComplete="family-name"
+                required
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5"
+              />
+            </label>
+          </div>
           <label className="block text-sm">
             Email
             <input

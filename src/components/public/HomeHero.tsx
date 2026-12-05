@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { PropertyCard } from "@/components/marketplace/PropertyCard";
 import { HomeSearchBar } from "@/components/public/HomeSearchBar";
 import { cn } from "@/lib/format";
@@ -342,9 +342,11 @@ export const HOMEPAGE_SHOWCASE: Listing[] = [
 export function HomeHero() {
   const featured = HOMEPAGE_SHOWCASE;
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const [fade, setFade] = useState({ left: false, right: true });
+  const fadeLeftRef = useRef<HTMLDivElement>(null);
+  const fadeRightRef = useRef<HTMLDivElement>(null);
+  const [fanReady, setFanReady] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -355,7 +357,7 @@ export function HomeHero() {
       const mid = el.getBoundingClientRect().left + el.clientWidth / 2;
       el.querySelectorAll<HTMLElement>("[data-fan-card]").forEach((card) => {
         if (reduced) {
-          card.style.transform = "";
+          card.style.transform = "none";
           card.style.zIndex = "";
           return;
         }
@@ -368,14 +370,22 @@ export function HomeHero() {
       });
     }
 
-    function update() {
+    function updateFade() {
       if (!el) return;
       const max = el.scrollWidth - el.clientWidth;
-      setFade({
-        left: el.scrollLeft > 4,
-        right: max > 4 && el.scrollLeft < max - 4,
-      });
+      const showLeft = el.scrollLeft > 4;
+      const showRight = max > 4 && el.scrollLeft < max - 4;
+      if (fadeLeftRef.current) {
+        fadeLeftRef.current.style.opacity = showLeft ? "1" : "0";
+      }
+      if (fadeRightRef.current) {
+        fadeRightRef.current.style.opacity = showRight ? "1" : "0";
+      }
+    }
+
+    function update() {
       pose();
+      updateFade();
     }
 
     function onScroll() {
@@ -408,6 +418,8 @@ export function HomeHero() {
     }
 
     update();
+    // Reveal after the first measured pose so the flat row never paints.
+    setFanReady(true);
     el.addEventListener("scroll", onScroll, { passive: true });
     el.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("resize", onScroll);
@@ -436,7 +448,12 @@ export function HomeHero() {
         </p>
 
         {hasFan ? (
-          <div className="relative z-20 mt-1 sm:-mt-1 lg:-mt-2">
+          <div
+            className={cn(
+              "relative z-20 mt-1 sm:-mt-1 lg:-mt-2",
+              fanReady ? "opacity-100" : "opacity-0",
+            )}
+          >
             <div
               ref={scrollerRef}
               className="hide-scrollbar overflow-x-auto overscroll-x-contain touch-pan-x px-16 lg:px-24"
@@ -455,18 +472,14 @@ export function HomeHero() {
               </div>
             </div>
             <div
+              ref={fadeLeftRef}
               aria-hidden
-              className={cn(
-                "pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-cream to-transparent transition-opacity duration-200 sm:w-24",
-                fade.left ? "opacity-100" : "opacity-0",
-              )}
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-cream to-transparent opacity-0 transition-opacity duration-200 sm:w-24"
             />
             <div
+              ref={fadeRightRef}
               aria-hidden
-              className={cn(
-                "pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-cream to-transparent transition-opacity duration-200 sm:w-24",
-                fade.right ? "opacity-100" : "opacity-0",
-              )}
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-cream to-transparent opacity-0 transition-opacity duration-200 sm:w-24"
             />
           </div>
         ) : null}

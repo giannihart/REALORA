@@ -1,6 +1,31 @@
 import "server-only";
 import type { ContractExtraction } from "@/lib/services/extraction-types";
-import { EMPTY_EXTRACTION } from "@/lib/services/extraction-types";
+import {
+  EXTRACTION_PROMPT_VERSION,
+  SCHEMA_INSTRUCTIONS,
+  extractionUserPrompt,
+  fieldConfidenceMap,
+  parseExtractionJson,
+} from "@/lib/services/extraction-core";
+import { ergoAvailable } from "@/lib/services/ergo-bedrock";
+import {
+  claudeCostUsd,
+  hashPromptInput,
+  peekModelCallLog,
+  recordModelCall,
+} from "@/lib/services/model-instrumentation";
+import {
+  CLAUDE_MODEL_ID,
+  completeCapability,
+} from "@/lib/services/model-router";
+
+export {
+  EXTRACTION_PROMPT_VERSION,
+  SCHEMA_INSTRUCTIONS,
+  fieldConfidenceMap,
+  normalizeExtraction,
+  parseExtractionJson,
+} from "@/lib/services/extraction-core";
 
 export function extractionAvailable(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY);
@@ -26,97 +51,25 @@ export async function extractPdfText(bytes: Uint8Array): Promise<string> {
   return pages.join("\n\n");
 }
 
-function asString(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const t = value.trim();
-  return t ? t : null;
-}
-
-function asCents(value: unknown): number | null {
-  if (typeof value === "number" && Number.isFinite(value)) return Math.round(value);
-  if (typeof value === "string" && value.trim()) {
-    const n = Number(value.replace(/[^0-9.-]/g, ""));
-    return Number.isFinite(n) ? Math.round(n) : null;
-  }
-  return null;
-}
-
-function asBool(value: unknown): boolean | null {
-  if (typeof value === "boolean") return value;
-  return null;
-}
-
-function normalize(raw: Record<string, unknown>): ContractExtraction {
-  const parties = (raw.parties ?? {}) as Record<string, unknown>;
-  const deposit = (raw.deposit ?? {}) as Record<string, unknown>;
-  const financing = (raw.financing ?? {}) as Record<string, unknown>;
-  const closing = (raw.closing ?? {}) as Record<string, unknown>;
-  const contingencies = Array.isArray(raw.contingencies) ? raw.contingencies : [];
-  return {
-    parties: {
-      seller: asString(parties.seller),
-      buyer: asString(parties.buyer),
-    },
-    premisesAddress: asString(raw.premisesAddress),
-    purchasePriceCents: asCents(raw.purchasePriceCents),
-    contractDate: asString(raw.contractDate),
-    deposit: {
-      amountCents: asCents(deposit.amountCents),
-      holderName: asString(deposit.holderName),
-    },
-    financing: {
-      type: asString(financing.type),
-      mortgageAmountCents: asCents(financing.mortgageAmountCents),
-      commitmentDeadline: asString(financing.commitmentDeadline),
-    },
-    closing: {
-      onOrAbout: asString(closing.onOrAbout),
-      outsideDate: asString(closing.outsideDate),
-    },
-    contingencies: contingencies
-      .map((item) => {
-        if (!item || typeof item !== "object") return null;
-        const row = item as Record<string, unknown>;
-        const name = asString(row.name);
-        if (!name) return null;
-        return { name, date: asString(row.date) };
-      })
-      .filter((row): row is { name: string; date: string | null } => row != null),
-    condoRider: asBool(raw.condoRider),
-    inclusionsNotes: asString(raw.inclusionsNotes),
-    exclusionsNotes: asString(raw.exclusionsNotes),
-  };
-}
-
-const SCHEMA_INSTRUCTIONS = `Extract a New York residential contract of sale into JSON.
-Return ONLY JSON matching this shape:
-{
-  "parties": { "seller": string|null, "buyer": string|null },
-  "premisesAddress": string|null,
-  "purchasePriceCents": number|null,
-  "contractDate": string|null,
-  "deposit": { "amountCents": number|null, "holderName": string|null },
-  "financing": { "type": string|null, "mortgageAmountCents": number|null, "commitmentDeadline": string|null },
-  "closing": { "onOrAbout": string|null, "outsideDate": string|null },
-  "contingencies": [{ "name": string, "date": string|null }],
-  "condoRider": boolean|null,
-  "inclusionsNotes": string|null,
-  "exclusionsNotes": string|null
-}
-Rules:
-- Money in integer cents (e.g. $2,150,000 = 215000000).
-- Dates as YYYY-MM-DD.
-- If a field is not explicitly stated, use null. Never guess.
-- condoRider is true only if a condo rider is mentioned as present; false if the contract says there is none; null if silent.
-- contingencies: only named contingencies with any stated date.`;
-
-export async function extractContractFromText(text: string): Promise<ContractExtraction> {
+/**
+ * Claude-backed extraction. Call shape matches the pre-router Anthropic path
+ * (model, max_tokens, system, user content) so fixture behavior stays stable
+ * when ERGO_EXTRACTION_SHADOW is off.
+ */
+async function extractWithClaude(text: string): Promise<ContractExtraction> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) {
     throw new Error("ANTHROPIC_API_KEY is not set.");
   }
+  const user = extractionUserPrompt(text);
+  const inputHash = hashPromptInput([
+    EXTRACTION_PROMPT_VERSION,
+    SCHEMA_INSTRUCTIONS,
+    user,
+  ]);
   const Anthropic = (await import("@anthropic-ai/sdk")).default;
   const client = new Anthropic({ apiKey: key });
+  const started = Date.now();
   const message = await client.messages.create({
     model: "claude-3-5-sonnet-20241022",
     max_tokens: 2000,
@@ -124,20 +77,150 @@ export async function extractContractFromText(text: string): Promise<ContractExt
     messages: [
       {
         role: "user",
-        content: `Contract text:\n\n${text.slice(0, 40000)}`,
+        content: user,
       },
     ],
   });
+  const latencyMs = Date.now() - started;
   const block = message.content.find((c) => c.type === "text");
   const raw = block && "text" in block ? block.text : "";
-  const jsonStart = raw.indexOf("{");
-  const jsonEnd = raw.lastIndexOf("}");
-  if (jsonStart < 0 || jsonEnd < jsonStart) return { ...EMPTY_EXTRACTION };
-  const parsed = JSON.parse(raw.slice(jsonStart, jsonEnd + 1)) as Record<string, unknown>;
-  return normalize(parsed);
+  const inputTokens = message.usage?.input_tokens ?? 0;
+  const outputTokens = message.usage?.output_tokens ?? 0;
+  await recordModelCall({
+    capability: "extract",
+    provider: "claude",
+    modelId: CLAUDE_MODEL_ID,
+    promptVersion: EXTRACTION_PROMPT_VERSION,
+    inputHash,
+    inputTokens,
+    outputTokens,
+    cachedInputTokens: 0,
+    costUsd: claudeCostUsd(inputTokens, outputTokens),
+    latencyMs,
+    ok: true,
+    meta: { role: "live" },
+  });
+  return parseExtractionJson(raw);
+}
+
+async function extractWithErgo(text: string): Promise<{
+  extraction: ContractExtraction;
+  costUsd: number;
+  latencyMs: number;
+  modelId: string;
+  inputTokens: number;
+  outputTokens: number;
+  cachedInputTokens: number;
+  inputHash: string;
+}> {
+  const user = extractionUserPrompt(text);
+  const completed = await completeCapability({
+    capability: "extract",
+    forceProvider: "ergo",
+    system: SCHEMA_INSTRUCTIONS,
+    user,
+    maxTokens: 2000,
+    promptVersion: EXTRACTION_PROMPT_VERSION,
+    meta: { role: "shadow" },
+  });
+  return {
+    extraction: parseExtractionJson(completed.text),
+    costUsd: completed.costUsd,
+    latencyMs: completed.latencyMs,
+    modelId: completed.modelId,
+    inputTokens: completed.inputTokens,
+    outputTokens: completed.outputTokens,
+    cachedInputTokens: completed.cachedInputTokens,
+    inputHash: completed.inputHash,
+  };
+}
+
+async function runErgoShadow(
+  text: string,
+  live: ContractExtraction,
+): Promise<void> {
+  if (!ergoAvailable()) {
+    await recordModelCall({
+      capability: "extract",
+      provider: "ergo",
+      modelId: "amazon.ergo-1.0",
+      promptVersion: EXTRACTION_PROMPT_VERSION,
+      inputHash: hashPromptInput([EXTRACTION_PROMPT_VERSION, text.slice(0, 64)]),
+      inputTokens: 0,
+      outputTokens: 0,
+      cachedInputTokens: 0,
+      costUsd: 0,
+      latencyMs: 0,
+      ok: false,
+      error: "ergo_unavailable",
+      meta: {
+        role: "shadow",
+        live,
+        shadow: null,
+        fieldConfidence: null,
+      },
+    });
+    return;
+  }
+
+  try {
+    const shadow = await extractWithErgo(text);
+    const confidence = fieldConfidenceMap(shadow.extraction, live);
+    await recordModelCall({
+      capability: "extract",
+      provider: "ergo",
+      modelId: shadow.modelId,
+      promptVersion: EXTRACTION_PROMPT_VERSION,
+      inputHash: shadow.inputHash,
+      inputTokens: shadow.inputTokens,
+      outputTokens: shadow.outputTokens,
+      cachedInputTokens: shadow.cachedInputTokens,
+      costUsd: shadow.costUsd,
+      latencyMs: shadow.latencyMs,
+      ok: true,
+      meta: {
+        role: "shadow-summary",
+        live,
+        shadow: shadow.extraction,
+        fieldConfidence: confidence,
+      },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    await recordModelCall({
+      capability: "extract",
+      provider: "ergo",
+      modelId: "amazon.ergo-1.0",
+      promptVersion: EXTRACTION_PROMPT_VERSION,
+      inputHash: hashPromptInput([EXTRACTION_PROMPT_VERSION, text.slice(0, 64)]),
+      inputTokens: 0,
+      outputTokens: 0,
+      cachedInputTokens: 0,
+      costUsd: 0,
+      latencyMs: 0,
+      ok: false,
+      error: message,
+      meta: { role: "shadow", live, shadow: null, fieldConfidence: null },
+    });
+  }
+}
+
+export function shadowExtractionEnabled(): boolean {
+  return process.env.ERGO_EXTRACTION_SHADOW === "1";
+}
+
+export async function extractContractFromText(text: string): Promise<ContractExtraction> {
+  const live = await extractWithClaude(text);
+  if (shadowExtractionEnabled()) {
+    await runErgoShadow(text, live);
+  }
+  return live;
 }
 
 export async function extractContractFromPdf(bytes: Uint8Array): Promise<ContractExtraction> {
   const text = await extractPdfText(bytes);
   return extractContractFromText(text);
 }
+
+/** Test helper: recent instrumentation rows (includes shadow when enabled). */
+export { peekModelCallLog };

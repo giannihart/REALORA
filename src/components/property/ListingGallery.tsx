@@ -84,14 +84,14 @@ export function ListingGallery({
         <button
           type="button"
           onClick={() => openAt(0)}
-          className="group relative min-h-[420px] w-full overflow-hidden rounded-2xl bg-sand lg:min-h-[520px]"
+          className="group relative min-h-[420px] w-full overflow-hidden rounded-2xl bg-black lg:min-h-[520px]"
           aria-label={coverOnly ? title : photoLabel}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={primary}
             alt={title}
-            className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+            className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-75"
           />
           {coverOnly ? null : (
             <span className="absolute bottom-3 left-3 rounded-full bg-cream/95 px-3 py-1 text-xs font-medium text-forest shadow-sm">
@@ -106,27 +106,27 @@ export function ListingGallery({
             <button
               type="button"
               onClick={() => openAt(1)}
-              className="group relative overflow-hidden rounded-2xl bg-sand"
+              className="group relative overflow-hidden rounded-2xl bg-black"
               aria-label="View second photo"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={second}
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+                className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-75"
               />
             </button>
             <button
               type="button"
               onClick={() => openAt(2)}
-              className="group relative overflow-hidden rounded-2xl bg-sand"
+              className="group relative overflow-hidden rounded-2xl bg-black"
               aria-label="View third photo"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={third}
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+                className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-75"
               />
             </button>
           </div>

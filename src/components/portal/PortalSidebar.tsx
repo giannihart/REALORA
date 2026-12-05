@@ -13,6 +13,7 @@ import {
   MessageSquare,
   Scale,
   Tag,
+  UserRound,
   Users,
   Wallet,
 } from "lucide-react";
@@ -26,6 +27,10 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
 import { useAppData } from "@/lib/data/use-app-data";
 import { setLastPortal } from "@/lib/portal-last";
+import {
+  PROFILE_PHOTO_CHANGED,
+  readProfilePhoto,
+} from "@/lib/profile-photo";
 import type { Role } from "@/lib/types";
 
 const buyerNav = [
@@ -71,14 +76,23 @@ export function PortalShell({
   const deal = useAppData((s) => s.deal);
   const dealId = useAppData((s) => s.dealId);
   const documents = useAppData((s) => s.documents);
-  const financingPathPref = useAppData((s) => s.user.financingPath);
+  const user = useAppData((s) => s.user);
+  const financingPathPref = user.financingPath;
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const mode = chrome ?? role;
 
   useEffect(() => {
     if (mode === "buyer" || mode === "seller") setLastPortal(mode);
   }, [mode]);
+
+  useEffect(() => {
+    const sync = () => setPhotoUrl(readProfilePhoto(user.id, user.email));
+    sync();
+    window.addEventListener(PROFILE_PHOTO_CHANGED, sync);
+    return () => window.removeEventListener(PROFILE_PHOTO_CHANGED, sync);
+  }, [user.id, user.email]);
 
   const links = mode === "broker" ? brokerNav : mode === "buyer" ? buyerNav : sellerNav;
   const homeHref = mode === "broker" ? "/portal/broker" : `/portal/${role}`;
@@ -166,12 +180,24 @@ export function PortalShell({
               <Link
                 href={profileHref}
                 className={cn(
-                  "flex min-w-0 flex-1 items-center rounded-xl px-3 py-2.5 text-sm font-medium transition",
+                  "flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition",
                   profileActive
                     ? "bg-forest text-cream"
                     : "text-forest hover:bg-warm",
                 )}
               >
+                {photoUrl ? (
+                  <span className="inline-flex h-4 w-4 shrink-0 overflow-hidden rounded-full">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photoUrl}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
+                  </span>
+                ) : (
+                  <UserRound size={16} className="shrink-0 opacity-100" />
+                )}
                 Profile
               </Link>
               <button
@@ -227,10 +253,22 @@ export function PortalShell({
             <Link
               href={profileHref}
               className={cn(
-                "inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-xs font-medium",
+                "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium",
                 profileActive ? "bg-forest text-cream" : "bg-warm text-forest",
               )}
             >
+              {photoUrl ? (
+                <span className="inline-flex h-3.5 w-3.5 shrink-0 overflow-hidden rounded-full">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photoUrl}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                </span>
+              ) : (
+                <UserRound size={14} className="shrink-0 opacity-100" />
+              )}
               Profile
             </Link>
           </div>

@@ -134,7 +134,7 @@ export function ServicesGrid({ role }: { role: Role }) {
         ) : (
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-sm font-semibold text-forest">You&apos;re all set</h4>
+              <h4 className="font-semibold text-forest">You&apos;re all set</h4>
               <p className="text-xs text-muted"></p>
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

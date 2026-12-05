@@ -19,10 +19,12 @@
     "check:production": "node scripts/production-check.mjs",
     "rehearse:r5": "node scripts/rehearse-r5.mjs",
     "fixture:contract": "node scripts/generate-sample-contract.mjs",
+    "score:extraction": "node scripts/score-extraction.mjs",
     "types": "supabase gen types typescript --linked > src/lib/database.types.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.3.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1185.0",
     "@dropbox/sign": "^1.15.0",
     "@radix-ui/react-dialog": "^1.3.1",
     "@supabase/ssr": "^0.12.7",

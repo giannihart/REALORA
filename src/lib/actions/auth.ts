@@ -24,11 +24,14 @@ export async function signUpAction(
     return fail("unavailable", "Sign-up runs in supabase mode.");
   }
 
-  const name = input.name.trim();
+  const name = input.name.trim().replace(/\s+/g, " ");
   const email = input.email.trim().toLowerCase();
   const password = input.password;
+  const nameParts = name.split(" ").filter(Boolean);
 
-  if (!name) return fail("validation", "Enter your name.");
+  if (nameParts.length < 2) {
+    return fail("validation", "Enter your first and last name.");
+  }
   if (!email || !email.includes("@")) return fail("validation", "Enter a valid email.");
   if (password.length < 8) {
     return fail("validation", "Use at least 8 characters for your password.");

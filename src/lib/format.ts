@@ -40,6 +40,28 @@ export function formatNumber(value: number): string {
   return new Intl.NumberFormat("en-US").format(value);
 }
 
+/** Title-case a person name for profile display (keeps hyphens / apostrophes). */
+export function formatPersonName(name: string): string {
+  const trimmed = name.trim().replace(/\s+/g, " ");
+  if (!trimmed) return "";
+  return trimmed
+    .split(" ")
+    .map((part) =>
+      part
+        .split("-")
+        .map((chunk) =>
+          chunk
+            .split("'")
+            .map((bit) =>
+              bit ? bit.charAt(0).toUpperCase() + bit.slice(1).toLowerCase() : bit,
+            )
+            .join("'"),
+        )
+        .join("-"),
+    )
+    .join(" ");
+}
+
 /** USPS-style street-type abbreviations for card/list address lines. */
 const STREET_TYPE_ABBREVIATIONS: Array<[RegExp, string]> = [
   [/\bStreets\b/gi, "Sts"],
