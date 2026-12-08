@@ -15,8 +15,8 @@ import {
   recordModelCall,
 } from "@/lib/services/model-instrumentation";
 import {
-  CLAUDE_MODEL_ID,
   completeCapability,
+  resolveClaudeModelId,
 } from "@/lib/services/model-router";
 
 export {
@@ -69,9 +69,10 @@ async function extractWithClaude(text: string): Promise<ContractExtraction> {
   ]);
   const Anthropic = (await import("@anthropic-ai/sdk")).default;
   const client = new Anthropic({ apiKey: key });
+  const modelId = resolveClaudeModelId();
   const started = Date.now();
   const message = await client.messages.create({
-    model: "claude-3-5-sonnet-20241022",
+    model: modelId,
     max_tokens: 2000,
     system: SCHEMA_INSTRUCTIONS,
     messages: [
@@ -89,7 +90,7 @@ async function extractWithClaude(text: string): Promise<ContractExtraction> {
   await recordModelCall({
     capability: "extract",
     provider: "claude",
-    modelId: CLAUDE_MODEL_ID,
+    modelId,
     promptVersion: EXTRACTION_PROMPT_VERSION,
     inputHash,
     inputTokens,

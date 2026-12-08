@@ -8,6 +8,7 @@ import {
   listingFactText,
   type ChatTurn,
 } from "@/lib/listing-chat";
+import { resolveClaudeModelId } from "@/lib/services/model-router";
 import type { Listing } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +52,7 @@ async function modelReply(listing: Listing, message: string, history: ChatTurn[]
       content: turn.content,
     }));
     const response = await client.messages.create({
-      model: "claude-3-5-sonnet-20241022",
+      model: resolveClaudeModelId(),
       max_tokens: 400,
       system: `${LISTING_CHAT_SYSTEM}\n\nListing facts:\n${listingFactText(listing)}`,
       messages: [...prior, { role: "user", content: message }],

@@ -15,7 +15,14 @@ import {
 
 export type { ModelCapability, ModelProvider };
 
-export const CLAUDE_MODEL_ID = "claude-3-5-sonnet-20241022";
+/** Default Claude model. Override with CLAUDE_MODEL_ID (same pattern as MODEL_ROUTER_*). */
+export const DEFAULT_CLAUDE_MODEL_ID = "claude-sonnet-5-5";
+
+/** Resolved Claude model id for every Anthropic call site. */
+export function resolveClaudeModelId(): string {
+  const override = process.env.CLAUDE_MODEL_ID?.trim();
+  return override || DEFAULT_CLAUDE_MODEL_ID;
+}
 
 const DEFAULT_PROVIDER: Record<ModelCapability, ModelProvider> = {
   extract: "claude",
@@ -75,9 +82,10 @@ async function completeWithClaude(req: CompleteRequest): Promise<RawComplete> {
   }
   const Anthropic = (await import("@anthropic-ai/sdk")).default;
   const client = new Anthropic({ apiKey: key });
+  const modelId = resolveClaudeModelId();
   const started = Date.now();
   const message = await client.messages.create({
-    model: CLAUDE_MODEL_ID,
+    model: modelId,
     max_tokens: req.maxTokens ?? 2000,
     system: req.system,
     messages: [{ role: "user", content: req.user }],
@@ -87,7 +95,7 @@ async function completeWithClaude(req: CompleteRequest): Promise<RawComplete> {
   const text = block && "text" in block ? block.text : "";
   return {
     text,
-    modelId: CLAUDE_MODEL_ID,
+    modelId,
     inputTokens: message.usage?.input_tokens ?? 0,
     outputTokens: message.usage?.output_tokens ?? 0,
     cachedInputTokens: 0,
@@ -174,7 +182,7 @@ export async function completeCapability(
     await recordModelCall({
       capability: req.capability,
       provider,
-      modelId: provider === "ergo" ? ERGO_MODEL_ID : CLAUDE_MODEL_ID,
+      modelId: provider === "ergo" ? ERGO_MODEL_ID : resolveClaudeModelId(),
       promptVersion: req.promptVersion,
       inputHash,
       inputTokens: 0,

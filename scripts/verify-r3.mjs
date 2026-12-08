@@ -169,8 +169,10 @@ async function extractWithClaude(text) {
   if (!key) return null;
   const Anthropic = (await import("@anthropic-ai/sdk")).default;
   const client = new Anthropic({ apiKey: key });
+  const claudeModelId =
+    process.env.CLAUDE_MODEL_ID?.trim() || "claude-sonnet-5-5";
   const message = await client.messages.create({
-    model: "claude-3-5-sonnet-20241022",
+    model: claudeModelId,
     max_tokens: 2000,
     temperature: 0,
     system: SCHEMA_INSTRUCTIONS,
@@ -459,7 +461,9 @@ async function main() {
   let extractSource = "unavailable (ANTHROPIC_API_KEY unset)";
   try {
     extracted = await extractWithClaude(text);
-    if (extracted) extractSource = "claude-3-5-sonnet-20241022";
+    if (extracted) {
+      extractSource = process.env.CLAUDE_MODEL_ID?.trim() || "claude-sonnet-5-5";
+    }
   } catch (err) {
     extractSource = `claude error: ${err instanceof Error ? err.message : String(err)}`;
   }

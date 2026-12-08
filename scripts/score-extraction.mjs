@@ -28,7 +28,9 @@ function loadEnv() {
 loadEnv();
 
 const EXTRACTION_PROMPT_VERSION = "contract-extract-v1";
-const CLAUDE_MODEL_ID = "claude-3-5-sonnet-20241022";
+/** Same default / override as src/lib/services/model-router.ts resolveClaudeModelId(). */
+const CLAUDE_MODEL_ID =
+  process.env.CLAUDE_MODEL_ID?.trim() || "claude-sonnet-5-5";
 const ERGO_MODEL_ID = "amazon.ergo-1.0";
 
 const SCHEMA_INSTRUCTIONS = `Extract a New York residential contract of sale into JSON.
@@ -329,23 +331,43 @@ function printProvider(name, ground, result) {
   if (!result.available) {
     console.log("status: UNAVAILABLE");
     console.log(`reason: ${result.error ?? "unknown"}`);
-    return { available: false };
+    return { available: false, wrong: [], highConfidenceMisses: [] };
   }
   let hit = 0;
+  const wrong = [];
+  const highConfidenceMisses = [];
   for (const field of FIELDS) {
     const got = getField(result.extraction, field);
     const want = getField(ground, field);
     const ok = fieldEqual(got, want);
+    // Binary confidence from match (same idea as fieldConfidenceMap in extraction-core).
+    const confidence = ok ? 1 : 0;
     if (ok) hit += 1;
+    else {
+      wrong.push(field);
+      if (confidence >= 0.8) highConfidenceMisses.push(field);
+    }
     console.log(
-      `${ok ? "PASS" : "FAIL"}  ${field.padEnd(32)} got=${JSON.stringify(got)} want=${JSON.stringify(want)}`,
+      `${ok ? "PASS" : "FAIL"}  ${field.padEnd(32)} confidence=${confidence.toFixed(1)} got=${JSON.stringify(got)} want=${JSON.stringify(want)}`,
     );
   }
   const accuracy = hit / FIELDS.length;
   console.log(`accuracy: ${(accuracy * 100).toFixed(1)}% (${hit}/${FIELDS.length})`);
+  console.log(`tokens_in: ${result.inputTokens ?? 0}`);
+  console.log(`tokens_out: ${result.outputTokens ?? 0}`);
   console.log(`cost_usd: ${result.costUsd.toFixed(6)}`);
   console.log(`latency_ms: ${result.latencyMs}`);
-  return { available: true, accuracy };
+  if (wrong.length) {
+    console.log(`wrong_fields: ${wrong.join(", ")}`);
+  }
+  if (highConfidenceMisses.length) {
+    console.log(
+      `high_confidence_misses (>=0.8): ${highConfidenceMisses.join(", ")}`,
+    );
+  } else {
+    console.log("high_confidence_misses (>=0.8): none");
+  }
+  return { available: true, accuracy, wrong, highConfidenceMisses };
 }
 
 async function main() {
