@@ -64,15 +64,13 @@ const persona = Boolean(process.env.PERSONA_API_KEY && process.env.PERSONA_TEMPL
 const stripe = Boolean(process.env.STRIPE_SECRET_KEY);
 const anthropic = Boolean(process.env.ANTHROPIC_API_KEY);
 const resend = Boolean(process.env.RESEND_API_KEY);
-const twilio = Boolean(
-  process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM_NUMBER,
-);
+const bird = Boolean(process.env.BIRD_ACCESS_KEY && process.env.BIRD_FROM_NUMBER);
 
 if (!persona) failures.push("Persona is in mock/unavailable mode (missing API key + template).");
 if (!stripe) failures.push("Stripe is in mock/unavailable mode (missing STRIPE_SECRET_KEY).");
 if (!anthropic) failures.push("Anthropic is unavailable (missing ANTHROPIC_API_KEY).");
 if (!resend) failures.push("Resend is unavailable (missing RESEND_API_KEY).");
-if (!twilio) failures.push("Twilio is unavailable (missing TWILIO_*).");
+if (!bird) failures.push("Bird is unavailable (missing BIRD_ACCESS_KEY / BIRD_FROM_NUMBER).");
 
 if ((process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_test_")) {
   warnings.push("Stripe key is test-mode (sk_test_). Launch flip: live Connect charge.");

@@ -1,0 +1,29 @@
+{
+  "parties": {
+    "seller": "Lumen Nest LLC",
+    "buyer": "Avery Kim"
+  },
+  "premisesAddress": "12 E. 8th St., Unit 3A, NYC 10003",
+  "purchasePriceCents": 95000000,
+  "contractDate": "2026-10-03",
+  "deposit": {
+    "amountCents": 9500000,
+    "holderName": "Eighth Street Law Group"
+  },
+  "financing": {
+    "type": "Jumbo",
+    "mortgageAmountCents": 76000000,
+    "commitmentDeadline": "2026-11-20"
+  },
+  "closing": {
+    "onOrAbout": "2026-12-28",
+    "outsideDate": "2027-01-10"
+  },
+  "contingencies": [
+    { "name": "Mortgage commitment", "date": "2026-11-20" },
+    { "name": "Inspection", "date": "2026-10-17" }
+  ],
+  "condoRider": true,
+  "inclusionsNotes": "Window A/C and blackout shades",
+  "exclusionsNotes": "Seller's bookshelf collection"
+}

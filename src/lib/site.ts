@@ -9,12 +9,8 @@ export function resendConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY);
 }
 
-export function twilioConfigured(): boolean {
-  return Boolean(
-    process.env.TWILIO_ACCOUNT_SID &&
-      process.env.TWILIO_AUTH_TOKEN &&
-      process.env.TWILIO_FROM_NUMBER,
-  );
+export function birdConfigured(): boolean {
+  return Boolean(process.env.BIRD_ACCESS_KEY && process.env.BIRD_FROM_NUMBER);
 }
 
 export function personaConfigured(): boolean {

@@ -1,0 +1,52 @@
+{
+  "fixtures": [
+    {
+      "id": "sample-contract",
+      "messy": false,
+      "dealShape": "Financed condo; conventional mortgage; board + inspection contingencies",
+      "documentCondition": "Clean born-digital baseline (original fixture; untouched)"
+    },
+    {
+      "id": "cash-brownstone",
+      "messy": false,
+      "dealShape": "All-cash 1-family townhouse; financing fields absent",
+      "documentCondition": "Clear labeled sections; cash expressly stated"
+    },
+    {
+      "id": "financed-fha-house",
+      "messy": false,
+      "dealShape": "FHA-financed 2-family house; different lender structure",
+      "documentCondition": "Standard labeled NY residential form"
+    },
+    {
+      "id": "coop-board",
+      "messy": false,
+      "dealShape": "Co-op with board approval; conventional financing; no condo rider",
+      "documentCondition": "Clear co-op proprietary lease language"
+    },
+    {
+      "id": "dense-legalese",
+      "messy": true,
+      "dealShape": "Financed condo; facts buried in long paragraphs",
+      "documentCondition": "Messy — dense legalese, key numbers not on tidy label lines"
+    },
+    {
+      "id": "rider-amendment",
+      "messy": true,
+      "dealShape": "Financed condo; first rider overrides body price, deposit, and closing",
+      "documentCondition": "Messy — rider/amendment page conflicts with body; GT = amended values"
+    },
+    {
+      "id": "absent-fields",
+      "messy": false,
+      "dealShape": "Cash purchase with several schema fields genuinely omitted",
+      "documentCondition": "Minimal form; deposit holder, contingencies, inclusions/exclusions, condo rider silent"
+    },
+    {
+      "id": "spelled-formats",
+      "messy": false,
+      "dealShape": "Financed condo; spelled-out money and informal dates/address",
+      "documentCondition": "Inconsistent formats — words-for-dollars, ordinal dates, abbreviated address"
+    }
+  ]
+}

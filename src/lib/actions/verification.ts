@@ -41,9 +41,7 @@ export async function getPlatformConfigAction(): Promise<
         stripe: Boolean(process.env.STRIPE_SECRET_KEY),
         notifyEmail: Boolean(process.env.RESEND_API_KEY),
         notifySms: Boolean(
-          process.env.TWILIO_ACCOUNT_SID &&
-            process.env.TWILIO_AUTH_TOKEN &&
-            process.env.TWILIO_FROM_NUMBER,
+          process.env.BIRD_ACCESS_KEY && process.env.BIRD_FROM_NUMBER,
         ),
       },
     };

@@ -1,0 +1,29 @@
+{
+  "parties": {
+    "seller": "Beacon Court Owners Corp.",
+    "buyer": "Sara Nguyen"
+  },
+  "premisesAddress": "88 Beacon Court, Unit 6F, Brooklyn, NY 11215",
+  "purchasePriceCents": 195000000,
+  "contractDate": "2026-05-01",
+  "deposit": {
+    "amountCents": 19500000,
+    "holderName": "Beacon Escrow Desk"
+  },
+  "financing": {
+    "type": "Conventional",
+    "mortgageAmountCents": 156000000,
+    "commitmentDeadline": "2026-07-15"
+  },
+  "closing": {
+    "onOrAbout": "2027-03-15",
+    "outsideDate": "2027-03-31"
+  },
+  "contingencies": [
+    { "name": "Mortgage commitment", "date": "2026-07-15" },
+    { "name": "Inspection", "date": "2026-05-20" }
+  ],
+  "condoRider": true,
+  "inclusionsNotes": "Washer and dryer in unit",
+  "exclusionsNotes": "None"
+}

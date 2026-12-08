@@ -1,0 +1,29 @@
+{
+  "parties": {
+    "seller": "Helene Marks",
+    "buyer": "Devon Blake"
+  },
+  "premisesAddress": "210 W 70th Street, Apt 12C, New York, NY 10023",
+  "purchasePriceCents": 87500000,
+  "contractDate": "2026-07-20",
+  "deposit": {
+    "amountCents": 8750000,
+    "holderName": "Marks Realty Escrow"
+  },
+  "financing": {
+    "type": "Conventional",
+    "mortgageAmountCents": 70000000,
+    "commitmentDeadline": "2026-09-30"
+  },
+  "closing": {
+    "onOrAbout": "2026-11-01",
+    "outsideDate": "2026-11-15"
+  },
+  "contingencies": [
+    { "name": "Board approval", "date": "2026-09-15" },
+    { "name": "Mortgage commitment", "date": "2026-09-30" }
+  ],
+  "condoRider": false,
+  "inclusionsNotes": "Through-wall AC unit",
+  "exclusionsNotes": "Dining chairs"
+}

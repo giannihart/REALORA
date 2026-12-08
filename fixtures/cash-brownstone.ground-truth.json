@@ -1,0 +1,28 @@
+{
+  "parties": {
+    "seller": "Nora Quill Holdings LLC",
+    "buyer": "Ethan Park"
+  },
+  "premisesAddress": "47 Willow Place, Brooklyn, NY 11201",
+  "purchasePriceCents": 340000000,
+  "contractDate": "2026-09-15",
+  "deposit": {
+    "amountCents": 34000000,
+    "holderName": "Quill & Partners LLP"
+  },
+  "financing": {
+    "type": null,
+    "mortgageAmountCents": null,
+    "commitmentDeadline": null
+  },
+  "closing": {
+    "onOrAbout": "2026-11-15",
+    "outsideDate": "2026-11-30"
+  },
+  "contingencies": [
+    { "name": "Inspection", "date": "2026-09-29" }
+  ],
+  "condoRider": false,
+  "inclusionsNotes": "Built-in bookshelves and garden tools",
+  "exclusionsNotes": "Seller's piano"
+}

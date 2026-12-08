@@ -9,13 +9,28 @@ import {
 
 export const runtime = "nodejs";
 
+type PersonaResource = {
+  type?: string;
+  id?: string;
+  attributes?: Record<string, unknown>;
+};
+
 type PersonaPayload = {
-  data?: {
-    type?: string;
-    id?: string;
-    attributes?: Record<string, unknown>;
+  data?: PersonaResource & {
+    attributes?: Record<string, unknown> & {
+      payload?: { data?: PersonaResource };
+    };
   };
 };
+
+/** Prefer event-envelope inquiry at data.attributes.payload.data; else flat data. */
+function resolveInquiry(data: PersonaPayload["data"]): PersonaResource {
+  const nested = data?.attributes?.payload?.data;
+  if (nested && typeof nested === "object") {
+    return nested;
+  }
+  return data ?? {};
+}
 
 function verifySignature(raw: string, header: string | null): boolean {
   const secret = process.env.PERSONA_WEBHOOK_SECRET;
@@ -38,9 +53,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "invalid signature" }, { status: 401 });
   }
   const body = JSON.parse(raw) as PersonaPayload;
-  const data = body.data ?? {};
-  const attrs = data.attributes ?? {};
-  const inquiryId = typeof data.id === "string" ? data.id : String(attrs["inquiry-id"] ?? "");
+  const inquiry = resolveInquiry(body.data);
+  const attrs = inquiry.attributes ?? {};
+  const inquiryId = typeof inquiry.id === "string" ? inquiry.id : String(attrs["inquiry-id"] ?? "");
   const status = String(attrs.status ?? attrs["status"] ?? "");
   const referenceId = String(attrs["reference-id"] ?? attrs.referenceId ?? "");
   if (!personaStatusApproved(status)) {
@@ -78,7 +93,11 @@ export async function POST(request: Request) {
       inquiry_id: inquiryId,
       status,
       reference_id: referenceId,
-      fields: ["data.id", "data.attributes.status", "data.attributes.reference-id"],
+      fields: [
+        "data.attributes.payload.data.id",
+        "data.attributes.payload.data.attributes.status",
+        "data.attributes.payload.data.attributes.reference-id",
+      ],
     });
   }
 

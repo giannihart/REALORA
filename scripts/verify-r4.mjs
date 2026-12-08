@@ -152,7 +152,7 @@ async function main() {
 
   const keys = {
     resend: Boolean(process.env.RESEND_API_KEY),
-    twilio: Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM_NUMBER),
+    bird: Boolean(process.env.BIRD_ACCESS_KEY && process.env.BIRD_FROM_NUMBER),
     persona: Boolean(process.env.PERSONA_API_KEY && process.env.PERSONA_TEMPLATE_ID),
     stripe: Boolean(process.env.STRIPE_SECRET_KEY),
     cron: Boolean(process.env.CRON_SECRET),
@@ -361,10 +361,22 @@ async function main() {
     persona_inquiry_id: "inq_r4_test",
     method: "persona",
   });
+  // Real Persona webhook shape: event envelope with inquiry nested at
+  // data.attributes.payload.data (not a flat data.attributes.status body).
   const webhookBody = JSON.stringify({
     data: {
-      id: "inq_r4_test",
-      attributes: { status: "completed", "reference-id": personaUserId },
+      type: "event",
+      id: "evt_r4_test",
+      attributes: {
+        name: "inquiry.completed",
+        payload: {
+          data: {
+            type: "inquiry",
+            id: "inq_r4_test",
+            attributes: { status: "completed", "reference-id": personaUserId },
+          },
+        },
+      },
     },
   });
   const tsxPersona = spawnSync(
@@ -379,7 +391,11 @@ async function main() {
     (personaVer?.tier ?? 0) >= 2 && personaVer?.id_status === "approved",
     `tier=${personaVer?.tier} id=${personaVer?.id_status} funds=${personaVer?.funds_status}`,
   );
-  check("webhook fields consumed", true, "data.id, data.attributes.status, data.attributes.reference-id");
+  check(
+    "webhook fields consumed",
+    true,
+    "data.attributes.payload.data.id, …attributes.status, …attributes.reference-id",
+  );
   void webhookBody;
 
   const { data: lincolnProps } = await admin.from("properties").select("id, address_line, acris_payload");
@@ -552,7 +568,9 @@ async function main() {
   check("booking blocked without Stripe connect", !bookable, "vendor-setup state");
 
   console.log("\nTrigger map: offer.submitted → seller-side+AE; offer.accepted|declined|countered → buyer; deal.* / contract.executed / deposit.confirmed / diligence.begun → all parties; task.assigned → owner; document.uploaded → other side+AE (visibility); signature.* → AE+counterparty; message.sent → recipient (1/thread/15min); reminders 48h/24h/due.");
-  console.log("Persona webhook fields: data.id, data.attributes.status, data.attributes['reference-id'].");
+  console.log(
+    "Persona webhook fields: data.attributes.payload.data.id, …attributes.status, …attributes['reference-id'] (event envelope).",
+  );
   console.log("Connect charge model: destination (transfer_data.destination + application_fee_amount=0) so money_events stay on the platform with no v1 cut.");
 
   if (failed) {

@@ -1,0 +1,29 @@
+{
+  "parties": {
+    "seller": "Ashford Line LLC",
+    "buyer": "Mira Chen and Leo Vargas"
+  },
+  "premisesAddress": "55 Pierrepont Street, Apt 9A, Brooklyn, NY 11201",
+  "purchasePriceCents": 168000000,
+  "contractDate": "2026-06-12",
+  "deposit": {
+    "amountCents": 16800000,
+    "holderName": "Pierrepont Counsel LLP"
+  },
+  "financing": {
+    "type": "Conventional",
+    "mortgageAmountCents": 126000000,
+    "commitmentDeadline": "2026-08-28"
+  },
+  "closing": {
+    "onOrAbout": "2026-10-05",
+    "outsideDate": "2026-10-20"
+  },
+  "contingencies": [
+    { "name": "Mortgage commitment", "date": "2026-08-28" },
+    { "name": "Board approval", "date": "2026-08-10" }
+  ],
+  "condoRider": true,
+  "inclusionsNotes": "Kitchen appliances as presently installed",
+  "exclusionsNotes": "Personal artwork in the foyer"
+}

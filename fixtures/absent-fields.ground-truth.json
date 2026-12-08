@@ -1,0 +1,26 @@
+{
+  "parties": {
+    "seller": "Oak & Pine Realty LLC",
+    "buyer": "Jordan Lee"
+  },
+  "premisesAddress": "16 Grove Street, New York, NY 10014",
+  "purchasePriceCents": 210000000,
+  "contractDate": "2026-04-18",
+  "deposit": {
+    "amountCents": null,
+    "holderName": null
+  },
+  "financing": {
+    "type": null,
+    "mortgageAmountCents": null,
+    "commitmentDeadline": null
+  },
+  "closing": {
+    "onOrAbout": "2026-06-30",
+    "outsideDate": "2026-07-15"
+  },
+  "contingencies": [],
+  "condoRider": null,
+  "inclusionsNotes": null,
+  "exclusionsNotes": null
+}

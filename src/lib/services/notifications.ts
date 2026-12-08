@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/lib/database.types";
 import { publicSupabaseUrl } from "@/lib/supabase/env";
 import { renderNotification, type TemplateKey } from "@/lib/templates/notifications";
-import { resendConfigured, twilioConfigured } from "@/lib/site";
+import { birdConfigured, resendConfigured } from "@/lib/site";
 
 type Admin = ReturnType<typeof adminClient>;
 
@@ -145,23 +145,27 @@ export async function deliverLenderPacketEmail(input: {
   }
 }
 
+/**
+ * Bird platform SMS (new API). Free-text send via official SDK:
+ * `bird.sms.send({ to, from, text, category })` → POST /v1/sms/messages.
+ * Docs: https://bird.com/docs/guides/sms/sending-sms
+ * Auth: workspace API key (`bk_{region}_…`) as Bearer; region from key prefix.
+ * Freeform `text` is supported (templates optional). `from` required for free-text.
+ */
 async function sendSms(to: string, body: string): Promise<string | null> {
-  const sid = process.env.TWILIO_ACCOUNT_SID;
-  const token = process.env.TWILIO_AUTH_TOKEN;
-  const from = process.env.TWILIO_FROM_NUMBER;
-  if (!sid || !token || !from) return null;
-  const params = new URLSearchParams({ To: to, From: from, Body: body });
-  const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-    method: "POST",
-    headers: {
-      Authorization: `Basic ${Buffer.from(`${sid}:${token}`).toString("base64")}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: params,
+  const apiKey = process.env.BIRD_ACCESS_KEY?.trim();
+  const from = process.env.BIRD_FROM_NUMBER?.trim();
+  if (!apiKey || !from) return null;
+  const { BirdClient } = await import("@messagebird/sdk");
+  const bird = new BirdClient({ apiKey });
+  const msg = await bird.sms.send({
+    to,
+    from,
+    text: body,
+    // Deadline / deal notifications are operational, not marketing.
+    category: "transactional",
   });
-  const json = (await res.json()) as { sid?: string; message?: string };
-  if (!res.ok) throw new Error(json.message ?? `Twilio ${res.status}`);
-  return json.sid ?? null;
+  return msg.id ?? null;
 }
 
 export async function notify(
@@ -223,7 +227,7 @@ export async function notify(
       });
     }
 
-    if (wantSms && phone && twilioConfigured()) {
+    if (wantSms && phone && birdConfigured()) {
       try {
         const providerId = await sendSms(phone, rendered.sms);
         await logRow(admin, {

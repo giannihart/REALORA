@@ -79,7 +79,7 @@ R4 is live in supabase mode.
 
 ### Notifications
 
-One `notify(userId, templateKey, payload)` call. Email is Resend (`RESEND_API_KEY`); SMS is Twilio (`TWILIO_*`). Missing keys write a `notifications` row with `status: logged_only` and never throw.
+One `notify(userId, templateKey, payload)` call. Email is Resend (`RESEND_API_KEY`); SMS is Bird (`BIRD_ACCESS_KEY`, `BIRD_FROM_NUMBER`). Missing keys write a `notifications` row with `status: logged_only` and never throw.
 
 Deadline reminders: `POST /api/jobs/deadline-reminders` with header `Authorization: Bearer $CRON_SECRET` (or `x-cron-secret`). Idempotent per task + window (48h, 24h, morning of). Daily Vercel cron is in `vercel.json` (`0 13 * * *`). Running the endpoint manually is enough to test.
 
@@ -98,7 +98,7 @@ This is dashboard config only. App notification email is a separate Resend key (
 
 ### Identity verification
 
-Sandbox for R4 testing (`PERSONA_API_KEY`, `PERSONA_TEMPLATE_ID`). Webhook `POST /api/webhooks/persona` consumes `data.id`, `data.attributes.status`, `data.attributes.reference-id`. No key → supabase UI labels **test verification**.
+Sandbox for R4 testing (`PERSONA_API_KEY`, `PERSONA_TEMPLATE_ID`). Webhook `POST /api/webhooks/persona` unwraps Persona's event envelope (`data.attributes.payload.data`) for inquiry id / status / reference-id, and still accepts a flat inquiry body. No key → supabase UI labels **test verification**.
 
 ### Stripe Connect
 
@@ -133,7 +133,7 @@ npm run rehearse:r5
 | `DROPBOX_SIGN_API_KEY` / `DROPBOX_SIGN_CLIENT_ID` | E-sign | Test mode OK through rehearsal; live mode is a launch flip |
 | `ANTHROPIC_API_KEY` | Contract extraction | Real calls; no mock |
 | `RESEND_API_KEY` / `RESEND_FROM` | Notification email | Test domain vs verified sending domain |
-| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM_NUMBER` | SMS | Twilio test vs live number |
+| `BIRD_ACCESS_KEY` / `BIRD_FROM_NUMBER` | SMS | Bird platform `bk_` key + E.164 sender (`from`) |
 | `CRON_SECRET` | `POST /api/jobs/deadline-reminders` | Must not be empty/default in production |
 | `PERSONA_API_KEY` / `PERSONA_TEMPLATE_ID` / `PERSONA_WEBHOOK_SECRET` | ID verification | Sandbox OK for rehearsal; live inquiry is a launch flip |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Connect destination charges | `sk_test_` vs `sk_live_` |

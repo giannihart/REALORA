@@ -1,0 +1,29 @@
+{
+  "parties": {
+    "seller": "Rivera Family Trust",
+    "buyer": "Camille Ortiz"
+  },
+  "premisesAddress": "902 Rogers Avenue, Brooklyn, NY 11226",
+  "purchasePriceCents": 112500000,
+  "contractDate": "2026-08-01",
+  "deposit": {
+    "amountCents": 5625000,
+    "holderName": "Ortiz Closing Counsel P.C."
+  },
+  "financing": {
+    "type": "FHA",
+    "mortgageAmountCents": 101250000,
+    "commitmentDeadline": "2026-10-15"
+  },
+  "closing": {
+    "onOrAbout": "2026-12-10",
+    "outsideDate": "2026-12-20"
+  },
+  "contingencies": [
+    { "name": "FHA appraisal", "date": "2026-09-01" },
+    { "name": "Mortgage commitment", "date": "2026-10-15" }
+  ],
+  "condoRider": false,
+  "inclusionsNotes": "Two refrigerators and basement washer",
+  "exclusionsNotes": "Seller's workshop tools"
+}
