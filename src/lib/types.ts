@@ -289,6 +289,7 @@ export interface Deal {
   inspectionBooked: boolean;
   inspectionReportReviewed: boolean;
   acceptedOfferId: string | null;
+  offerComparisonNote?: string | null;
   preApprovalUploaded: boolean;
   contractDocumentId?: string | null;
   /** Concierge NextStepCards permanently dismissed for this deal. */

@@ -683,12 +683,6 @@ export async function updateListingAction(
 export async function publishListingAction(listingId: string): Promise<ActionResult<AppSnapshot>> {
   try {
     const actor = await requireActor();
-    if ((actor.verification?.tier ?? 0) < 3) {
-      return fail(
-        "tier_too_low",
-        "Verification tier 3 is required to publish a listing.",
-      );
-    }
     const { listing, property } = await resolveListingRow(actor.admin, listingId);
     const { data: deal } = await actor.admin
       .from("deals")
@@ -699,6 +693,23 @@ export async function publishListingAction(listingId: string): Promise<ActionRes
     const parties = await loadParties(actor.admin, deal.id);
     if (!canEditListing(actor, listing, parties)) {
       throw new DealActionError("forbidden", "Only the seller or broker may publish this listing.");
+    }
+    // Tier gate is the listing seller's verification — AE/broker publishes for
+    // them. Caller's own tier is irrelevant (seller My Listing has no Go-live).
+    const sellerId = listing.seller_id;
+    if (!sellerId) {
+      return fail("validation", "This listing has no seller on record.");
+    }
+    const { data: sellerVerification } = await actor.admin
+      .from("verifications")
+      .select("tier")
+      .eq("user_id", sellerId)
+      .maybeSingle();
+    if ((sellerVerification?.tier ?? 0) < 3) {
+      return fail(
+        "tier_too_low",
+        "The seller must reach verification tier 3 before this listing can go live.",
+      );
     }
     if (listing.status !== "draft") {
       throw new DealActionError("wrong_state", "Only a draft listing can be published.");

@@ -78,6 +78,7 @@ export function OffersBoard() {
   const open = ranked.find((o) => o.id === openId) ?? null;
   const topNet = highestNet(rows, listing);
   const strongest = strongestCertaintyLabel(rows);
+  const comparisonNote = deal.offerComparisonNote?.trim() || "";
 
   function openTerms(offer: Offer) {
     setOpenId(offer.id);
@@ -146,6 +147,13 @@ export function OffersBoard() {
           </dl>
         </div>
       </section>
+
+      {comparisonNote ? (
+        <section className="rounded-2xl border border-sky-700/20 bg-sky-50/40 px-5 py-4">
+          <p className="text-xs font-medium text-muted">AE-approved comparison</p>
+          <p className="mt-2 text-sm leading-6 text-forest">{comparisonNote}</p>
+        </section>
+      ) : null}
 
       {rows.length ? (
         <>

@@ -298,6 +298,7 @@ export type SupervisionFile = {
   messages: Tables<"messages">[];
   parties: (Tables<"deal_parties"> & { name: string | null; email: string | null })[];
   offers: Tables<"offers">[];
+  moneyEvents: Tables<"money_events">[];
   listing: Listing | null;
 };
 
@@ -311,14 +312,25 @@ export async function getDealSupervisionAction(dealId: string): Promise<ActionRe
     const { data: property } = listing
       ? await actor.admin.from("properties").select("*").eq("id", listing.property_id).maybeSingle()
       : { data: null };
-    const [{ data: events }, { data: documents }, { data: messages }, { data: parties }, { data: offers }] =
-      await Promise.all([
-        actor.admin.from("events").select("*").eq("deal_id", dealId).order("created_at", { ascending: true }),
-        actor.admin.from("documents").select("*").eq("deal_id", dealId).neq("status", "deleted"),
-        actor.admin.from("messages").select("*").eq("deal_id", dealId).order("created_at", { ascending: true }),
-        actor.admin.from("deal_parties").select("*").eq("deal_id", dealId),
-        actor.admin.from("offers").select("*").eq("deal_id", dealId),
-      ]);
+    const [
+      { data: events },
+      { data: documents },
+      { data: messages },
+      { data: parties },
+      { data: offers },
+      { data: moneyEvents },
+    ] = await Promise.all([
+      actor.admin.from("events").select("*").eq("deal_id", dealId).order("created_at", { ascending: true }),
+      actor.admin.from("documents").select("*").eq("deal_id", dealId).neq("status", "deleted"),
+      actor.admin.from("messages").select("*").eq("deal_id", dealId).order("created_at", { ascending: true }),
+      actor.admin.from("deal_parties").select("*").eq("deal_id", dealId),
+      actor.admin.from("offers").select("*").eq("deal_id", dealId),
+      actor.admin
+        .from("money_events")
+        .select("*")
+        .eq("deal_id", dealId)
+        .order("created_at", { ascending: true }),
+    ]);
     const userIds = [...new Set((parties ?? []).map((p) => p.user_id))];
     const { data: profiles } = userIds.length
       ? await actor.admin.from("profiles").select("id, full_name, email").in("id", userIds)
@@ -340,6 +352,7 @@ export async function getDealSupervisionAction(dealId: string): Promise<ActionRe
           email: profileById.get(p.user_id)?.email ?? null,
         })),
         offers: offers ?? [],
+        moneyEvents: moneyEvents ?? [],
         listing: listing && property ? listingFromRows(listing, property) : null,
       },
     };

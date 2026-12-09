@@ -76,6 +76,12 @@ export function hasRole(
   return parties.some((p) => p.user_id === userId && roles.includes(p.role));
 }
 
+/** Deal-scoped proposals must carry a deal_id (portfolio digests may be null). */
+export function requireDealId(dealId: string | null | undefined, label = "Proposal"): string {
+  if (!dealId) throw new DealActionError("validation", `${label} requires a deal_id.`);
+  return dealId;
+}
+
 export async function insertEvent(
   admin: Actor["admin"],
   dealId: string | null,

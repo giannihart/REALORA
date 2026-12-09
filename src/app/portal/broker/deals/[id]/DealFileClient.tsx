@@ -3,7 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { BrokerFeePanel } from "@/components/portal/BrokerFeePanel";
 import { BrokerListingEditor } from "@/components/portal/BrokerListingEditor";
+import { ComplianceFlagsPanel } from "@/components/portal/ComplianceFlagsPanel";
+import { DealCoordinatorPanel } from "@/components/portal/DealCoordinatorPanel";
+import { IntakeAgentPanel } from "@/components/portal/IntakeAgentPanel";
+import { OfferAnalystPanel } from "@/components/portal/OfferAnalystPanel";
 import { Button } from "@/components/ui/Button";
 import {
   addSupervisionNoteAction,
@@ -11,8 +16,22 @@ import {
   unpauseDealAction,
   type SupervisionFile,
 } from "@/lib/actions/broker";
+import type { Tables } from "@/lib/database.types";
+import { INTAKE_AGENT_PROMPT_VERSION } from "@/lib/services/intake-agent-types";
 
-export function DealFileClient({ file }: { file: SupervisionFile }) {
+function isIntakeAgentProposal(row: Tables<"agent_proposals">) {
+  return (
+    row.kind === "intake_summary" || row.prompt_version === INTAKE_AGENT_PROMPT_VERSION
+  );
+}
+
+export function DealFileClient({
+  file,
+  proposals = [],
+}: {
+  file: SupervisionFile;
+  proposals?: Tables<"agent_proposals">[];
+}) {
   const router = useRouter();
   const [reason, setReason] = useState(file.pausedReason ?? "");
   const [note, setNote] = useState("");
@@ -62,6 +81,40 @@ export function DealFileClient({ file }: { file: SupervisionFile }) {
           Print file
         </Button>
       </div>
+
+      <IntakeAgentPanel
+        intakeId={file.deal.id}
+        initialRows={proposals.filter(isIntakeAgentProposal)}
+      />
+
+      <DealCoordinatorPanel
+        dealId={file.deal.id}
+        initialProposals={proposals.filter(
+          (p) =>
+            p.kind !== "compliance_flag" &&
+            p.kind !== "offer_analysis" &&
+            p.kind !== "broker_digest" &&
+            p.kind !== "broker_decision_brief" &&
+            !isIntakeAgentProposal(p),
+        )}
+      />
+
+      <ComplianceFlagsPanel
+        dealId={file.deal.id}
+        initialFlags={proposals.filter((p) => p.kind === "compliance_flag")}
+      />
+
+      <OfferAnalystPanel
+        dealId={file.deal.id}
+        initialRows={proposals.filter((p) => p.kind === "offer_analysis")}
+      />
+
+      <BrokerFeePanel
+        dealId={file.deal.id}
+        dealState={file.deal.state}
+        moneyEvents={file.moneyEvents}
+        documents={file.documents}
+      />
 
       <section className="no-print rounded-2xl border border-line bg-white p-5">
         <h2 className="text-lg font-semibold">Interventions</h2>

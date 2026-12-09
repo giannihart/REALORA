@@ -252,24 +252,69 @@ export async function completeServiceJobAction(formData: FormData): Promise<Acti
   }
 }
 
-export async function disburseFeeAction(): Promise<ActionResult<AppSnapshot>> {
+/**
+ * Flip closing fee ledger rows from due → disbursed.
+ * Broker-only; meaningful only after close (post_close) with a due platform_fee.
+ * No Stripe — this is an offline closing-statement status flip.
+ */
+export async function disburseFeeForDeal(actor: Actor, dealId: string): Promise<void> {
+  if (!isStaff(actor)) {
+    throw new DealActionError("forbidden", "Only a broker may mark fees disbursed.");
+  }
+  const { data: deal } = await actor.admin.from("deals").select("id, state").eq("id", dealId).maybeSingle();
+  if (!deal) throw new DealActionError("not_found", "Deal not found.");
+  if (deal.state !== "post_close") {
+    throw new DealActionError(
+      "wrong_state",
+      "Fees can only be marked disbursed after the deal is closed (post_close).",
+    );
+  }
+  const { data: fees } = await actor.admin
+    .from("money_events")
+    .select("id, kind, status, amount_cents")
+    .eq("deal_id", dealId)
+    .in("kind", ["platform_fee", "buyer_agent_fee"]);
+  const due = (fees ?? []).filter((f) => f.status === "due");
+  if (!due.length) {
+    const already = (fees ?? []).some((f) => f.status === "disbursed");
+    throw new DealActionError(
+      "validation",
+      already
+        ? "Closing fees are already marked disbursed."
+        : "No due platform_fee / buyer_agent_fee rows on this deal.",
+    );
+  }
+  await actor.admin
+    .from("money_events")
+    .update({ status: "disbursed" })
+    .eq("deal_id", dealId)
+    .in("kind", ["platform_fee", "buyer_agent_fee"])
+    .eq("status", "due");
+  await actor.admin
+    .from("documents")
+    .update({ status: "disbursed" })
+    .eq("deal_id", dealId)
+    .eq("kind", "fee_invoice");
+  await insertEvent(actor.admin, dealId, actor.userId, "fee.disbursed", {
+    fee_ids: due.map((f) => f.id),
+    kinds: due.map((f) => f.kind),
+    amount_cents: due.reduce((sum, f) => sum + Number(f.amount_cents ?? 0), 0),
+  });
+}
+
+export async function disburseFeeAction(dealIdArg?: string): Promise<ActionResult<AppSnapshot>> {
   try {
     const actor = await requireActor();
-    if (!isStaff(actor)) throw new DealActionError("forbidden", "Only a broker may mark fees disbursed.");
-    const snap = await getSnapshotAction();
-    if (!snap.ok || !snap.data.dealId) throw new DealActionError("not_found", "Deal not found.");
-    const dealId = snap.data.dealId;
-    await actor.admin
-      .from("money_events")
-      .update({ status: "disbursed" })
-      .eq("deal_id", dealId)
-      .in("kind", ["platform_fee", "buyer_agent_fee"]);
-    await actor.admin
-      .from("documents")
-      .update({ status: "disbursed" })
-      .eq("deal_id", dealId)
-      .eq("kind", "fee_invoice");
-    await insertEvent(actor.admin, dealId, actor.userId, "fee.disbursed", {});
+    const dealId =
+      dealIdArg ??
+      (await (async () => {
+        const snap = await getSnapshotAction();
+        if (!snap.ok || !snap.data.dealId) {
+          throw new DealActionError("not_found", "Deal not found.");
+        }
+        return snap.data.dealId;
+      })());
+    await disburseFeeForDeal(actor, dealId);
     return fresh();
   } catch (error) {
     return wrapError(error);

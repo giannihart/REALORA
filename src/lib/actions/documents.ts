@@ -242,9 +242,20 @@ export async function uploadDealDocumentAction(formData: FormData): Promise<Acti
   }
 }
 
-/** Ensure a non-marketplace prep deal exists so vault uploads work before an offer. */
+/**
+ * Ensure a non-marketplace prep deal exists so vault uploads work before an offer.
+ *
+ * Live `documents.deal_id` is still NOT NULL until migration 0020. Prep deals are
+ * the bridge. They must be per-buyer: a shared address_line "Buyer prep workspace"
+ * / zip 10001 collided on properties_address_line_zip_key (Golden Path Dec 8).
+ *
+ * Snapshot already excludes buyerPrep deals from the active transaction deal and
+ * still merges their documents via the caller's deal_parties.
+ */
 async function ensureBuyerPrepDealId(actor: Actor): Promise<string> {
   const slug = `buyer-prep-${actor.userId}`;
+  const addressLine = `Buyer prep workspace (${actor.userId})`;
+
   const { data: parties } = await actor.admin
     .from("deal_parties")
     .select("deal_id")
@@ -277,62 +288,111 @@ async function ensureBuyerPrepDealId(actor: Actor): Promise<string> {
     if (payload.slug === slug || payload.buyerPrep === true) return deal.id;
   }
 
-  const { data: property, error: propErr } = await actor.admin
+  // Prefer an already-created per-buyer prep property (idempotent retry / re-link).
+  const { data: existingProp } = await actor.admin
     .from("properties")
-    .insert({
-      address_line: "Buyer prep workspace",
-      city: "New York",
-      state: "NY",
-      zip: "10001",
-      borough: "Manhattan",
-      beds: 0,
-      baths: 0,
-      sqft: 0,
-      property_type: "Condo",
-      acris_payload: {
-        slug,
-        buyerPrep: true,
-        marketplace: false,
-        title: "Buyer prep workspace",
-      } as Json,
-    })
     .select("id")
-    .single();
-  if (propErr || !property) {
-    throw new DealActionError("validation", propErr?.message ?? "Could not create prep workspace.");
+    .eq("address_line", addressLine)
+    .maybeSingle();
+  let propertyId = existingProp?.id ?? null;
+  if (!propertyId) {
+    const { data: property, error: propErr } = await actor.admin
+      .from("properties")
+      .insert({
+        address_line: addressLine,
+        city: "New York",
+        state: "NY",
+        zip: "10001",
+        borough: "Manhattan",
+        beds: 0,
+        baths: 0,
+        sqft: 0,
+        property_type: "Condo",
+        acris_payload: {
+          slug,
+          buyerPrep: true,
+          marketplace: false,
+          title: "Buyer prep workspace",
+        } as Json,
+      })
+      .select("id")
+      .single();
+    if (propErr || !property) {
+      throw new DealActionError(
+        "validation",
+        propErr?.message ?? "Could not create prep workspace.",
+      );
+    }
+    propertyId = property.id;
   }
-  const { data: listing, error: listErr } = await actor.admin
+
+  const { data: existingListing } = await actor.admin
     .from("listings")
-    .insert({
-      property_id: property.id,
-      seller_id: actor.userId,
-      status: "draft",
-      price_cents: 0,
-      media: [],
-    })
     .select("id")
-    .single();
-  if (listErr || !listing) {
-    throw new DealActionError("validation", listErr?.message ?? "Could not create prep listing.");
+    .eq("property_id", propertyId)
+    .maybeSingle();
+  let listingId = existingListing?.id ?? null;
+  if (!listingId) {
+    const { data: listing, error: listErr } = await actor.admin
+      .from("listings")
+      .insert({
+        property_id: propertyId,
+        seller_id: actor.userId,
+        status: "draft",
+        price_cents: 0,
+        media: [],
+      })
+      .select("id")
+      .single();
+    if (listErr || !listing) {
+      throw new DealActionError(
+        "validation",
+        listErr?.message ?? "Could not create prep listing.",
+      );
+    }
+    listingId = listing.id;
   }
-  const { data: deal, error: dealErr } = await actor.admin
+
+  const { data: existingDeal } = await actor.admin
     .from("deals")
-    .insert({ listing_id: listing.id, state: "tours_offers" })
     .select("id")
-    .single();
-  if (dealErr || !deal) {
-    throw new DealActionError("validation", dealErr?.message ?? "Could not create prep deal.");
+    .eq("listing_id", listingId)
+    .maybeSingle();
+  let dealId = existingDeal?.id ?? null;
+  if (!dealId) {
+    const { data: deal, error: dealErr } = await actor.admin
+      .from("deals")
+      .insert({ listing_id: listingId, state: "tours_offers" })
+      .select("id")
+      .single();
+    if (dealErr || !deal) {
+      throw new DealActionError(
+        "validation",
+        dealErr?.message ?? "Could not create prep deal.",
+      );
+    }
+    dealId = deal.id;
   }
+
   await actor.admin.from("deal_parties").upsert({
-    deal_id: deal.id,
+    deal_id: dealId,
     user_id: actor.userId,
     role: "buyer",
     side: "buyer",
   });
-  return deal.id;
+  return dealId;
 }
 
-/** Pre-offer PoF / pre-approval upload into the buyer's prep vault workspace. */
+/**
+ * Pre-offer PoF / pre-approval upload into the buyer's prep vault.
+ *
+ * Preferred write: deal_id null (snapshot merges `uploader_id = me AND deal_id IS NULL`).
+ * Until migration 0020 drops NOT NULL on documents.deal_id, fall back to a per-buyer
+ * prep deal — never a shared "Buyer prep workspace" address (GP Dec 8 collision).
+ *
+ * Upload alone never flips preapproval_* or funds_status — AE confirm owns verification.
+ * Document status "For review" → buyer readiness surfaces as "Under review".
+ */
 export async function uploadBuyerFinancingDocumentAction(
   formData: FormData,
 ): Promise<ActionResult<AppSnapshot>> {
@@ -350,7 +410,6 @@ export async function uploadBuyerFinancingDocumentAction(
     if (!ALLOWED_TYPES.has(type) && !file.name.toLowerCase().match(/\.(pdf|png|jpe?g|heic|heif)$/)) {
       return fail("validation", "PDF, PNG, JPEG, or HEIC only.");
     }
-    const dealId = await ensureBuyerPrepDealId(actor);
     const id = crypto.randomUUID();
     const filename = safeFilename(file.name);
     const path = `buyer/${actor.userId}/${id}/${filename}`;
@@ -361,19 +420,41 @@ export async function uploadBuyerFinancingDocumentAction(
       upsert: false,
     });
     if (upErr) throw new DealActionError("validation", upErr.message);
-    const { error } = await actor.admin.from("documents").insert({
+
+    const docName =
+      label || (kind === "proof_of_funds" ? "Proof of funds" : "Pre-approval letter");
+    const baseRow = {
       id,
-      deal_id: dealId,
       uploader_id: actor.userId,
-      name:
-        label ||
-        (kind === "proof_of_funds" ? "Proof of funds" : "Pre-approval letter"),
+      name: docName,
       kind,
       storage_path: path,
-      status: "Pending",
-      visibility: "buyer_side",
+      status: "For review",
+      visibility: "buyer_side" as const,
+    };
+
+    let dealId: string | null = null;
+    let { error } = await actor.admin.from("documents").insert({
+      ...baseRow,
+      deal_id: null,
     });
+    if (error && /null value in column ["']?deal_id["']?/i.test(error.message)) {
+      // Live schema still NOT NULL — use per-buyer prep deal (unique address).
+      dealId = await ensureBuyerPrepDealId(actor);
+      ({ error } = await actor.admin.from("documents").insert({
+        ...baseRow,
+        deal_id: dealId,
+      }));
+    }
     if (error) throw new DealActionError("validation", error.message);
+
+    await insertEvent(actor.admin, dealId, actor.userId, "document.uploaded", {
+      document_id: id,
+      name: docName,
+      kind,
+      visibility: "buyer_side",
+      financing: true,
+    });
     return fresh();
   } catch (error) {
     return wrapError(error);

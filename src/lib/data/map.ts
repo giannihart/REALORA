@@ -271,6 +271,7 @@ export function dealFromRows(
     inspectionReportReviewed:
       inspectionReportReviewed || extra.inspectionReportReviewed === true,
     acceptedOfferId: acceptedOfferSlug,
+    offerComparisonNote: deal.offer_comparison_ai_note ?? null,
     preApprovalUploaded: extra.preApprovalUploaded === true,
     contractDocumentId: deal.contract_document_id,
   };

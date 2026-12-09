@@ -292,6 +292,7 @@ export type Database = {
             | "fell_through";
           fell_through_reason: string | null;
           contract_document_id: string | null;
+          offer_comparison_ai_note: string | null;
           paused: boolean;
           paused_reason: string | null;
           created_at: string;
@@ -315,6 +316,7 @@ export type Database = {
             | "fell_through";
           fell_through_reason?: string | null;
           contract_document_id?: string | null;
+          offer_comparison_ai_note?: string | null;
           paused?: boolean;
           paused_reason?: string | null;
           created_at?: string;
@@ -338,6 +340,7 @@ export type Database = {
             | "fell_through";
           fell_through_reason?: string | null;
           contract_document_id?: string | null;
+          offer_comparison_ai_note?: string | null;
           paused?: boolean;
           paused_reason?: string | null;
           created_at?: string;
@@ -898,6 +901,87 @@ export type Database = {
           decided_by?: string | null;
           decided_at?: string | null;
           note?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      agent_proposals: {
+        Row: {
+          id: string;
+          deal_id: string | null;
+          kind:
+            | "task"
+            | "comms_draft"
+            | "risk_flag"
+            | "compliance_flag"
+            | "offer_analysis"
+            | "intake_summary"
+            | "broker_digest"
+            | "broker_decision_brief";
+          status: "proposed" | "accepted" | "edited" | "dismissed";
+          payload: Json;
+          edited_payload: Json | null;
+          snapshot_hash: string;
+          model_id: string | null;
+          prompt_version: string;
+          input_hash: string | null;
+          dismiss_reason: string | null;
+          dismiss_category: "false_positive" | "not_applicable" | "accepted_risk" | null;
+          created_by: string | null;
+          decided_by: string | null;
+          decided_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          deal_id?: string | null;
+          kind:
+            | "task"
+            | "comms_draft"
+            | "risk_flag"
+            | "compliance_flag"
+            | "offer_analysis"
+            | "intake_summary"
+            | "broker_digest"
+            | "broker_decision_brief";
+          status?: "proposed" | "accepted" | "edited" | "dismissed";
+          payload?: Json;
+          edited_payload?: Json | null;
+          snapshot_hash: string;
+          model_id?: string | null;
+          prompt_version: string;
+          input_hash?: string | null;
+          dismiss_reason?: string | null;
+          dismiss_category?: "false_positive" | "not_applicable" | "accepted_risk" | null;
+          created_by?: string | null;
+          decided_by?: string | null;
+          decided_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          deal_id?: string | null;
+          kind?:
+            | "task"
+            | "comms_draft"
+            | "risk_flag"
+            | "compliance_flag"
+            | "offer_analysis"
+            | "intake_summary"
+            | "broker_digest"
+            | "broker_decision_brief";
+          status?: "proposed" | "accepted" | "edited" | "dismissed";
+          payload?: Json;
+          edited_payload?: Json | null;
+          snapshot_hash?: string;
+          model_id?: string | null;
+          prompt_version?: string;
+          input_hash?: string | null;
+          dismiss_reason?: string | null;
+          dismiss_category?: "false_positive" | "not_applicable" | "accepted_risk" | null;
+          created_by?: string | null;
+          decided_by?: string | null;
+          decided_at?: string | null;
           created_at?: string;
         };
         Relationships: [];

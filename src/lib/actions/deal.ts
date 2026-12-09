@@ -214,10 +214,13 @@ export async function submitOfferAction(
   }
 }
 
-export async function acceptOfferAction(offerId: string): Promise<ActionResult<AppSnapshot>> {
+export async function acceptOfferAction(
+  offerId: string,
+  dealIdArg?: string,
+): Promise<ActionResult<AppSnapshot>> {
   try {
     const actor = await requireActor();
-    const dealId = await focusedDealId();
+    const dealId = await focusedDealId(dealIdArg);
     const { data: deal } = await actor.admin.from("deals").select("*").eq("id", dealId).single();
     if (!deal) throw new DealActionError("not_found", "Deal not found.");
     assertNotPaused(deal);
@@ -561,13 +564,13 @@ export async function completeTaskAction(taskId: string): Promise<ActionResult<A
   }
 }
 
-export async function advanceClearToCloseAction(): Promise<ActionResult<AppSnapshot>> {
+export async function advanceClearToCloseAction(
+  dealIdArg?: string,
+): Promise<ActionResult<AppSnapshot>> {
   try {
     const actor = await requireActor();
     assertParty(isStaff(actor), "Only a broker may advance to clear to close.");
-    const snap = await getSnapshotAction();
-    if (!snap.ok || !snap.data.dealId) throw new DealActionError("not_found", "Deal not found.");
-    const dealId = snap.data.dealId;
+    const dealId = await focusedDealId(dealIdArg);
     const { data: deal } = await actor.admin.from("deals").select("*").eq("id", dealId).single();
     if (!deal) throw new DealActionError("not_found", "Deal not found.");
     assertState(deal.state, ["diligence"]);
@@ -591,61 +594,94 @@ export async function advanceClearToCloseAction(): Promise<ActionResult<AppSnaps
   }
 }
 
-export async function markClosedAction(): Promise<ActionResult<AppSnapshot>> {
-  try {
-    const actor = await requireActor();
-    assertParty(isStaff(actor), "Only a broker may mark a deal closed.");
-    const snap = await getSnapshotAction();
-    if (!snap.ok || !snap.data.dealId) throw new DealActionError("not_found", "Deal not found.");
-    const dealId = snap.data.dealId;
-    const { data: deal } = await actor.admin.from("deals").select("*").eq("id", dealId).single();
-    if (!deal) throw new DealActionError("not_found", "Deal not found.");
-    assertState(deal.state, ["clear_to_close", "closing"]);
-    const { data: accepted } = await actor.admin
-      .from("offers")
-      .select("*")
-      .eq("deal_id", dealId)
-      .eq("status", "accepted")
-      .maybeSingle();
-    const { data: listing } = await actor.admin
-      .from("listings")
-      .select("*")
-      .eq("id", deal.listing_id)
-      .single();
-    const price = Number(accepted?.price_cents ?? listing?.price_cents ?? 0);
-    const fee = Math.round(price * 0.01);
+/**
+ * Close the deal and mint the Realora 1% fee ledger + PDF invoice.
+ * Fee math unchanged: Math.round(price * 0.01); co-broke adds parallel buyer_agent_fee only.
+ * Idempotent: existing platform_fee short-circuits; DB unique index backs the guard.
+ */
+export async function markClosedForDeal(
+  actor: Awaited<ReturnType<typeof requireActor>>,
+  dealId: string,
+): Promise<{ feeCents: number; reusedExistingFee: boolean }> {
+  assertParty(isStaff(actor), "Only a broker may mark a deal closed.");
+  const { data: deal } = await actor.admin.from("deals").select("*").eq("id", dealId).single();
+  if (!deal) throw new DealActionError("not_found", "Deal not found.");
+  assertState(deal.state, ["clear_to_close", "closing"]);
+
+  const { data: existingFee } = await actor.admin
+    .from("money_events")
+    .select("id, amount_cents")
+    .eq("deal_id", dealId)
+    .eq("kind", "platform_fee")
+    .maybeSingle();
+  if (existingFee) {
+    throw new DealActionError(
+      "validation",
+      "A platform_fee row already exists for this deal — close will not mint a second fee.",
+    );
+  }
+
+  const { data: accepted } = await actor.admin
+    .from("offers")
+    .select("*")
+    .eq("deal_id", dealId)
+    .eq("status", "accepted")
+    .maybeSingle();
+  const { data: listing } = await actor.admin
+    .from("listings")
+    .select("*")
+    .eq("id", deal.listing_id)
+    .single();
+  const price = Number(accepted?.price_cents ?? listing?.price_cents ?? 0);
+  const fee = Math.round(price * 0.01);
+  const { error: feeErr } = await actor.admin.from("money_events").insert({
+    deal_id: dealId,
+    kind: "platform_fee",
+    amount_cents: fee,
+    status: "due",
+    note: "1% REALORA fee",
+  });
+  if (feeErr) {
+    throw new DealActionError(
+      "validation",
+      feeErr.message.includes("money_events_one_platform_fee_per_deal")
+        ? "A platform_fee row already exists for this deal — close will not mint a second fee."
+        : feeErr.message,
+    );
+  }
+  const extra =
+    accepted?.contingencies &&
+    typeof accepted.contingencies === "object" &&
+    !Array.isArray(accepted.contingencies)
+      ? (accepted.contingencies as Record<string, unknown>)
+      : {};
+  const parties = await loadParties(actor.admin, dealId);
+  const hadAgent = extra.has_agent === true || parties.some((p) => p.role === "agent_buyer");
+  if (listing?.buyer_agent_offered && hadAgent) {
     await actor.admin.from("money_events").insert({
       deal_id: dealId,
-      kind: "platform_fee",
+      kind: "buyer_agent_fee",
       amount_cents: fee,
       status: "due",
-      note: "1% REALORA fee",
+      note: "+1% buyer-agent amount",
     });
-    const extra =
-      accepted?.contingencies &&
-      typeof accepted.contingencies === "object" &&
-      !Array.isArray(accepted.contingencies)
-        ? (accepted.contingencies as Record<string, unknown>)
-        : {};
-    const parties = await loadParties(actor.admin, dealId);
-    const hadAgent = extra.has_agent === true || parties.some((p) => p.role === "agent_buyer");
-    if (listing?.buyer_agent_offered && hadAgent) {
-      await actor.admin.from("money_events").insert({
-        deal_id: dealId,
-        kind: "buyer_agent_fee",
-        amount_cents: fee,
-        status: "due",
-        note: "+1% buyer-agent amount",
-      });
-    }
-    await setDealState(actor.admin, dealId, "post_close");
-    await actor.admin
-      .from("listings")
-      .update({ status: "closed", updated_at: new Date().toISOString() })
-      .eq("id", deal.listing_id);
-    await insertEvent(actor.admin, dealId, actor.userId, "deal.closed", { fee_cents: fee });
-    const { generateClosingFeeInvoice } = await import("@/lib/actions/vendor");
-    await generateClosingFeeInvoice(actor, deal, listing, accepted, fee, hadAgent);
+  }
+  await setDealState(actor.admin, dealId, "post_close");
+  await actor.admin
+    .from("listings")
+    .update({ status: "closed", updated_at: new Date().toISOString() })
+    .eq("id", deal.listing_id);
+  await insertEvent(actor.admin, dealId, actor.userId, "deal.closed", { fee_cents: fee });
+  const { generateClosingFeeInvoice } = await import("@/lib/actions/vendor");
+  await generateClosingFeeInvoice(actor, deal, listing, accepted, fee, hadAgent);
+  return { feeCents: fee, reusedExistingFee: false };
+}
+
+export async function markClosedAction(dealIdArg?: string): Promise<ActionResult<AppSnapshot>> {
+  try {
+    const actor = await requireActor();
+    const dealId = await focusedDealId(dealIdArg);
+    await markClosedForDeal(actor, dealId);
     return fresh();
   } catch (error) {
     return wrapError(error);

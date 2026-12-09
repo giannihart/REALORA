@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { BrokerCopilotPanel } from "@/components/portal/BrokerCopilotPanel";
 import { getBrokerOverviewAction } from "@/lib/actions/broker";
+import { listBrokerCopilotProposalsAction } from "@/lib/actions/broker-copilot";
 import { centsToDollars } from "@/lib/data/map";
 
 function money(cents: number) {
@@ -11,11 +13,15 @@ function money(cents: number) {
 }
 
 export default async function BrokerOverviewPage() {
-  const result = await getBrokerOverviewAction();
+  const [result, proposalsRes] = await Promise.all([
+    getBrokerOverviewAction(),
+    listBrokerCopilotProposalsAction(),
+  ]);
   if (!result.ok) {
     return <p className="text-sm text-muted">{result.message}</p>;
   }
   const data = result.data;
+  const proposals = proposalsRes.ok ? proposalsRes.data : [];
   return (
     <div className="space-y-6">
       <div>
@@ -33,6 +39,8 @@ export default async function BrokerOverviewPage() {
           {data.identity.legalName} · License {data.identity.licenseNumber}
         </p>
       )}
+
+      <BrokerCopilotPanel initialRows={proposals} />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <article className="rounded-2xl border border-line bg-white p-5">
