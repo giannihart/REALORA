@@ -1,3 +1,11 @@
+import {
+  BrokerCard,
+  BrokerEmpty,
+  BrokerListRow,
+  BrokerPageHeader,
+  BrokerSection,
+  BrokerStatCard,
+} from "@/components/portal/broker/BrokerUi";
 import { getScorecardAction, type Measured } from "@/lib/actions/scorecard";
 import { centsToDollars } from "@/lib/data/map";
 
@@ -19,82 +27,93 @@ export async function ScorecardView() {
   const result = await getScorecardAction();
   if (!result.ok) return <p className="text-sm text-muted">{result.message}</p>;
   const { listings, deals, portfolio } = result.data;
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">Scorecard</h1>
+    <div className="space-y-5">
+      <BrokerPageHeader title="Scorecard" />
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <BrokerStatCard label="Closes" value={portfolio.closes} />
+        <BrokerStatCard label="Gross fees" value={money(portfolio.grossFeesCents)} />
+        <BrokerStatCard
+          label="Avg days to close"
+          value={shown(portfolio.averageDaysToClose)}
+        />
+        <BrokerStatCard
+          label="Consent rate"
+          value={shown(
+            "unmeasured" in portfolio.consentRate
+              ? portfolio.consentRate
+              : { value: portfolio.consentRate.value * 100 },
+            "%",
+          )}
+        />
       </div>
 
-      <section className="grid gap-4 sm:grid-cols-4">
-        <article className="rounded-2xl border border-line bg-white p-5">
-          <p className="text-xs text-muted">Closes</p>
-          <p className="mt-2 text-2xl font-semibold">{portfolio.closes}</p>
-        </article>
-        <article className="rounded-2xl border border-line bg-white p-5">
-          <p className="text-xs text-muted">Gross fees</p>
-          <p className="mt-2 text-2xl font-semibold">{money(portfolio.grossFeesCents)}</p>
-        </article>
-        <article className="rounded-2xl border border-line bg-white p-5">
-          <p className="text-xs text-muted">Avg days to close</p>
-          <p className="mt-2 text-2xl font-semibold">{shown(portfolio.averageDaysToClose)}</p>
-        </article>
-        <article className="rounded-2xl border border-line bg-white p-5">
-          <p className="text-xs text-muted">Consent rate</p>
-          <p className="mt-2 text-2xl font-semibold">
-            {shown(
-              "unmeasured" in portfolio.consentRate
-                ? portfolio.consentRate
-                : { value: portfolio.consentRate.value * 100 },
-              "%",
-            )}
-          </p>
-        </article>
-      </section>
+      <BrokerSection title="Per listing">
+        {listings.length === 0 ? (
+          <BrokerEmpty>No listing metrics yet.</BrokerEmpty>
+        ) : (
+          <BrokerCard padded={false}>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-line text-xs font-medium text-muted">
+                    <th className="px-4 py-3 pr-4 font-medium">Address</th>
+                    <th className="px-4 py-3 pr-4 font-medium">Intake→live</th>
+                    <th className="px-4 py-3 pr-4 font-medium">Live→close</th>
+                    <th className="px-4 py-3 pr-4 font-medium">Offers</th>
+                    <th className="px-4 py-3 pr-4 font-medium">Win vs list</th>
+                    <th className="px-4 py-3 pr-4 font-medium">Media / campaign</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {listings.map((row) => (
+                    <tr key={row.listingId} className="border-t border-line">
+                      <td className="px-4 py-3 pr-4 font-medium text-forest">
+                        {row.address}
+                      </td>
+                      <td className="px-4 py-3 pr-4 text-muted">
+                        {shown(row.daysIntakeToLive, "d")}
+                      </td>
+                      <td className="px-4 py-3 pr-4 text-muted">
+                        {shown(row.daysLiveToClose, "d")}
+                      </td>
+                      <td className="px-4 py-3 pr-4 text-muted">
+                        {row.offerCount}{" "}
+                        <span className="text-muted/80">(depth {row.offerDepth})</span>
+                      </td>
+                      <td className="px-4 py-3 pr-4 text-muted">
+                        {shown(row.winningVsListPct, "%")}
+                      </td>
+                      <td className="px-4 py-3 pr-4 text-muted">
+                        {money(row.mediaCostCents)} / {money(row.campaignCostCents)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </BrokerCard>
+        )}
+      </BrokerSection>
 
-      <section className="rounded-2xl border border-line bg-white p-5">
-        <h2 className="text-lg font-semibold">Per listing</h2>
-        <div className="mt-3 overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead>
-              <tr className="text-muted">
-                <th className="py-2 pr-4">Address</th>
-                <th className="py-2 pr-4">Intake→live</th>
-                <th className="py-2 pr-4">Live→close</th>
-                <th className="py-2 pr-4">Offers</th>
-                <th className="py-2 pr-4">Win vs list</th>
-                <th className="py-2 pr-4">Media / campaign</th>
-              </tr>
-            </thead>
-            <tbody>
-              {listings.map((row) => (
-                <tr key={row.listingId} className="border-t border-line">
-                  <td className="py-2 pr-4">{row.address}</td>
-                  <td className="py-2 pr-4">{shown(row.daysIntakeToLive, "d")}</td>
-                  <td className="py-2 pr-4">{shown(row.daysLiveToClose, "d")}</td>
-                  <td className="py-2 pr-4">
-                    {row.offerCount} (depth {row.offerDepth})
-                  </td>
-                  <td className="py-2 pr-4">{shown(row.winningVsListPct, "%")}</td>
-                  <td className="py-2 pr-4">
-                    {money(row.mediaCostCents)} / {money(row.campaignCostCents)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-line bg-white p-5">
-        <h2 className="text-lg font-semibold">Per deal activity</h2>
-        <ul className="mt-3 space-y-2 text-sm">
-          {deals.map((row) => (
-            <li key={row.dealId}>
-              {row.address}: {row.activityEvents} events, {row.activityTasks} tasks
-            </li>
-          ))}
-        </ul>
-      </section>
+      <BrokerSection title="Per deal activity">
+        {deals.length === 0 ? (
+          <BrokerEmpty>No deal activity yet.</BrokerEmpty>
+        ) : (
+          <ul className="space-y-1.5">
+            {deals.map((row) => (
+              <li key={row.dealId}>
+                <BrokerListRow
+                  title={row.address}
+                  detail={`${row.activityEvents} events · ${row.activityTasks} tasks`}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </BrokerSection>
     </div>
   );
 }

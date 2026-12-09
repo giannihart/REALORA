@@ -1,6 +1,6 @@
 import "server-only";
 import {
-  claudeCostUsd,
+  claudeCostUsdForModel,
   ergoCostUsd,
   hashPromptInput,
   recordModelCall,
@@ -18,10 +18,19 @@ export type { ModelCapability, ModelProvider };
 /** Default Claude model. Override with CLAUDE_MODEL_ID (same pattern as MODEL_ROUTER_*). */
 export const DEFAULT_CLAUDE_MODEL_ID = "claude-sonnet-5-5";
 
+/** Cheapest Haiku-class tier for public FAQ chat only. Agents keep CLAUDE_MODEL_ID. */
+export const DEFAULT_FAQ_CHAT_MODEL_ID = "claude-haiku-4-5";
+
 /** Resolved Claude model id for every Anthropic call site. */
 export function resolveClaudeModelId(): string {
   const override = process.env.CLAUDE_MODEL_ID?.trim();
   return override || DEFAULT_CLAUDE_MODEL_ID;
+}
+
+/** FAQ surface pins its own cheap model — does not change agent routes. */
+export function resolveFaqChatModelId(): string {
+  const override = process.env.FAQ_CHAT_MODEL_ID?.trim();
+  return override || DEFAULT_FAQ_CHAT_MODEL_ID;
 }
 
 const DEFAULT_PROVIDER: Record<ModelCapability, ModelProvider> = {
@@ -29,6 +38,7 @@ const DEFAULT_PROVIDER: Record<ModelCapability, ModelProvider> = {
   draft: "claude",
   summarize: "claude",
   "reason-long-context": "ergo",
+  "faq-chat": "claude",
 };
 
 function envKeyFor(capability: ModelCapability): string {
@@ -54,6 +64,8 @@ export type CompleteRequest = {
   promptVersion: string;
   /** Force a provider (e.g. shadow Ergo) regardless of routing defaults. */
   forceProvider?: ModelProvider;
+  /** Pin a Claude model id for this call only (faq-chat uses Haiku). */
+  modelId?: string;
   meta?: Record<string, unknown>;
 };
 
@@ -82,7 +94,9 @@ async function completeWithClaude(req: CompleteRequest): Promise<RawComplete> {
   }
   const Anthropic = (await import("@anthropic-ai/sdk")).default;
   const client = new Anthropic({ apiKey: key });
-  const modelId = resolveClaudeModelId();
+  const modelId =
+    req.modelId?.trim() ||
+    (req.capability === "faq-chat" ? resolveFaqChatModelId() : resolveClaudeModelId());
   const started = Date.now();
   const message = await client.messages.create({
     model: modelId,
@@ -151,7 +165,11 @@ export async function completeCapability(
             completed.outputTokens,
             completed.cachedInputTokens,
           )
-        : claudeCostUsd(completed.inputTokens, completed.outputTokens);
+        : claudeCostUsdForModel(
+            completed.modelId,
+            completed.inputTokens,
+            completed.outputTokens,
+          );
 
     const result: CompleteResult = {
       ...completed,
@@ -182,7 +200,13 @@ export async function completeCapability(
     await recordModelCall({
       capability: req.capability,
       provider,
-      modelId: provider === "ergo" ? ERGO_MODEL_ID : resolveClaudeModelId(),
+      modelId:
+        provider === "ergo"
+          ? ERGO_MODEL_ID
+          : req.modelId?.trim() ||
+            (req.capability === "faq-chat"
+              ? resolveFaqChatModelId()
+              : resolveClaudeModelId()),
       promptVersion: req.promptVersion,
       inputHash,
       inputTokens: 0,

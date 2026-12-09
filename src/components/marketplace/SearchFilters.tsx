@@ -82,6 +82,8 @@ export function filtersFromSearchParams(sp: { get(name: string): string | null }
     priceCut: sp.get("priceCut") === "1",
     newListing: sp.get("newListing") === "1",
     withinBuyingPower: sp.get("withinBuyingPower") === "1",
+    bedsExact: sp.get("bedsExact") === "1",
+    aiQuery: sp.get("ai")?.trim() || "",
   };
 }
 
@@ -99,6 +101,8 @@ export function searchParamsFromFilters(filters: FilterState): URLSearchParams {
   if (filters.priceCut) params.set("priceCut", "1");
   if (filters.newListing) params.set("newListing", "1");
   if (filters.withinBuyingPower) params.set("withinBuyingPower", "1");
+  if (filters.bedsExact && filters.beds != null) params.set("bedsExact", "1");
+  if (filters.aiQuery.trim()) params.set("ai", filters.aiQuery.trim());
   return params;
 }
 

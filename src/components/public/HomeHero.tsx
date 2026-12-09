@@ -450,23 +450,24 @@ export function HomeHero() {
         {hasFan ? (
           <div
             className={cn(
-              "relative z-20 mt-1 sm:-mt-1 lg:-mt-2",
+              // On ultrawide, ease the pull into the headlines so the fan has more air.
+              "relative z-20 mt-1 sm:-mt-1 lg:-mt-2 2xl:mt-1 min-[1800px]:mt-3",
               fanReady ? "opacity-100" : "opacity-0",
             )}
           >
             <div
               ref={scrollerRef}
-              className="hide-scrollbar overflow-x-auto overscroll-x-contain touch-pan-x px-16 lg:px-24"
+              className="hide-scrollbar overflow-x-auto overscroll-x-contain touch-pan-x px-16 lg:px-24 2xl:px-32 min-[1800px]:px-40"
             >
               {/* Extra bottom padding so fanned rotate/translateY cards are not clipped. */}
-              <div className="flex snap-x snap-mandatory items-end gap-3 pb-24 pt-7 sm:pb-28">
+              <div className="flex snap-x snap-mandatory items-end gap-3 pb-24 pt-7 sm:pb-28 2xl:gap-4 2xl:pb-32 2xl:pt-10 min-[1800px]:gap-5 min-[1800px]:pb-36 min-[1800px]:pt-12">
                 {featured.map((home) => (
                   <div
                     key={home.id}
                     data-fan-card
-                    className="w-[16.5rem] shrink-0 origin-bottom snap-center sm:w-[18rem]"
+                    className="w-[16.5rem] shrink-0 origin-bottom snap-center sm:w-[18rem] 2xl:w-[18.5rem] min-[1800px]:w-[19rem]"
                   >
-                    <PropertyCard listing={home} linked={false} />
+                    <PropertyCard listing={home} linked={false} photoNavClickable={false} />
                   </div>
                 ))}
               </div>
@@ -474,12 +475,12 @@ export function HomeHero() {
             <div
               ref={fadeLeftRef}
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-cream to-transparent opacity-0 transition-opacity duration-200 sm:w-24"
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-cream to-transparent opacity-0 transition-opacity duration-200 sm:w-24 2xl:w-32 min-[1800px]:w-40"
             />
             <div
               ref={fadeRightRef}
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-cream to-transparent opacity-0 transition-opacity duration-200 sm:w-24"
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-cream to-transparent opacity-0 transition-opacity duration-200 sm:w-24 2xl:w-32 min-[1800px]:w-40"
             />
           </div>
         ) : null}
@@ -488,13 +489,15 @@ export function HomeHero() {
           aria-hidden="true"
           className={cn(
             "relative z-30 px-4 text-center font-sans text-[2.75rem] font-semibold leading-[0.88] tracking-[-0.04em] text-forest pointer-events-none sm:text-6xl lg:px-8 lg:text-[7.25rem]",
-            hasFan ? "-mt-14 sm:-mt-16 lg:-mt-20" : "mt-1 sm:mt-2",
+            hasFan
+              ? "-mt-14 sm:-mt-16 lg:-mt-20 2xl:-mt-14 min-[1800px]:-mt-10"
+              : "mt-1 sm:mt-2",
           )}
         >
           buy & sell a home
         </p>
 
-        <div className="mt-8 flex justify-center px-4 lg:mt-10">
+        <div className="mt-8 flex justify-center px-4 lg:mt-10 2xl:mt-12 min-[1800px]:mt-14">
           <HomeSearchBar />
         </div>
       </div>

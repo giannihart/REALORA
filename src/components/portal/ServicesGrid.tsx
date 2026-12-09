@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { Info } from "lucide-react";
 import { ServiceGroup } from "@/components/portal/services/ServiceGroup";
 import { useAppData } from "@/lib/data/use-app-data";
 import { isSupabaseDataMode } from "@/lib/data/mode";
@@ -13,6 +14,9 @@ import {
 import type { Role, ServiceVendor, VendorCategory } from "@/lib/types";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/Badge";
+
+const IDLE_SERVICE_HINT =
+  "No action from you right now. We'll unlock choose / book here when this service is due.";
 
 const CONSUMER_CATEGORIES = new Set<VendorCategory>([
   "Inspector",
@@ -35,9 +39,7 @@ export function ServicesGrid({ role }: { role: Role }) {
   const user = useAppData((s) => s.user);
   const liveVendors = useAppData((s) => s.vendors);
   const selectServiceProvider = useAppData((s) => s.selectServiceProvider);
-  const saveOwnProvider = useAppData((s) => s.saveOwnProvider);
   const bookVendor = useAppData((s) => s.bookVendor);
-  const dismissConcierge = useAppData((s) => s.dismissConcierge);
 
   const vendors = useMemo(() => {
     const raw =
@@ -79,69 +81,46 @@ export function ServicesGrid({ role }: { role: Role }) {
 
       <section className="rounded-2xl border border-line bg-white px-4 py-4 sm:px-5">
         {due ? (
-          <>
-            {due.tier === "concierge" ? (
-              <div className="mb-1 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => {
-                    dismissConcierge(due.category as "Movers" | "Cleaners" | "Locksmith");
-                    toast("Skipped.");
-                  }}
-                  className="text-xs font-medium text-muted underline-offset-2 hover:text-forest hover:underline"
-                >
-                  Skip for now
-                </button>
-              </div>
-            ) : null}
-            {panel.length ? (
-              <ServicePick
-                category={due.category}
-                vendors={panel}
-                snapshot={due.snapshot}
-                interactive={signedIn}
-                setupBlocked={(v) => Boolean(isSupabaseDataMode() && v.setupRequired)}
-                onChoose={(vendorId) => {
-                  selectServiceProvider(due.category, vendorId);
-                  toast("Provider chosen.");
-                }}
-                onSaveOwn={(input) => {
-                  saveOwnProvider(due.category, input);
-                  toast("We'll coordinate with them.");
-                }}
-                onSchedule={(vendorId, date, time) => {
-                  onSchedule(due.category, vendorId, date, time);
-                }}
-              />
-            ) : (
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="text-sm font-semibold text-forest">Choose {due.category}</h4>
-                  <p className="text-xs text-muted">{SERVICE_WHEN[due.category]}</p>
-                </div>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  <div className="rounded-2xl border border-line bg-white p-4 sm:col-span-2 lg:col-span-3">
-                    <p className="text-sm font-medium text-forest">Providers coming online</p>
-                    <p className="mt-0.5 text-xs leading-5 text-muted">
-                      This step is due. Curated providers will appear here as soon as they&apos;re
-                      available.
-                    </p>
-                  </div>
+          panel.length ? (
+            <ServicePick
+              category={due.category}
+              vendors={panel}
+              snapshot={due.snapshot}
+              interactive={signedIn}
+              setupBlocked={(v) => Boolean(isSupabaseDataMode() && v.setupRequired)}
+              onChoose={(vendorId) => {
+                selectServiceProvider(due.category, vendorId);
+                toast("Provider chosen.");
+              }}
+              onSchedule={(vendorId, date, time) => {
+                onSchedule(due.category, vendorId, date, time);
+              }}
+            />
+          ) : (
+            <div>
+              <h4 className="text-sm font-semibold text-forest">Choose {due.category}</h4>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="rounded-2xl border border-line bg-white p-4 sm:col-span-2 lg:col-span-3">
+                  <p className="text-sm font-medium text-forest">Providers coming online</p>
+                  <p className="mt-0.5 text-xs leading-5 text-muted">
+                    This step is due. Curated providers will appear here as soon as they&apos;re
+                    available.
+                  </p>
                 </div>
               </div>
-            )}
-          </>
+            </div>
+          )
         ) : (
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="font-semibold text-forest">You&apos;re all set</h4>
               <p className="text-xs text-muted"></p>
             </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {IDLE_CATEGORIES.map((category) => (
                 <div
                   key={category}
-                  className="flex flex-col rounded-2xl border border-line bg-white p-4 opacity-60"
+                  className="flex min-h-[7.5rem] flex-col rounded-2xl border border-line bg-white p-4 opacity-60"
                 >
                   <div className="flex flex-wrap items-start gap-2">
                     <div className="min-w-0 flex-1">
@@ -152,10 +131,21 @@ export function ServicesGrid({ role }: { role: Role }) {
                     </div>
                     <Badge tone="neutral">Later</Badge>
                   </div>
-                  <p className="mt-3 text-xs leading-5 text-muted">
-                    No action from you right now. We&apos;ll unlock choose / book here when this
-                    service is due.
-                  </p>
+                  <div className="relative mt-auto pt-3">
+                    <button
+                      type="button"
+                      className="group inline-flex text-muted transition hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/30"
+                      aria-label={IDLE_SERVICE_HINT}
+                    >
+                      <Info size={14} strokeWidth={2.2} aria-hidden />
+                      <span
+                        role="tooltip"
+                        className="pointer-events-none absolute bottom-full left-0 z-10 mb-2 w-56 rounded-xl border border-line bg-white px-3 py-2 text-left text-[11px] leading-4 text-forest opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                      >
+                        {IDLE_SERVICE_HINT}
+                      </span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -182,7 +172,6 @@ function ServicePick({
   interactive,
   setupBlocked,
   onChoose,
-  onSaveOwn,
   onSchedule,
 }: {
   category: ConsumerServiceCategory;
@@ -191,20 +180,17 @@ function ServicePick({
   interactive: boolean;
   setupBlocked: (v: ServiceVendor) => boolean;
   onChoose: (vendorId: string) => void;
-  onSaveOwn: (input: import("@/lib/types").OwnProviderDetails) => void;
   onSchedule: (vendorId: string, date: string, time: string) => void;
 }) {
   return (
     <ServiceGroup
       category={category}
-      when={SERVICE_WHEN[category]}
       vendors={vendors}
       snapshot={snapshot}
       interactive={interactive}
       showFee={category === "Inspector"}
       setupBlocked={setupBlocked}
       onChoose={onChoose}
-      onSaveOwn={onSaveOwn}
       onSchedule={onSchedule}
     />
   );

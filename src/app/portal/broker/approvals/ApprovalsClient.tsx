@@ -3,15 +3,22 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { MenuSelect } from "@/components/ui/MenuSelect";
 import { SignatureCapture } from "@/components/esign/SignatureCapture";
+import {
+  BrokerCard,
+  BrokerEmpty,
+  BrokerStateBadge,
+} from "@/components/portal/broker/BrokerUi";
 import { decideApprovalAction } from "@/lib/actions/approvals";
 import {
   executeNativeSignatureAction,
   startListingAgreementCountersignAction,
 } from "@/lib/actions/documents";
 import type { ApprovalPacket } from "@/lib/actions/broker";
+import { formatPrice } from "@/lib/format";
 
 export function ApprovalsClient({
   packets,
@@ -109,47 +116,74 @@ export function ApprovalsClient({
   }
 
   if (!packets.length) {
-    return <p className="text-sm text-muted">No pending approvals.</p>;
+    return <BrokerEmpty>No pending supervision packets.</BrokerEmpty>;
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {packets.map((packet) => {
         const a = packet.approval;
         const isCountersign = a.kind === "listing_agreement_countersign";
         return (
-          <article key={a.id} className="rounded-2xl border border-line bg-white p-5">
-            <p className="text-xs text-muted">{a.kind.replaceAll("_", " ")}</p>
-            <h2 className="mt-1 text-lg font-semibold">{packet.address}</h2>
-            <p className="mt-1 text-sm text-muted">
-              Deal {a.deal_id.slice(0, 8)} · requested by {packet.requestedByName ?? "system"} · {a.status}
-            </p>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <BrokerCard key={a.id}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="neutral">{a.kind.replaceAll("_", " ")}</Badge>
+                  <BrokerStateBadge state={packet.deal.state} />
+                </div>
+                <h3 className="mt-2 text-lg font-semibold tracking-tight text-forest">
+                  {packet.address}
+                </h3>
+                <p className="mt-1 text-xs leading-5 text-muted">
+                  Requested by {packet.requestedByName ?? "system"} · {a.status}
+                </p>
+              </div>
+              <p className="text-sm font-medium tabular-nums text-forest">
+                {formatPrice(packet.listingPriceCents / 100)}
+              </p>
+            </div>
+
+            <div className="mt-4 grid gap-4 border-t border-line pt-4 md:grid-cols-2">
               <div>
-                <p className="text-sm font-medium">Context packet</p>
-                <ul className="mt-2 space-y-1 text-sm text-forest/80">
-                  <li>State: {packet.deal.state}</li>
-                  <li>List: ${(packet.listingPriceCents / 100).toLocaleString()}</li>
+                <p className="text-xs font-medium text-muted">Context</p>
+                <ul className="mt-2 space-y-1.5 text-sm text-forest">
                   <li>
-                    Trigger: {packet.triggeringEvent?.type ?? "-"}{" "}
-                    {packet.triggeringEvent?.created_at
-                      ? `at ${packet.triggeringEvent.created_at}`
-                      : ""}
+                    Trigger{" "}
+                    <span className="text-muted">
+                      {packet.triggeringEvent?.type ?? "—"}
+                      {packet.triggeringEvent?.created_at
+                        ? ` · ${packet.triggeringEvent.created_at}`
+                        : ""}
+                    </span>
                   </li>
                 </ul>
-                <p className="mt-3 text-sm font-medium">Documents</p>
-                <ul className="mt-1 space-y-1 text-sm">
-                  {packet.documents.map((doc) => (
-                    <li key={doc.id}>
-                      {doc.name} · {doc.status}
-                    </li>
-                  ))}
+                <p className="mt-3 text-xs font-medium text-muted">Documents</p>
+                <ul className="mt-2 space-y-1.5">
+                  {packet.documents.length === 0 ? (
+                    <li className="text-sm text-muted">None attached</li>
+                  ) : (
+                    packet.documents.map((doc) => (
+                      <li
+                        key={doc.id}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm"
+                      >
+                        <span className="min-w-0 truncate font-medium text-forest">
+                          {doc.name}
+                        </span>
+                        <Badge tone="neutral">{doc.status}</Badge>
+                      </li>
+                    ))
+                  )}
                 </ul>
               </div>
+
               <div>
-                <p className="text-sm font-medium">System recommendation</p>
-                <pre className="mt-2 overflow-auto rounded-xl bg-warm p-3 text-xs">
-                  {packet.recommendation ? JSON.stringify(packet.recommendation, null, 2) : "None"}
+                <p className="text-xs font-medium text-muted">System recommendation</p>
+                <pre className="mt-2 max-h-40 overflow-auto rounded-xl border border-line bg-warm/60 px-3 py-2 text-xs leading-5 text-forest">
+                  {packet.recommendation
+                    ? JSON.stringify(packet.recommendation, null, 2)
+                    : "None"}
                 </pre>
                 {a.kind === "designated_agency" ? (
                   <div className="mt-3 grid gap-2">
@@ -169,10 +203,10 @@ export function ApprovalsClient({
                     />
                   </div>
                 ) : null}
-                <label className="mt-3 block text-sm">
+                <label className="mt-3 block text-xs font-medium text-muted">
                   Note
                   <textarea
-                    className="mt-1 w-full rounded-xl border border-line px-3 py-2"
+                    className="mt-1.5 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-forest outline-none focus:border-forest"
                     rows={2}
                     value={note[a.id] ?? ""}
                     onChange={(e) => setNote((s) => ({ ...s, [a.id]: e.target.value }))}
@@ -181,27 +215,32 @@ export function ApprovalsClient({
                 <div className="mt-3 flex flex-wrap gap-2">
                   {isCountersign ? (
                     <Button
-                      className="rounded-xl"
+                      variant="lime"
+                      className="rounded-full px-4"
                       disabled={countersignBusy}
                       onClick={() => void openCountersign(packet)}
                     >
                       {countersignBusy ? "Opening…" : "Countersign"}
                     </Button>
                   ) : (
-                    <Button className="rounded-xl" onClick={() => void decide(a.id, "approved", a.kind)}>
+                    <Button
+                      variant="lime"
+                      className="rounded-full px-4"
+                      onClick={() => void decide(a.id, "approved", a.kind)}
+                    >
                       Approve
                     </Button>
                   )}
                   <Button
                     variant="outline"
-                    className="rounded-xl"
+                    className="rounded-full px-4"
                     onClick={() => void decide(a.id, "rejected", a.kind)}
                   >
                     Reject
                   </Button>
                   <Button
                     variant="ghost"
-                    className="rounded-xl"
+                    className="rounded-full px-4"
                     onClick={() => void decide(a.id, "changes_requested", a.kind)}
                   >
                     Request changes
@@ -209,7 +248,7 @@ export function ApprovalsClient({
                 </div>
               </div>
             </div>
-          </article>
+          </BrokerCard>
         );
       })}
 

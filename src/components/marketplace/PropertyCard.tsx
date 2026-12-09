@@ -46,6 +46,7 @@ export function PropertyCard({
   onHighlight,
   withinBuyingPower,
   linked = true,
+  photoNavClickable = true,
 }: {
   listing: Listing;
   selected?: boolean;
@@ -55,6 +56,8 @@ export function PropertyCard({
   withinBuyingPower?: boolean;
   /** When false, the card is display-only (no listing detail links). */
   linked?: boolean;
+  /** When false, photo arrows stay visible but do not cycle images. */
+  photoNavClickable?: boolean;
 }) {
   const sold = listing.status === "closed";
   const labels = sold ? ["Sold"] : listing.badge ? [listing.badge] : [];
@@ -64,6 +67,7 @@ export function PropertyCard({
   const canCycle = photos.length > 1;
 
   function stepPhoto(delta: number, event: MouseEvent) {
+    if (!photoNavClickable) return;
     event.preventDefault();
     event.stopPropagation();
     setPhotoIndex((i) => (i + delta + photos.length) % photos.length);
@@ -135,24 +139,41 @@ export function PropertyCard({
           </button>
         ) : null}
         {canCycle ? (
-          <>
-            <button
-              type="button"
-              aria-label="Previous photo"
-              onClick={(event) => stepPhoto(-1, event)}
-              className="absolute left-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-cream/50 text-forest shadow-sm transition hover:bg-cream"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              aria-label="Next photo"
-              onClick={(event) => stepPhoto(1, event)}
-              className="absolute right-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-cream/50 text-forest shadow-sm transition hover:bg-cream"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </>
+          photoNavClickable ? (
+            <>
+              <button
+                type="button"
+                aria-label="Previous photo"
+                onClick={(event) => stepPhoto(-1, event)}
+                className="absolute left-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-cream/50 text-forest shadow-sm transition hover:bg-cream"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                type="button"
+                aria-label="Next photo"
+                onClick={(event) => stepPhoto(1, event)}
+                className="absolute right-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-cream/50 text-forest shadow-sm transition hover:bg-cream"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </>
+          ) : (
+            <>
+              <span
+                aria-hidden
+                className="pointer-events-none absolute left-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-cream/50 text-forest shadow-sm"
+              >
+                <ChevronLeft size={18} />
+              </span>
+              <span
+                aria-hidden
+                className="pointer-events-none absolute right-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-cream/50 text-forest shadow-sm"
+              >
+                <ChevronRight size={18} />
+              </span>
+            </>
+          )
         ) : null}
       </div>
       <div className="p-3">

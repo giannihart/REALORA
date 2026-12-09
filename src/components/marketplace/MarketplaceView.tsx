@@ -1,10 +1,11 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { rankByDescription } from "@/lib/ai-home-search";
 import { useRequireAccount } from "@/lib/auth/require-account";
+import { rememberBuySearchHref } from "@/lib/buy-search";
 import { useAppData } from "@/lib/data/use-app-data";
 import { isSupabaseDataMode } from "@/lib/data/mode";
 import { queryLiveListingsAction } from "@/lib/actions/listing";
@@ -27,6 +28,7 @@ import { Button } from "@/components/ui/Button";
 import {
   SearchFilters,
   filtersFromSearchParams,
+  searchParamsFromFilters,
   type FilterState,
 } from "./SearchFilters";
 import { MapPanel } from "./MapPanel";
@@ -179,11 +181,16 @@ export function MarketplaceView() {
     () => resolveBuyingCapacity({ user, buyingPower }),
     [user, buyingPower],
   );
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const [filters, setFilters] = useState<FilterState>(() =>
     filtersFromSearchParams(searchParams),
   );
-  const [sort, setSort] = useState<SortId>("price-desc");
+  const [sort, setSort] = useState<SortId>(() => {
+    const raw = searchParams.get("sort");
+    return SORTS.some((s) => s.id === raw) ? (raw as SortId) : "price-desc";
+  });
   const [page, setPage] = useState(1);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [serverRows, setServerRows] = useState<Listing[] | null>(null);
@@ -327,6 +334,20 @@ export function MarketplaceView() {
   useEffect(() => {
     setPage(1);
   }, [filters, sort, boundaryEnabled]);
+
+  // Keep /buy query string + sessionStorage in sync so listing → Back to search
+  // restores the same filters (and browser back works after opening a card).
+  useEffect(() => {
+    const params = searchParamsFromFilters(filters);
+    if (sort !== "price-desc") params.set("sort", sort);
+    const qs = params.toString();
+    const href = qs ? `/buy?${qs}` : "/buy";
+    rememberBuySearchHref(href);
+    if (pathname !== "/buy") return;
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (current === href) return;
+    router.replace(href, { scroll: false });
+  }, [filters, sort, pathname, router]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: 0 });

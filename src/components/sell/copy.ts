@@ -21,7 +21,7 @@ export const FAQ = [
   },
   {
     q: "When do I pay?",
-    a: "Realora’s fee is paid at closing from sale proceeds. There is no upfront listing fee for the brokerage services covered by the 1%.",
+    a: "Realora’s fee is paid at closing from sale proceeds. There is no upfront listing fee for the brokerage services covered by the 1%. The fee is never collected by card on the platform.",
   },
 ] as const;
 

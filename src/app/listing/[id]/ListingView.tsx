@@ -28,6 +28,7 @@ import {
   pricePerSqft,
 } from "@/lib/format";
 import { useRequireAccount } from "@/lib/auth/require-account";
+import { readRememberedBuySearchHref } from "@/lib/buy-search";
 import { isLocalDataMode, isSupabaseDataMode } from "@/lib/data/mode";
 import { useAppData } from "@/lib/data/use-app-data";
 import type { Listing } from "@/lib/types";
@@ -177,11 +178,16 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
     requireAccount(() => toggleSave(listingId));
   const [wizard, setWizard] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [backToSearchHref, setBackToSearchHref] = useState("/buy");
   const expandedMapRef = useRef<GoogleMapHandle | null>(null);
   const [attention, setAttention] = useState<{
     views30d: number;
     saves30d: number;
   } | null>(null);
+
+  useEffect(() => {
+    setBackToSearchHref(readRememberedBuySearchHref());
+  }, []);
 
   useEffect(() => {
     if (!mapOpen) return;
@@ -236,7 +242,7 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
     return (
       <div className="p-10 text-center">
         <p>This listing could not be found.</p>
-        <Button href="/buy" className="mt-4">
+        <Button href={backToSearchHref} className="mt-4">
           Back to search
         </Button>
       </div>
@@ -268,7 +274,7 @@ export function ListingView({ id, initial }: { id: string; initial?: Listing | n
     <div className="bg-cream">
       <div className="mx-auto max-w-6xl px-4 pb-6 pt-3">
         <Button
-          href="/buy"
+          href={backToSearchHref}
           variant="ghost"
           className="mb-3 h-9 px-2.5 text-forest"
         >
@@ -799,12 +805,6 @@ function OfferGuide({
           <p className="max-w-[9.5rem] text-right text-[11px] leading-4 text-muted">
             Based on how your offer sits vs. the value estimate.
           </p>
-        </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line">
-          <div
-            className="h-full rounded-full bg-forest transition-[width] duration-200"
-            style={{ width: `${winChance}%` }}
-          />
         </div>
       </div>
     </div>

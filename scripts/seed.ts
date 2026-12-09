@@ -578,6 +578,7 @@ async function main() {
         price: vendor.price,
         rating: vendor.rating,
         reviews: vendor.reviews,
+        ratingSource: vendor.ratingSource ?? "google",
         blurb: vendor.blurb,
         tier: vendor.tier,
         recommended: Boolean(vendor.recommended),

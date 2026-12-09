@@ -7,10 +7,10 @@ type Variant = "primary" | "lime" | "ghost" | "dark" | "outline";
 const styles: Record<Variant, string> = {
   primary:
     "bg-forest text-cream hover:bg-forest-deep disabled:opacity-50",
-  lime: "bg-lime text-forest hover:brightness-95",
-  ghost: "bg-transparent text-forest hover:bg-warm",
-  dark: "bg-forest-deep text-cream hover:bg-forest",
-  outline: "border border-line bg-white text-forest hover:bg-warm",
+  lime: "bg-lime text-forest hover:brightness-95 disabled:opacity-50 disabled:hover:brightness-100",
+  ghost: "bg-transparent text-forest hover:bg-warm disabled:opacity-50",
+  dark: "bg-forest-deep text-cream hover:bg-forest disabled:opacity-50",
+  outline: "border border-line bg-white text-forest hover:bg-warm disabled:opacity-50",
 };
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {

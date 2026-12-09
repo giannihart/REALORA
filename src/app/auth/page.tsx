@@ -35,7 +35,7 @@ import { hydrateSupabaseStore } from "@/lib/data/supabase-store";
 import { isSeedDevEmail } from "@/lib/auth/seed-accounts";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import type { Role } from "@/lib/types";
-import { cn } from "@/lib/format";
+import { cn, formatPhoneInput } from "@/lib/format";
 
 type Mode = "signin" | "signup" | "forgot" | "verify";
 
@@ -76,6 +76,7 @@ function AuthInner() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [roleChoice, setRoleChoice] = useState<"buyer" | "seller" | null>(null);
@@ -103,6 +104,8 @@ function AuthInner() {
   const [otpCode, setOtpCode] = useState("");
   const [devCode, setDevCode] = useState<string | null>(null);
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const otpVerifyingRef = useRef(false);
+  const otpAutoSubmittedRef = useRef<string | null>(null);
   const otpDigits = useMemo(
     () => Array.from({ length: 6 }, (_, i) => otpCode[i] ?? ""),
     [otpCode],
@@ -198,8 +201,11 @@ function AuthInner() {
     return s ? `/auth?${s}` : "/auth";
   }
 
-  function resolveDestination(role: Role) {
-    return resolveAuthDestination(nextRaw, intentParam, role);
+  function resolveDestination(
+    role: Role,
+    appRole?: "user" | "broker" | "admin" | null,
+  ) {
+    return resolveAuthDestination(nextRaw, intentParam, role, appRole);
   }
 
   async function afterSupabaseSession(role: Role) {
@@ -207,13 +213,16 @@ function AuthInner() {
       email.trim().toLowerCase() || "you@realora.dev",
       role,
     );
-    if (intentLocked) {
-      await setIntentAction(intentLocked);
-    } else if (roleChoice) {
-      await setIntentAction(roleChoice === "seller" ? "selling" : "buying");
+    const { appRole, isBroker } = await hydrateSupabaseStore();
+    // Buyer/seller intent is for consumer accounts only — staff land from profiles.app_role.
+    if (!isBroker) {
+      if (intentLocked) {
+        await setIntentAction(intentLocked);
+      } else if (roleChoice) {
+        await setIntentAction(roleChoice === "seller" ? "selling" : "buying");
+      }
     }
-    await hydrateSupabaseStore();
-    router.push(resolveDestination(role));
+    router.push(resolveDestination(role, appRole));
     router.refresh();
   }
 
@@ -285,6 +294,11 @@ function AuthInner() {
       setError("Enter your first and last name.");
       return;
     }
+    const phoneDigits = phone.replace(/\D/g, "").replace(/^1(?=\d{10})/, "");
+    if (phoneDigits.length !== 10) {
+      setError("Enter a valid 10-digit phone number.");
+      return;
+    }
     if (password.length < 8) {
       setError("Use at least 8 characters for your password.");
       return;
@@ -302,6 +316,7 @@ function AuthInner() {
       const created = await signUpAction({
         name: fullName,
         email,
+        phone,
         password,
         intent: resolvedIntent,
       });
@@ -327,25 +342,50 @@ function AuthInner() {
     }
   }
 
-  async function onVerify(e: React.FormEvent) {
-    e.preventDefault();
+  async function verifyOtp(code = otpCode) {
+    const normalized = code.replace(/\D/g, "").slice(0, 6);
+    if (normalized.length !== 6) return;
+    if (otpVerifyingRef.current) return;
+    otpVerifyingRef.current = true;
     setError("");
     setBusy(true);
     try {
       const verified = await verifyAuthEmailCodeAction({
         email,
         purpose: verifyPurpose,
-        code: otpCode,
+        code: normalized,
       });
       if (!verified.ok) {
         setError(verified.message);
+        // Allow a later edit / re-paste of a different code to auto-retry.
+        otpAutoSubmittedRef.current = normalized;
         return;
       }
       await afterSupabaseSession(pendingRole);
     } finally {
+      otpVerifyingRef.current = false;
       setBusy(false);
     }
   }
+
+  async function onVerify(e: React.FormEvent) {
+    e.preventDefault();
+    await verifyOtp();
+  }
+
+  // Paste or typing the 6th digit → verify without an extra click.
+  useEffect(() => {
+    if (mode !== "verify") return;
+    if (otpCode.length !== 6) {
+      otpAutoSubmittedRef.current = null;
+      return;
+    }
+    if (otpAutoSubmittedRef.current === otpCode) return;
+    otpAutoSubmittedRef.current = otpCode;
+    void verifyOtp(otpCode);
+    // verifyOtp closes over latest email/purpose; otpCode/mode are the triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional auto-submit on complete code
+  }, [otpCode, mode]);
 
   async function onResendCode() {
     setError("");
@@ -572,6 +612,19 @@ function AuthInner() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5"
+            />
+          </label>
+          <label className="block text-sm">
+            Phone
+            <input
+              type="tel"
+              autoComplete="tel"
+              inputMode="tel"
+              required
+              value={phone}
+              onChange={(e) => setPhone(formatPhoneInput(e.target.value))}
+              placeholder=""
               className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5"
             />
           </label>

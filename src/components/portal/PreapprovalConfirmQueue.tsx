@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
+import { BrokerEmpty } from "@/components/portal/broker/BrokerUi";
 import {
   confirmPreApprovalDocsAction,
   listPendingPreapprovalConfirmationsAction,
@@ -81,17 +82,19 @@ export function PreapprovalConfirmQueue() {
   }
 
   if (loading) {
-    return <p className="text-sm text-muted">Loading pre-approval queue…</p>;
-  }
-
-  if (!rows.length) {
     return (
-      <p className="text-sm text-muted">No pre-approval letters awaiting confirmation.</p>
+      <div className="rounded-2xl border border-line bg-white px-5 py-6 text-sm text-muted">
+        Loading pre-approval queue…
+      </div>
     );
   }
 
+  if (!rows.length) {
+    return <BrokerEmpty>No pre-approval letters awaiting confirmation.</BrokerEmpty>;
+  }
+
   return (
-    <ul className="space-y-4">
+    <ul className="space-y-3">
       {rows.map((row) => (
         <li
           key={row.userId}
@@ -99,17 +102,17 @@ export function PreapprovalConfirmQueue() {
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <p className="font-medium text-forest">{row.name}</p>
-              <p className="text-xs text-muted">
+              <p className="text-sm font-medium text-forest">{row.name}</p>
+              <p className="mt-0.5 text-xs leading-5 text-muted">
                 {row.email ?? row.userId} · {row.documentName}
               </p>
             </div>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <label className="block text-sm">
-              <span className="text-muted">Approved amount</span>
+            <label className="block text-xs font-medium text-muted">
+              Approved amount
               <input
-                className="mt-1 h-10 w-full rounded-xl border border-line bg-cream px-3 nums text-sm"
+                className="mt-1.5 h-10 w-full rounded-xl border border-line bg-white px-3 text-sm text-forest outline-none focus:border-forest"
                 inputMode="numeric"
                 placeholder="$ 0"
                 value={
@@ -125,21 +128,21 @@ export function PreapprovalConfirmQueue() {
                 }
               />
             </label>
-            <label className="block text-sm">
-              <span className="text-muted">Lender (from letter)</span>
+            <label className="block text-xs font-medium text-muted">
+              Lender (from letter)
               <input
-                className="mt-1 h-10 w-full rounded-xl border border-line bg-cream px-3 text-sm"
+                className="mt-1.5 h-10 w-full rounded-xl border border-line bg-white px-3 text-sm text-forest outline-none focus:border-forest"
                 value={lender[row.userId] ?? ""}
                 onChange={(e) =>
                   setLender((prev) => ({ ...prev, [row.userId]: e.target.value }))
                 }
               />
             </label>
-            <label className="block text-sm">
-              <span className="text-muted">Confirmation date</span>
+            <label className="block text-xs font-medium text-muted">
+              Confirmation date
               <input
                 type="date"
-                className="mt-1 h-10 w-full rounded-xl border border-line bg-cream px-3 text-sm"
+                className="mt-1.5 h-10 w-full rounded-xl border border-line bg-white px-3 text-sm text-forest outline-none focus:border-forest"
                 value={date[row.userId] ?? ""}
                 onChange={(e) =>
                   setDate((prev) => ({ ...prev, [row.userId]: e.target.value }))
@@ -151,7 +154,7 @@ export function PreapprovalConfirmQueue() {
             <Button
               type="button"
               variant="lime"
-              className="rounded-xl"
+              className="rounded-full px-4"
               disabled={busyId === row.userId}
               onClick={() => void confirm(row)}
             >

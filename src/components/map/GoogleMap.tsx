@@ -168,7 +168,7 @@ export function GoogleMap({
         if (cancelled || !hostRef.current) return;
         const map = new maps.Map(hostRef.current, {
           center: NYC_REGION.center,
-          zoom: single ? 16 : 13,
+          zoom: single ? 15 : 13,
           minZoom: 11,
           maxZoom: 20,
           disableDefaultUI: true,
@@ -260,7 +260,9 @@ export function GoogleMap({
         const first = placed.find((row) => row.coord)?.coord;
         if (first) {
           map.panTo(first);
-          map.setZoom(17);
+          // Listing Location (and other single-pin views): neighborhood context,
+          // not building-level. Initial map zoom is overridden here after geocode.
+          map.setZoom(single ? 15 : 16);
         }
         return;
       }

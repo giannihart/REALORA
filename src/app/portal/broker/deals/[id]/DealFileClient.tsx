@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { toast } from "sonner";
 import { BrokerFeePanel } from "@/components/portal/BrokerFeePanel";
 import { BrokerListingEditor } from "@/components/portal/BrokerListingEditor";
@@ -9,6 +10,15 @@ import { ComplianceFlagsPanel } from "@/components/portal/ComplianceFlagsPanel";
 import { DealCoordinatorPanel } from "@/components/portal/DealCoordinatorPanel";
 import { IntakeAgentPanel } from "@/components/portal/IntakeAgentPanel";
 import { OfferAnalystPanel } from "@/components/portal/OfferAnalystPanel";
+import {
+  BrokerCard,
+  BrokerEmpty,
+  BrokerListRow,
+  BrokerPageHeader,
+  BrokerSection,
+  BrokerStateBadge,
+} from "@/components/portal/broker/BrokerUi";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
   addSupervisionNoteAction,
@@ -68,18 +78,36 @@ export function DealFileClient({
   }
 
   return (
-    <div className="print-file space-y-6">
-      <div className="no-print flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-sans text-2xl font-semibold tracking-tight text-forest">{file.address}</h1>
-          <p className="mt-1 text-sm text-muted">
-            {file.deal.state.replaceAll("_", " ")}
-            {file.paused ? ` · paused: ${file.pausedReason}` : ""}
-          </p>
-        </div>
-        <Button variant="outline" className="rounded-xl" onClick={() => window.print()}>
-          Print file
-        </Button>
+    <div className="print-file space-y-5">
+      <div className="no-print">
+        <p className="mb-3">
+          <Link
+            href="/portal/broker/deals"
+            className="text-sm font-medium text-forest underline-offset-2 hover:underline"
+          >
+            ← Deals
+          </Link>
+        </p>
+        <BrokerPageHeader
+          title={file.address}
+          subtitle={
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <BrokerStateBadge state={file.deal.state} />
+              {file.paused ? (
+                <Badge tone="warn">Paused · {file.pausedReason || "no reason"}</Badge>
+              ) : null}
+            </span>
+          }
+          action={
+            <Button
+              variant="outline"
+              className="rounded-full px-4"
+              onClick={() => window.print()}
+            >
+              Print file
+            </Button>
+          }
+        />
       </div>
 
       <IntakeAgentPanel
@@ -116,92 +144,137 @@ export function DealFileClient({
         documents={file.documents}
       />
 
-      <section className="no-print rounded-2xl border border-line bg-white p-5">
-        <h2 className="text-lg font-semibold">Interventions</h2>
-        {file.paused ? (
-          <Button className="mt-3 rounded-xl" onClick={() => void unpause()}>
-            Unpause deal
-          </Button>
-        ) : (
-          <div className="mt-3 space-y-2">
-            <textarea
-              className="w-full rounded-xl border border-line px-3 py-2 text-sm"
-              rows={2}
-              placeholder="Pause reason"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-            />
-            <Button className="rounded-xl" onClick={() => void pause()}>
-              Pause deal
+      <BrokerSection title="Interventions" className="no-print">
+        <BrokerCard>
+          {file.paused ? (
+            <Button
+              variant="lime"
+              className="rounded-full px-4"
+              onClick={() => void unpause()}
+            >
+              Unpause deal
+            </Button>
+          ) : (
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-muted">
+                Pause reason
+                <textarea
+                  className="mt-1.5 w-full rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-forest"
+                  rows={2}
+                  placeholder="Why this deal is paused"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              </label>
+              <Button className="rounded-full px-4" onClick={() => void pause()}>
+                Pause deal
+              </Button>
+            </div>
+          )}
+          <div className="mt-4 space-y-2 border-t border-line pt-4">
+            <label className="block text-xs font-medium text-muted">
+              Supervision note
+              <textarea
+                className="mt-1.5 w-full rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-forest"
+                rows={2}
+                placeholder="Add a note to the file"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            </label>
+            <Button
+              variant="outline"
+              className="rounded-full px-4"
+              onClick={() => void saveNote()}
+            >
+              Add note
             </Button>
           </div>
-        )}
-        <div className="mt-4 space-y-2">
-          <textarea
-            className="w-full rounded-xl border border-line px-3 py-2 text-sm"
-            rows={2}
-            placeholder="Supervision note"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-          />
-          <Button variant="outline" className="rounded-xl" onClick={() => void saveNote()}>
-            Add note
-          </Button>
-        </div>
-      </section>
+        </BrokerCard>
+      </BrokerSection>
 
       {file.listing ? (
         <BrokerListingEditor listingId={file.listing.id} listing={file.listing} />
       ) : null}
 
-      <section className="rounded-2xl border border-line bg-white p-5">
-        <h2 className="text-lg font-semibold">Parties</h2>
-        <ul className="mt-2 space-y-1 text-sm">
-          {file.parties.map((p) => (
-            <li key={`${p.user_id}-${p.role}`}>
-              {p.name || p.email} · {p.role} ({p.side})
-            </li>
-          ))}
-        </ul>
-      </section>
+      <BrokerSection title="Parties">
+        {file.parties.length === 0 ? (
+          <BrokerEmpty>No parties on this deal.</BrokerEmpty>
+        ) : (
+          <ul className="space-y-1.5">
+            {file.parties.map((p) => (
+              <li key={`${p.user_id}-${p.role}`}>
+                <BrokerListRow
+                  title={p.name || p.email || p.user_id}
+                  detail={`${p.role} · ${p.side}`}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </BrokerSection>
 
-      <section className="rounded-2xl border border-line bg-white p-5">
-        <h2 className="text-lg font-semibold">Events</h2>
-        <ol className="mt-3 space-y-2 text-sm">
-          {file.events.map((ev) => (
-            <li key={ev.id}>
-              <span className="text-muted">{ev.created_at}</span> · {ev.type}
-              {Object.keys(ev.payload ?? {}).length ? (
-                <pre className="mt-1 overflow-auto rounded-lg bg-warm p-2 text-xs">
-                  {JSON.stringify(ev.payload, null, 2)}
-                </pre>
-              ) : null}
-            </li>
-          ))}
-        </ol>
-      </section>
+      <BrokerSection title="Events">
+        {file.events.length === 0 ? (
+          <BrokerEmpty>No events yet.</BrokerEmpty>
+        ) : (
+          <BrokerCard padded={false}>
+            <ol className="divide-y divide-line">
+              {file.events.map((ev) => (
+                <li key={ev.id} className="px-4 py-3 text-sm">
+                  <p className="font-medium text-forest">{ev.type}</p>
+                  <p className="mt-0.5 text-xs text-muted">{ev.created_at}</p>
+                  {Object.keys(ev.payload ?? {}).length ? (
+                    <pre className="mt-2 overflow-auto rounded-xl border border-line bg-warm/60 px-3 py-2 text-xs leading-5">
+                      {JSON.stringify(ev.payload, null, 2)}
+                    </pre>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          </BrokerCard>
+        )}
+      </BrokerSection>
 
-      <section className="rounded-2xl border border-line bg-white p-5">
-        <h2 className="text-lg font-semibold">Documents</h2>
-        <ul className="mt-2 space-y-1 text-sm">
-          {file.documents.map((doc) => (
-            <li key={doc.id}>
-              {doc.name} · {doc.status} · {doc.kind}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <BrokerSection title="Documents">
+        {file.documents.length === 0 ? (
+          <BrokerEmpty>No documents yet.</BrokerEmpty>
+        ) : (
+          <ul className="space-y-1.5">
+            {file.documents.map((doc) => (
+              <li key={doc.id}>
+                <BrokerListRow
+                  title={doc.name}
+                  detail={doc.kind}
+                  badge={<Badge tone="neutral">{doc.status}</Badge>}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </BrokerSection>
 
-      <section className="rounded-2xl border border-line bg-white p-5">
-        <h2 className="text-lg font-semibold">Messages</h2>
-        <ul className="mt-2 space-y-2 text-sm">
-          {file.messages.map((m) => (
-            <li key={m.id}>
-              <span className="text-muted">{m.created_at}</span> · {m.thread_key}: {m.body}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <BrokerSection title="Messages">
+        {file.messages.length === 0 ? (
+          <BrokerEmpty>No messages yet.</BrokerEmpty>
+        ) : (
+          <ul className="space-y-1.5">
+            {file.messages.map((m) => (
+              <li key={m.id}>
+                <BrokerListRow
+                  title={m.thread_key}
+                  detail={
+                    <>
+                      <span className="text-muted">{m.created_at}</span>
+                      <span className="mt-0.5 block text-forest">{m.body}</span>
+                    </>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </BrokerSection>
     </div>
   );
 }

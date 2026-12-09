@@ -7,7 +7,8 @@ export type ModelCapability =
   | "extract"
   | "draft"
   | "summarize"
-  | "reason-long-context";
+  | "reason-long-context"
+  | "faq-chat";
 
 export type ModelCallRecord = {
   type: "model.call";
@@ -37,6 +38,20 @@ export function hashPromptInput(parts: string[]): string {
 /** Claude Sonnet list pricing (approx) for instrumentation when used via router. */
 export function claudeCostUsd(inputTokens: number, outputTokens: number): number {
   return (inputTokens / 1_000_000) * 3 + (outputTokens / 1_000_000) * 15;
+}
+
+/** Claude Haiku-class list pricing (approx) for faq-chat. */
+export function claudeHaikuCostUsd(inputTokens: number, outputTokens: number): number {
+  return (inputTokens / 1_000_000) * 1 + (outputTokens / 1_000_000) * 5;
+}
+
+export function claudeCostUsdForModel(
+  modelId: string,
+  inputTokens: number,
+  outputTokens: number,
+): number {
+  if (/haiku/i.test(modelId)) return claudeHaikuCostUsd(inputTokens, outputTokens);
+  return claudeCostUsd(inputTokens, outputTokens);
 }
 
 /** Bedrock Ergo 1.0: $1/M input, $3/M output, $0.03/M cached input. */

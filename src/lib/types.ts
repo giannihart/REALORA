@@ -215,13 +215,19 @@ export interface DocumentItem {
 
 export type VendorTier = "assigned" | "curated" | "concierge";
 
+/** Where a provider's public star rating comes from (stored on the vendor record). */
+export type VendorRatingSource = "google";
+
 export interface ServiceVendor {
   id: string;
   name: string;
   category: VendorCategory;
   price: number;
+  /** Public star rating from ratingSource (e.g. Google). Not UI-hardcoded. */
   rating: number;
   reviews: number;
+  /** Platform that issued rating / reviews. Drives the badge mark in Services. */
+  ratingSource?: VendorRatingSource;
   blurb: string;
   tier: VendorTier;
   /** Within curated categories. Realora's default pick. */
@@ -313,6 +319,8 @@ export interface UserSession {
   role: Role;
   email: string;
   name: string;
+  /** US phone from profiles.phone (collected at signup). */
+  phone?: string | null;
   verifiedId: boolean;
   verifiedOwnership: boolean;
   id?: string;

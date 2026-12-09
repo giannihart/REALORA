@@ -295,7 +295,7 @@ export function BuyerPreOfferHome() {
                 : "Browse and save. Then hit Buy now when you’re ready."}
             </p>
           </div>
-          <Button href="/buy" variant="lime">
+          <Button href="/buy" variant="outline">
             Browse homes
           </Button>
         </div>

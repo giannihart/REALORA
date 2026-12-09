@@ -17,12 +17,20 @@ import type { Role } from "@/lib/types";
 function ProfileRow({
   label,
   children,
+  wide,
 }: {
   label: string;
   children: React.ReactNode;
+  wide?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
+    <div
+      className={
+        wide
+          ? "grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-x-4 sm:grid-cols-[10rem_minmax(0,1fr)]"
+          : "grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 sm:grid-cols-[7.5rem_minmax(0,1fr)]"
+      }
+    >
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="justify-self-end text-right text-sm font-medium text-forest">
         {children}
@@ -34,13 +42,21 @@ function ProfileRow({
 export function PortalProfileView({ role }: { role: Role | "broker" }) {
   const setRole = useAppData((s) => s.setRole);
   const user = useAppData((s) => s.user);
+  const appRole = useAppData((s) => s.appRole);
+  const brokerage = useAppData((s) => s.brokerage);
   const fileRef = useRef<HTMLInputElement>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [optionsOpen, setOptionsOpen] = useState(false);
 
   const displayName = user.name ? formatPersonName(user.name) : "Your profile";
   const roleLabel =
-    role === "broker" ? "Broker" : role === "buyer" ? "Buyer" : "Seller";
+    role === "broker"
+      ? appRole === "admin"
+        ? "Admin"
+        : "Broker"
+      : role === "buyer"
+        ? "Buyer"
+        : "Seller";
   const showSwitch = role !== "broker";
   const switchTo = role === "buyer" ? "seller" : "buyer";
   const switchHref = role === "buyer" ? "/sell" : "/portal/buyer";
@@ -202,10 +218,30 @@ export function PortalProfileView({ role }: { role: Role | "broker" }) {
               Account details
             </h2>
             <dl className="mt-6 space-y-4">
-              <ProfileRow label="Name">
+              <ProfileRow label="Name" wide={role === "broker"}>
                 {user.name ? formatPersonName(user.name) : "—"}
               </ProfileRow>
-              <ProfileRow label="Email">{user.email || "—"}</ProfileRow>
+              <ProfileRow label="Email" wide={role === "broker"}>
+                {user.email || "—"}
+              </ProfileRow>
+              {role !== "broker" ? (
+                <ProfileRow label="Phone">
+                  {user.phone?.trim() || "—"}
+                </ProfileRow>
+              ) : null}
+              {role === "broker" ? (
+                <>
+                  <ProfileRow label="Role" wide>
+                    {roleLabel}
+                  </ProfileRow>
+                  <ProfileRow label="Brokerage" wide>
+                    {brokerage?.legalName || "—"}
+                  </ProfileRow>
+                  <ProfileRow label="License" wide>
+                    {brokerage?.licenseNumber || "—"}
+                  </ProfileRow>
+                </>
+              ) : null}
               {role !== "broker" ? (
                 <ProfileRow label="Identity">
                   <Badge tone={user.verifiedId ? "good" : "neutral"}>

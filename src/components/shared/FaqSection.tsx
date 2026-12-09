@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { DisclosureChevron } from "@/components/ui/DisclosureChevron";
 import { SmoothCollapse } from "@/components/ui/SmoothCollapse";
@@ -18,9 +18,6 @@ type FaqSectionProps = {
   className?: string;
 };
 
-const STUB_ANSWER =
-  "We’re wiring live answers here. For now, use the questions above or reach us from your portal.";
-
 export function FaqSection({
   title = "Common questions",
   items,
@@ -32,6 +29,51 @@ export function FaqSection({
   const [askAnswer, setAskAnswer] = useState<string | null>(null);
   const [askPending, setAskPending] = useState(false);
   const [askOpen, setAskOpen] = useState(true);
+  const [honeypot, setHoneypot] = useState("");
+  const formStartedAt = useRef<number>(Date.now());
+
+  useEffect(() => {
+    formStartedAt.current = Date.now();
+  }, []);
+
+  async function submitAsk() {
+    const q = askDraft.trim();
+    if (!q || askPending) return;
+    setAskPending(true);
+    setAskAnswer(null);
+    setAskOpen(true);
+    try {
+      const res = await fetch("/api/faq-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: q,
+          company: honeypot,
+          formStartedAt: formStartedAt.current,
+        }),
+      });
+      const body = (await res.json().catch(() => null)) as
+        | { answer?: string; error?: string }
+        | null;
+      if (!res.ok) {
+        setAskAnswer(
+          body?.error?.trim() ||
+            "We couldn’t look that up just now. Try again in a moment, or email support@realora.com.",
+        );
+        return;
+      }
+      setAskAnswer(
+        body?.answer?.trim() ||
+          "That isn’t covered in what we publish here. Check the questions above, or email support@realora.com.",
+      );
+    } catch {
+      setAskAnswer(
+        "We couldn’t look that up just now. Try again in a moment, or email support@realora.com.",
+      );
+    } finally {
+      setAskPending(false);
+    }
+  }
 
   return (
     <div className={cn(className)}>
@@ -60,22 +102,26 @@ export function FaqSection({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              const q = askDraft.trim();
-              if (!q || askPending) return;
-              setAskPending(true);
-              setAskAnswer(null);
-              setAskOpen(true);
-              // Chat API hook-up later. Answer fills the same slot as other FAQ answers.
-              window.setTimeout(() => {
-                setAskAnswer(STUB_ANSWER);
-                setAskPending(false);
-              }, 400);
+              void submitAsk();
             }}
           >
+            {/* Honeypot — leave empty. Hidden from people, filled by naive bots. */}
+            <label className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+              Company
+              <input
+                type="text"
+                name="company"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </label>
             <div className="flex w-full items-start justify-between gap-4 px-5 py-4">
               <input
                 type="text"
                 value={askDraft}
+                maxLength={300}
                 onChange={(e) => {
                   const next = e.target.value;
                   setAskDraft(next);

@@ -48,6 +48,8 @@ const eslintConfig = [
       "src/lib/supabase/admin.ts",
       "src/lib/services/acris.ts",
       "src/lib/services/esign-dropbox.ts",
+      "src/lib/services/model-instrumentation.ts",
+      "src/lib/faq-chat/**/*.ts",
       "src/lib/actions/**/*.ts",
       "src/lib/compliance/**/*.ts",
       "src/app/api/**/*.{ts,tsx}",

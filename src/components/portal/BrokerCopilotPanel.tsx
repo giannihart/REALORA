@@ -4,7 +4,13 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import {
+  BrokerCard,
+  BrokerEmpty,
+  BrokerSection,
+} from "@/components/portal/broker/BrokerUi";
 import {
   acceptBrokerCopilotProposalAction,
   dismissBrokerCopilotProposalAction,
@@ -127,7 +133,7 @@ export function BrokerCopilotPanel({
       const p = payload as BrokerDigestProposalPayload;
       return (
         <div className="space-y-2 text-sm">
-          <pre className="whitespace-pre-wrap rounded-lg bg-warm p-3 text-sm text-forest">
+          <pre className="whitespace-pre-wrap rounded-xl border border-line bg-warm/60 px-3 py-2.5 text-sm leading-6 text-forest">
             {p.narrative}
           </pre>
           <p className="text-xs text-muted">
@@ -156,7 +162,7 @@ export function BrokerCopilotPanel({
             {p.address}
           </Link>
         </p>
-        <pre className="whitespace-pre-wrap rounded-lg bg-warm p-3 text-sm text-forest">
+        <pre className="whitespace-pre-wrap rounded-xl border border-line bg-warm/60 px-3 py-2.5 text-sm leading-6 text-forest">
           {p.narrative}
         </pre>
         <ul className="list-disc space-y-1 pl-5 text-xs text-muted">
@@ -175,40 +181,37 @@ export function BrokerCopilotPanel({
   }
 
   return (
-    <section className="rounded-2xl border border-forest/20 bg-forest/[0.03] p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-forest">Broker Copilot</h2>
-          <p className="mt-1 text-sm text-muted">
-            Supervision digest and decision briefs. Assembles the record — never decides for you.
-          </p>
-        </div>
+    <BrokerSection
+      title="Broker Copilot"
+      description="Supervision digest and decision briefs. Assembles the record — never decides for you."
+      action={
         <Button
-          className="rounded-xl"
+          variant="lime"
+          className="rounded-full px-4"
           disabled={busy === "generate"}
           onClick={() => void generate()}
         >
           {busy === "generate" ? "Drafting…" : "Draft supervision digest"}
         </Button>
-      </div>
-
-      <div className="mt-5 space-y-4">
-        <h3 className="text-sm font-semibold text-forest">Open ({open.length})</h3>
+      }
+    >
+      <div className="space-y-3">
+        <p className="text-xs font-medium text-muted">Open · {open.length}</p>
         {open.length === 0 ? (
-          <p className="text-sm text-muted">No open digests or briefs.</p>
+          <BrokerEmpty>No open digests or briefs.</BrokerEmpty>
         ) : (
           open.map((row) => (
-            <div key={row.id} className="rounded-xl border border-forest/15 bg-white p-4">
+            <BrokerCard key={row.id}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-medium uppercase tracking-wide text-forest/70">
+                <Badge tone="dark">
                   {kindLabel(row.kind)} · proposed
-                </p>
+                </Badge>
                 <p className="text-xs text-muted">{row.created_at}</p>
               </div>
-              <div className="mt-2">
+              <div className="mt-3">
                 {editingId === row.id ? (
                   <textarea
-                    className="w-full rounded-xl border border-line px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-forest"
                     rows={8}
                     value={narrative}
                     onChange={(e) => setNarrative(e.target.value)}
@@ -221,7 +224,8 @@ export function BrokerCopilotPanel({
                 {editingId === row.id ? (
                   <>
                     <Button
-                      className="rounded-xl"
+                      variant="lime"
+                      className="rounded-full px-4"
                       disabled={busy === row.id}
                       onClick={() => void saveEdit(row.id)}
                     >
@@ -229,7 +233,7 @@ export function BrokerCopilotPanel({
                     </Button>
                     <Button
                       variant="outline"
-                      className="rounded-xl"
+                      className="rounded-full px-4"
                       onClick={() => setEditingId(null)}
                     >
                       Cancel
@@ -238,7 +242,8 @@ export function BrokerCopilotPanel({
                 ) : (
                   <>
                     <Button
-                      className="rounded-xl"
+                      variant="lime"
+                      className="rounded-full px-4"
                       disabled={busy === row.id}
                       onClick={() => void accept(row.id)}
                     >
@@ -246,14 +251,14 @@ export function BrokerCopilotPanel({
                     </Button>
                     <Button
                       variant="outline"
-                      className="rounded-xl"
+                      className="rounded-full px-4"
                       disabled={busy === row.id}
                       onClick={() => startEdit(row)}
                     >
                       Edit
                     </Button>
                     <input
-                      className="min-w-[10rem] flex-1 rounded-xl border border-line px-3 py-2 text-sm"
+                      className="min-w-[10rem] flex-1 rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-forest"
                       placeholder="Dismiss reason (optional)"
                       value={dismissReason[row.id] ?? ""}
                       onChange={(e) =>
@@ -262,7 +267,7 @@ export function BrokerCopilotPanel({
                     />
                     <Button
                       variant="outline"
-                      className="rounded-xl"
+                      className="rounded-full px-4"
                       disabled={busy === row.id}
                       onClick={() => void dismiss(row.id)}
                     >
@@ -271,24 +276,24 @@ export function BrokerCopilotPanel({
                   </>
                 )}
               </div>
-            </div>
+            </BrokerCard>
           ))
         )}
       </div>
 
       {decided.length ? (
-        <div className="mt-6 space-y-3">
-          <h3 className="text-sm font-semibold text-forest">Decided ({decided.length})</h3>
+        <div className="mt-4 space-y-3">
+          <p className="text-xs font-medium text-muted">Decided · {decided.length}</p>
           {decided.map((row) => (
-            <div key={row.id} className="rounded-xl border border-line bg-white/70 p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted">
+            <BrokerCard key={row.id} className="opacity-80">
+              <Badge tone="neutral">
                 {kindLabel(row.kind)} · {row.status}
-              </p>
-              <div className="mt-2">{renderRow(row)}</div>
-            </div>
+              </Badge>
+              <div className="mt-3">{renderRow(row)}</div>
+            </BrokerCard>
           ))}
         </div>
       ) : null}
-    </section>
+    </BrokerSection>
   );
 }

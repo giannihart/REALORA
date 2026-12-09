@@ -85,6 +85,7 @@ function emptySnapshot(listings: DemoState["listings"]): AppSnapshot {
       role: "buyer",
       email: "",
       name: "",
+      phone: null,
       verifiedId: false,
       verifiedOwnership: false,
       fundsStatus: "pending",
@@ -187,6 +188,10 @@ function vendorFromRow(row: Tables<"vendors">): ServiceVendor {
     price: typeof details.price === "number" ? details.price : seed?.price ?? 0,
     rating: typeof details.rating === "number" ? details.rating : seed?.rating ?? 0,
     reviews: typeof details.reviews === "number" ? details.reviews : seed?.reviews ?? 0,
+    ratingSource:
+      details.ratingSource === "google" || seed?.ratingSource === "google"
+        ? "google"
+        : undefined,
     blurb: typeof details.blurb === "string" ? details.blurb : seed?.blurb ?? "",
     tier,
     recommended:
@@ -313,6 +318,7 @@ export async function getSnapshotAction(): Promise<ActionResult<AppSnapshot>> {
       role,
       email: profile?.email ?? user.email ?? "",
       name: profile?.full_name ?? "You",
+      phone: profile?.phone ?? null,
       verifiedId: isIdApproved(verification?.id_status),
       verifiedOwnership: (verification?.tier ?? 0) >= 3,
       id: user.id,

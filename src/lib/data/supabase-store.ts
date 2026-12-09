@@ -10,7 +10,6 @@ import {
   acceptOfferAction,
   advanceClearToCloseAction,
   beginDiligenceAction,
-  bookVendorAction,
   completeTaskByTitleAction,
   confirmDepositAction,
   counterOfferAction,
@@ -120,6 +119,7 @@ function emptyClientState() {
       role: "buyer" as const,
       email: "",
       name: "",
+      phone: null,
       verifiedId: false,
       verifiedOwnership: false,
       fundsStatus: "pending",
@@ -514,7 +514,10 @@ export const useSupabaseAppStore = create<DataProvider>()(
   ),
 );
 
-export async function hydrateSupabaseStore() {
+export async function hydrateSupabaseStore(): Promise<{
+  appRole: DataProvider["appRole"];
+  isBroker: boolean;
+}> {
   const { getSnapshotAction } = await import("@/lib/actions/snapshot");
   await Promise.resolve(useSupabaseAppStore.persist.rehydrate());
   const result = await getSnapshotAction();
@@ -523,6 +526,8 @@ export async function hydrateSupabaseStore() {
   const { getBuyingPowerAction } = await import("@/lib/actions/buying-power");
   const power = await getBuyingPowerAction();
   if (power.ok && power.data) useSupabaseAppStore.setState({ buyingPower: power.data });
+  const { appRole, isBroker } = useSupabaseAppStore.getState();
+  return { appRole, isBroker };
 }
 
 export function bindSupabaseRealtime(): () => void {
